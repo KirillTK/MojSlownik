@@ -169,7 +169,7 @@ review load is above 3 goals (backlog rule). The load counts reviews due before 
 reviews answered while due today (`dueTodayAnsweredIDs`), and ignores words answered today that were not due
 today, so grading, quiz and wrong answers never move it during the day. Once the plan is done the hero offers
 «Учить ещё» (`FlashcardSession.keepGoing`, `keepGoingWords`): the next goal-sized batch of never-reviewed words,
-repeatable; the batch does not reopen the plan. No plan behaves exactly as before.
+repeatable; the batch does not reopen the plan. The plan is always on: a workspace without a stored plan uses the 10-minute default (`WorkspaceStore.Option.goalMinutes`; the stored field and sync stay nil), so there is no «set up your plan» card.
 Persisted ID collections use equality-based arrays, retaining the old Set JSON
 format: decoded SwiftData IDs can compare equal to live model IDs while producing
 different hashes, so hashed membership is unsuitable for matching restored activity.
@@ -222,7 +222,7 @@ Achievements stay global.
   revives a tombstone (`WorkspaceEnsureResult.outcome`). Changing the active workspace re-points
   `VocabularyStore`/`FolderLibraryStore` (`onActiveChange`). Deleting is soft: words and folders stay hidden
   and return when the pair is added again; the last active workspace cannot be deleted.
-- **Plan.** `setDailyMinutes(_:for:source:)` (wizard, plan card, Account; logs `study_plan.changed` with
+- **Plan.** `setDailyMinutes(_:for:source:)` (wizard, Account; logs `study_plan.changed` with
   `minutes` and `source`, a no-op for an unchanged value) and `create(term:translation:dailyMinutes:)`, which
   passes the plan through `WorkspaceCatalog.ensure` so insert, revive or an active row that differs is one save.
   The UI never clears a plan; the store and sync still accept nil.

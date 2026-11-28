@@ -14,9 +14,6 @@ struct TrainingView: View {
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
     @State private var selectedFolderID: UUID?
     @State private var refreshDate = Date.now
-    /// Workspaces whose plan card was hidden with ✕ (until the next launch).
-    @State private var dismissedPlanCards: Set<UUID> = []
-    @State private var planSheetWorkspaceID: PlanSheetTarget?
     @ScaledMetric(relativeTo: .largeTitle) private var heroNumber: CGFloat = 40
     @ScaledMetric(relativeTo: .body) private var modeTile: CGFloat = 36
     @ScaledMetric(relativeTo: .body) private var achievementTile: CGFloat = 40
@@ -27,7 +24,7 @@ struct TrainingView: View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
-                let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.dailyMinutes,
+                let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes,
                                                              words: allWords, now: now)
                 let progress = dailyStudy.progress(for: words, plannedNewWords: planned, now: now)
                 let hasExtraNewWords = planned != nil && progress.remaining == 0
@@ -40,11 +37,6 @@ struct TrainingView: View {
                     VStack(alignment: .leading, spacing: AppSpacing.l) {
                         FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
                                      progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) })
-                        if let active = workspaces.active, active.dailyMinutes == nil,
-                           !dismissedPlanCards.contains(active.id) {
-                            StudyPlanCard(onSetUp: { planSheetWorkspaceID = PlanSheetTarget(id: active.id) },
-                                          onDismiss: { dismissedPlanCards.insert(active.id) })
-                        }
                         todayHero(progress: progress, answers: answers, keepGoing: hasExtraNewWords)
                         modeGrid
                         if !words.isEmpty {
@@ -65,11 +57,7 @@ struct TrainingView: View {
             .foregroundStyle(Color.appInk)
             .workspaceTitleMenu(words: storedAllWords)
             .accountToolbarButton()
-            .sheet(item: $planSheetWorkspaceID) { StudyPlanSheet(workspaceID: $0.id) }
-            .onChange(of: workspaces.activeID) {
-                selectedFolderID = nil
-                planSheetWorkspaceID = nil
-            }
+            .onChange(of: workspaces.activeID) { selectedFolderID = nil }
             .onAppear { refreshClock() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active { refreshClock() }
@@ -266,10 +254,6 @@ struct TrainingView: View {
         .buttonStyle(TileButtonStyle())
         .accessibilityElement(children: .combine)
     }
-}
-
-private struct PlanSheetTarget: Identifiable {
-    let id: UUID
 }
 
 /// Renders the label unchanged so the system does not dim the whole tile when disabled.

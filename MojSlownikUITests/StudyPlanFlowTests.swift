@@ -18,54 +18,23 @@ final class StudyPlanFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testPlanCardSetsPlanAndDisappears() {
-        launch(.basicVocabulary)
-        openTab("Практика")
-        XCTAssertTrue(element("planCard").waitForExistence(timeout: 10))
-        tapRow("planCardSetUp")
-        let typical = element("dailyLoad-10")
-        waitForHittable(typical)
-        XCTAssertTrue(typical.isSelected, "10 minutes is preselected")
-        tapRow("dailyLoad-30")
-        tapRow("studyPlanSaveButton")
-        let gone = NSPredicate(format: "exists == false")
-        wait(for: [expectation(for: gone, evaluatedWith: element("planCard"))], timeout: 10)
-        openAccount()
-        waitForValue(element("studyPlanPerDay"), equals: "30 мин · 30 слов")
-    }
-
-    @MainActor
-    func testPlanCardDismissHidesIt() {
-        launch(.basicVocabulary)
-        openTab("Практика")
-        tapRow("planCardDismiss")
-        let gone = NSPredicate(format: "exists == false")
-        wait(for: [expectation(for: gone, evaluatedWith: element("planCard"))], timeout: 10)
-        openTab("Словарь")
-        waitForDictionary()
-        openTab("Практика")
-        XCTAssertTrue(element("practiceStartButton").waitForExistence(timeout: 10))
-        XCTAssertFalse(element("planCard").exists, "still hidden for this launch")
-    }
-
-    @MainActor
-    func testAccountPerDayRowSignedOut() {
+    func testWorkspaceWithoutStoredPlanUsesTheTenMinuteDefault() {
         launch(.basicVocabulary, auth: .signedOut)
         openTab("Практика")
+        XCTAssertTrue(element("practiceStartButton").waitForExistence(timeout: 10))
+        XCTAssertFalse(element("planCard").exists, "there is no plan card any more")
         openAccount()
-        waitForValue(element("studyPlanPerDay"), equals: "Не задано")
+        waitForValue(element("studyPlanPerDay"), equals: "10 мин · 10 слов")
         tapRow("studyPlanPerDay")
+        let typical = element("dailyLoad-10")
+        waitForHittable(typical)
+        XCTAssertTrue(typical.isSelected, "10 minutes is the effective plan")
         tapRow("dailyLoad-5")
         XCTAssertTrue(element("dailyLoad-5").isSelected)
         let back = app.navigationBars.buttons.firstMatch
         waitForHittable(back)
         back.tap()
         waitForValue(element("studyPlanPerDay"), equals: "5 мин · 5 слов")
-        let done = app.buttons["Готово"]
-        waitForHittable(done)
-        done.tap()
-        let gone = NSPredicate(format: "exists == false")
-        wait(for: [expectation(for: gone, evaluatedWith: element("planCard"))], timeout: 10)
     }
 
     @MainActor
@@ -96,7 +65,6 @@ final class StudyPlanFlowTests: E2ETestCase {
         let progress = element("todayProgress")
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 6"), "\(progress.value ?? "nil")")
-        XCTAssertFalse(element("planCard").exists, "the workspace already has a plan")
         tapRow("practiceStartButton")
         for _ in 1...6 {
             let cards = app.descendants(matching: .any).matching(identifier: "flashcard")

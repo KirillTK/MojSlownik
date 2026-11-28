@@ -44,17 +44,17 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 ## Phase 2 — Onboarding wizard and study plan (large) · branch `feature/onboarding-plan` · [~]
 
 - [x] Design (`/mobile-ios-design`): wizard sign-in (skippable) → studied → translation → daily load;
-      Account "Study plan" (one row "Per day"); "Set up your plan" card. Approved 2026-11-28 (direction A):
+      Account "Study plan" (one row "Per day"). Approved 2026-11-28 (direction A):
       [onboarding-plan/mockups.html](onboarding-plan/mockups.html)
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [x] Implementation: `dailyMinutes` on Workspace + migration/RLS/DB test; gate with sign-in step; daily
-      new-word goal (not a cap, D9) + backlog rule; Account section; plan card. Migration applied to Supabase 2026-11-28 (advisors: no new issues)
+      new-word goal (not a cap, D9) + backlog rule; Account section. Existing pairs without a stored plan use the 10-minute default (no plan card; user 2026-11-28). Migration applied to Supabase 2026-11-28 (advisors: no new issues)
 - [x] PR → CI green (awaiting merge). PR: #19
 
 ## Phase 3 — Today home screen (large) · branch `feature/today-screen`
 
 - [ ] Design: tabs Today · Dictionary (Practice merges into Today), one Start button, progress, camera
-      card, achievements, plan card; Dictionary empty state. **User approval**
+      card, achievements; Dictionary empty state. **User approval**
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation + E2E fixtures (empty, due words, no plan)
 - [ ] PR → CI green. PR:

@@ -71,11 +71,11 @@ struct FlashcardsView: View {
             return
         }
         dailyStudy.refresh()
-        let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.dailyMinutes, words: allWords)
+        let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes, words: allWords)
         let due: [Word]
         if session == .keepGoing {
             due = dailyStudy.keepGoingWords(for: words, plannedNewWords: planned,
-                                            goalMinutes: workspaces.active?.dailyMinutes).shuffled()
+                                            goalMinutes: workspaces.active?.goalMinutes).shuffled()
         } else {
             due = dailyStudy.reviewWords(for: words, plannedNewWords: planned).shuffled()
         }

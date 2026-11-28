@@ -1283,38 +1283,6 @@
         }
       }
     },
-    "Choose the time per day" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the time per day"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать время в день"
-          }
-        }
-      }
-    },
-    "Choose your time per day, and the app will plan new words for each day." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your time per day, and the app will plan new words for each day."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите время в день — и приложение составит план новых слов на каждый день."
-          }
-        }
-      }
-    },
     "Close" : {
       "localizations" : {
         "en" : {
@@ -2786,23 +2754,6 @@
         }
       }
     },
-    "Hide plan card" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide plan card"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрыть карточку плана"
-          }
-        }
-      },
-      "comment" : "Plan card dismiss button"
-    },
     "Hide translation" : {
       "localizations" : {
         "en" : {
@@ -3631,22 +3582,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не выбрано"
-          }
-        }
-      }
-    },
-    "Not set" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not set"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не задано"
           }
         }
       }
@@ -4521,55 +4456,6 @@
       },
       "comment" : "Accessibility label: the failure reason follows"
     },
-    "Set up" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настроить"
-          }
-        }
-      }
-    },
-    "Set up your plan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up your plan"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройте план"
-          }
-        }
-      }
-    },
-    "Set up your plan. %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up your plan. %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройте план. %@"
-          }
-        }
-      },
-      "comment" : "VoiceOver label of the plan card: the card body"
-    },
     "Sets your daily goal for new words." : {
       "localizations" : {
         "en" : {
@@ -4630,22 +4516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать перевод"
-          }
-        }
-      }
-    },
-    "Shows again the next time you open the app" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows again the next time you open the app"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Появится снова при следующем запуске"
           }
         }
       }

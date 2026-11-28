@@ -204,10 +204,10 @@ final class WorkspaceStoreTests: XCTestCase {
     func testSettingTheSameDailyMinutesIsANoOp() throws {
         let store = makeStore()
         try store.load()
-        try store.setDailyMinutes(10, for: de, source: .planCard)
+        try store.setDailyMinutes(10, for: de, source: .account)
         let stamp = try stored(de).first?.updatedAt
         let signals = notified
-        try store.setDailyMinutes(10, for: de, source: .planCard)
+        try store.setDailyMinutes(10, for: de, source: .account)
         XCTAssertEqual(try stored(de).first?.updatedAt, stamp)
         XCTAssertEqual(spy.events, [.studyPlanChanged], "no second log")
         XCTAssertEqual(notified, signals)
@@ -271,5 +271,18 @@ final class WorkspaceStoreTests: XCTestCase {
         try store.create(term: "de", translation: "ru", dailyMinutes: 5)
         XCTAssertEqual(try stored(de).first?.dailyMinutes, 5)
         XCTAssertGreaterThanOrEqual(spy.events.filter { $0 == .studyPlanChanged }.count, logged + 1)
+    }
+
+    func testGoalMinutesFallsBackToTheTenMinuteDefault() throws {
+        let store = makeStore()
+        try store.load()
+        XCTAssertNil(store.options.first { $0.id == de }?.dailyMinutes)
+        XCTAssertEqual(store.options.first { $0.id == de }?.goalMinutes, 10)
+        try store.setDailyMinutes(10, for: de, source: .account)
+        XCTAssertEqual(try stored(de).first?.dailyMinutes, 10, "tapping 10 on a stored nil writes 10")
+        try store.setDailyMinutes(30, for: de, source: .account)
+        XCTAssertEqual(store.options.first { $0.id == de }?.goalMinutes, 30)
+        let invalid = WorkspaceStore.Option(id: de, termCode: "de", translationCode: "ru", sortOrder: 0, dailyMinutes: 15)
+        XCTAssertEqual(invalid.goalMinutes, 10)
     }
 }

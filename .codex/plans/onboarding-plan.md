@@ -993,3 +993,15 @@ None remain. The user's answers of 2026-11-28 are recorded under "User decisions
 ## Approval
 
 - 2026-11-28: approved by user (incl. the "Learn more" / «Учить ещё» label).
+
+## Post-approval changes (2026-11-28, user)
+
+- A pair without a stored plan uses the 10-minute default ("проставь по дефолту на 10 minutes"). `Workspace.dailyMinutes`
+  and sync are unchanged (nil stays nil on disk and server, no migration); the app reads
+  `WorkspaceStore.Option.goalMinutes` (stored value if allowed, else `DailyPlan.defaultMinutes`) in Practice, the flashcard
+  session, Account "Per day" ("10 min · 10 words", never "Not set") and the Per day picker (10 preselected; tapping 10 on a
+  stored nil writes 10).
+- The plan is always on, so the "Set up your plan" card, `StudyPlanSheet`, the `planCard` log source and their strings are
+  removed (AC-5 no longer applies; the plan-card E2E tests are replaced by one default-plan test).
+- Visual fix: Account (spinner while the session loads), Per day and wizard pages fill the sheet width and the background
+  ignores safe areas.

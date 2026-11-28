@@ -7,7 +7,7 @@ struct StudyPlanPerDayView: View {
 
     var body: some View {
         ScrollView {
-            DailyLoadPicker(selection: workspaces.active?.dailyMinutes,
+            DailyLoadPicker(selection: workspaces.active?.goalMinutes,
                             footnote: "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top.") { minutes in
                 guard let id = workspaces.activeID, workspaces.active?.dailyMinutes != minutes else { return }
                 do {
@@ -16,10 +16,11 @@ struct StudyPlanPerDayView: View {
                     errorMessage = error.localizedDescription
                 }
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, AppSpacing.l)
             .padding(.vertical, AppSpacing.m)
         }
-        .background(Color.appBackground)
+        .background(Color.appBackground.ignoresSafeArea())
         .foregroundStyle(Color.appInk)
         .navigationTitle("Per day")
         .navigationBarTitleDisplayMode(.inline)

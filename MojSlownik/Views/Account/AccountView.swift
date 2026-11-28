@@ -27,11 +27,12 @@ struct AccountView: View {
                         signedIn(account)
                     }
                 }
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, AppSpacing.l)
                 .padding(.vertical, AppSpacing.m)
             }
             .onChange(of: sync.status) { _, status in announceIfManual(status) }
-            .background(Color.appBackground)
+            .background(Color.appBackground.ignoresSafeArea())
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
             .onChange(of: auth.state) { previous, state in
@@ -122,9 +123,8 @@ extension AccountView {
     @ViewBuilder fileprivate var studyPlanSection: some View {
         if let active = workspaces.active {
             let pair = active.pair
-            let minutes = active.dailyMinutes
-            let value = minutes.map { "\(String(localized: "\($0) min")) · \(WorkspaceLabels.wordCount(DailyPlan.newWordGoal(minutes: $0) ?? $0))" }
-                ?? String(localized: "Not set")
+            let minutes = active.goalMinutes
+            let value = "\(String(localized: "\(minutes) min")) · \(WorkspaceLabels.wordCount(DailyPlan.newWordGoal(minutes: minutes) ?? minutes))"
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("Study plan · \(pair.term.flag) ← \(pair.translation.flag)")
                     .font(.footnote.weight(.bold))

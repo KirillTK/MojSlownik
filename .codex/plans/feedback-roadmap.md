@@ -96,8 +96,8 @@ Approved design: [onboarding-plan/mockups.html](onboarding-plan/mockups.html) (d
 - No level or topics step in Phase 2 (D7, D8).
 - Model: optional `dailyMinutes` on `Workspace` (per O2) + migration on `workspaces` with RLS/DB tests;
   RemoteRecords validation.
-- Existing workspaces without a plan: Practice shows a "Set up your plan" card (card style, dismissible until
-  the next launch), opening the daily-load step as a sheet; no forced wizard.
+- Existing pairs without a stored plan use the 10-minute default (user, 2026-11-28); there is no "Set up your
+  plan" card and no forced wizard.
 - Account → "Study plan" section for the active pair with one row "Per day"; changes apply from the next
   local day.
 - Daily new-word goal (O3: 5/10/20/30 min → 5/10/20/30, D9: a goal, not a cap) planned in the practice queue for words never reviewed (works before the
@@ -109,8 +109,7 @@ Approved design: [onboarding-plan/mockups.html](onboarding-plan/mockups.html) (d
 
 - `/mobile-ios-design`: HTML mockups → approval → simulator screenshots.
 - Tabs: Today · Dictionary (O5). Today shows: due reviews and new words for today with one Start button,
-  daily progress (marker bar), a large "Point the camera at text" card, streak/achievements entry,
-  the plan card from Phase 2 when no plan is set.
+  daily progress (marker bar), a large "Point the camera at text" card, streak/achievements entry.
 - Empty dictionary no longer a dead end: the Dictionary empty state points to Today and the camera.
 - Tests: E2E Today flows with fixtures (empty, due words, plan not set), unit for any new summary logic.
 

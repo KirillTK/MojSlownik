@@ -7,7 +7,7 @@ import Observation
 final class WorkspaceStore {
     /// Where a study-plan change came from (log value).
     enum StudyPlanSource: String {
-        case wizard, planCard = "plan_card", account
+        case wizard, account
     }
 
     struct Option: Identifiable, Equatable, Hashable {
@@ -16,6 +16,11 @@ final class WorkspaceStore {
         let translationCode: String
         let sortOrder: Int
         var dailyMinutes: Int? = nil
+
+        /// The plan the app uses: the stored minutes when allowed, else the 10-minute default.
+        var goalMinutes: Int {
+            dailyMinutes.flatMap { DailyPlan.isAllowed($0) ? $0 : nil } ?? DailyPlan.defaultMinutes
+        }
 
         /// Falls back to pl ← ru for a code this build does not know (not creatable here).
         var pair: LanguagePair {

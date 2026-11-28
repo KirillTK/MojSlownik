@@ -251,11 +251,12 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
                 // At accessibility sizes the action scrolls with the content instead of covering it.
                 if dynamicTypeSize.isAccessibilitySize { action }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, AppSpacing.l)
             .padding(.top, AppSpacing.xs)
             .padding(.bottom, AppSpacing.l)
         }
-        .background(Color.appBackground)
+        .background(Color.appBackground.ignoresSafeArea())
         .foregroundStyle(Color.appInk)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
