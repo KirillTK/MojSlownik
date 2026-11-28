@@ -57,7 +57,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       card, achievements, plan card; Dictionary empty state. **User approval**
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation + E2E fixtures (empty, due words, no plan)
-- [~] PR → CI green. PR: #19
+- [ ] PR → CI green. PR:
 
 ## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
 
@@ -65,7 +65,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
       folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
-- [~] PR → CI green. PR: #19
+- [ ] PR → CI green. PR:
 
 ## Content track (parallel, starts now)
 
