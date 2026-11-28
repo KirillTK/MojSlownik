@@ -49,7 +49,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [x] Implementation: `dailyMinutes` on Workspace + migration/RLS/DB test; gate with sign-in step; daily
       new-word goal (not a cap, D9) + backlog rule; Account section; plan card. Migration applied to Supabase 2026-11-28 (advisors: no new issues)
-- [ ] PR → CI green. PR:
+- [~] PR → CI green. PR: #19
 
 ## Phase 3 — Today home screen (large) · branch `feature/today-screen`
 
@@ -57,7 +57,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       card, achievements, plan card; Dictionary empty state. **User approval**
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation + E2E fixtures (empty, due words, no plan)
-- [ ] PR → CI green. PR:
+- [~] PR → CI green. PR: #19
 
 ## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
 
@@ -65,7 +65,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
       folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
-- [ ] PR → CI green. PR:
+- [~] PR → CI green. PR: #19
 
 ## Content track (parallel, starts now)
 
