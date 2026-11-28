@@ -49,7 +49,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [x] Implementation: `dailyMinutes` on Workspace + migration/RLS/DB test; gate with sign-in step; daily
       new-word goal (not a cap, D9) + backlog rule; Account section; plan card. Migration applied to Supabase 2026-11-28 (advisors: no new issues)
-- [~] PR → CI green. PR: #19
+- [x] PR → CI green (awaiting merge). PR: #19
 
 ## Phase 3 — Today home screen (large) · branch `feature/today-screen`
 
