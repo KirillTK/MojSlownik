@@ -71,7 +71,10 @@ end $$;
 reset role;
 do $$
 begin
-    assert (select daily_minutes from public.workspaces where id = '0db61f29-e285-5e06-84f5-d85acfa1b5cc') = 20,
+    -- RLS is bypassed here and the pair id is deterministic, so scope to A's row.
+    assert (select daily_minutes from public.workspaces
+            where id = '0db61f29-e285-5e06-84f5-d85acfa1b5cc'
+              and user_id = '00000000-0000-4000-8000-00000000000a') = 20,
            'B must not change A''s daily_minutes';
 end $$;
 
