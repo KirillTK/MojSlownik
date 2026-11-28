@@ -1,0 +1,237 @@
+import XCTest
+import SwiftData
+@testable import MojSlownik
+
+@MainActor
+final class DailyStudyPlanTests: XCTestCase {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Warsaw")!
+        return calendar
+    }
+
+    private func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
+    }
+
+    private var now: Date { date(10, 13) }
+
+    @MainActor
+    private struct World {
+        let container: ModelContainer
+        let store: DailyStudyStore
+        var words: [Word] = []
+        var context: ModelContext { container.mainContext }
+    }
+
+    private func makeWorld(now: Date) throws -> World {
+        let container = try ModelContainer(for: AppSchema.schema,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
+        return World(container: container, store: store)
+    }
+
+    @discardableResult
+    private func addNew(_ count: Int, to world: inout World, prefix: String = "n") -> [Word] {
+        let added = (0..<count).map { index in
+            Word(russian: "\(prefix)\(index)", polish: "\(prefix)\(index)", side: .term,
+                 createdAt: now.addingTimeInterval(-Double(index + 1) * 3600))
+        }
+        added.forEach(world.context.insert)
+        try? world.context.save() // permanent persistent IDs, as in the app
+        world.words += added
+        return added
+    }
+
+    @discardableResult
+    private func addReviews(_ count: Int, due: Date, to world: inout World, prefix: String = "r") -> [Word] {
+        let added = (0..<count).map { index in
+            let word = Word(russian: "\(prefix)\(index)", polish: "\(prefix)\(index)", side: .term,
+                            createdAt: now.addingTimeInterval(-Double(index + 1) * 86_400))
+            word.repetitions = 2
+            word.intervalDays = 3
+            word.lastReviewGradeRawValue = ReviewGrade.good.rawValue
+            word.dueDate = due
+            return word
+        }
+        added.forEach(world.context.insert)
+        try? world.context.save()
+        world.words += added
+        return added
+    }
+
+    private func planned(_ world: World, goal: Int? = 5, at date: Date? = nil) -> Int? {
+        world.store.plannedNewWordCount(goalMinutes: goal, words: world.words, now: date ?? now)
+    }
+
+    // MARK: Plan queue
+
+    func testNoPlanKeepsTodaysBehaviour() throws {
+        var world = try makeWorld(now: now)
+        addNew(8, to: &world)
+        XCTAssertNil(planned(world, goal: nil))
+        XCTAssertEqual(world.store.reviewWords(for: world.words, now: now).count, 8)
+        XCTAssertEqual(world.store.progress(for: world.words, now: now), .init(completed: 0, remaining: 8))
+        XCTAssertEqual(world.store.reviewWords(for: world.words, plannedNewWords: nil, now: now).count, 8)
+    }
+
+    func testGoalFiveWithEightNewWordsAndTwoReviewsQueuesTwoReviewsAndTheFiveOldest() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(8, to: &world)
+        let reviews = addReviews(2, due: now.addingTimeInterval(-3600), to: &world)
+        let count = planned(world)
+        XCTAssertEqual(count, 5)
+        let queue = world.store.reviewWords(for: world.words, plannedNewWords: count, now: now)
+        XCTAssertEqual(Set(queue.map(\.persistentModelID)),
+                       Set((reviews + new.suffix(5)).map(\.persistentModelID)), "the 5 oldest new words")
+        XCTAssertEqual(Array(queue.prefix(2)).map(\.persistentModelID).sorted { "\($0)" < "\($1)" },
+                       reviews.map(\.persistentModelID).sorted { "\($0)" < "\($1)" }, "reviews first")
+        XCTAssertEqual(world.store.progress(for: world.words, plannedNewWords: count, now: now).remaining, 7)
+    }
+
+    func testIntroducedWordsReduceThePlannedCountAndAgainStaysPendingAndIntroduced() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(8, to: &world)
+        for word in new.suffix(3) { try world.store.review(.good, to: word, context: world.context, now: now) }
+        XCTAssertEqual(planned(world), 2)
+        try world.store.review(.again, to: new[4], context: world.context, now: now)
+        XCTAssertEqual(planned(world), 1, "an Again on a new word still introduces it")
+        let queue = world.store.reviewWords(for: world.words, plannedNewWords: planned(world), now: now)
+        XCTAssertTrue(queue.contains { $0.persistentModelID == new[4].persistentModelID }, "it stays pending in the queue")
+    }
+
+    // MARK: Backlog
+
+    func testBacklogOverThreeGoalsEmptiesTheNewWordsAndStaysSoAfterAnswering() throws {
+        var world = try makeWorld(now: now)
+        addNew(4, to: &world)
+        let reviews = addReviews(16, due: now.addingTimeInterval(-3600), to: &world)
+        XCTAssertEqual(planned(world), 0)
+        try world.store.review(.good, to: reviews[0], context: world.context, now: now)
+        try world.store.review(.good, to: reviews[1], context: world.context, now: now)
+        XCTAssertEqual(planned(world), 0, "answered reviews stay in the load")
+    }
+
+    func testFifteenReviewsAreNotABacklogAndLaterTodayReviewsCountTowardTheLoad() throws {
+        var world = try makeWorld(now: now)
+        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
+        XCTAssertEqual(planned(world), 5)
+        addReviews(1, due: date(10, 18), to: &world, prefix: "later")
+        XCTAssertEqual(planned(world), 0, "a review that falls due at 18:00 counts from the morning")
+    }
+
+    func testPlannedCountIsStableAcrossTheDay() throws {
+        var world = try makeWorld(now: date(10, 8))
+        addReviews(15, due: date(10, 7), to: &world)
+        let later = addReviews(1, due: date(10, 18), to: &world, prefix: "later")
+        let times = [date(10, 8), date(10, 13), date(10, 23, 30)]
+        XCTAssertEqual(times.map { planned(world, at: $0) }, [0, 0, 0])
+        // A review answered while due today keeps counting wherever its new dueDate lands.
+        try world.store.review(.good, to: world.words[0], context: world.context, now: date(10, 13))
+        XCTAssertEqual(times.map { planned(world, at: $0) }, [0, 0, 0])
+        world.words.removeAll { $0.persistentModelID == later[0].persistentModelID }
+        XCTAssertEqual(times.map { planned(world, at: $0) }, [5, 5, 5], "15 reviews are not a backlog")
+    }
+
+    func testAWrongQuizAnswerOnAWordNotDueTodayDoesNotChangeTheLoad() throws {
+        var world = try makeWorld(now: now)
+        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
+        let notDue = addReviews(1, due: now.addingTimeInterval(3 * 86_400), to: &world, prefix: "far")[0]
+        XCTAssertEqual(planned(world), 5)
+        try world.store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: false), context: world.context,
+                                             mode: .quiz, now: now)
+        XCTAssertEqual(planned(world), 5)
+        try world.store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: true), context: world.context,
+                                             mode: .quiz, now: now)
+        XCTAssertEqual(planned(world), 5)
+    }
+
+    func testAWrongAnswerOnADueWordIsCountedOnce() throws {
+        var world = try makeWorld(now: now)
+        let due = addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
+        try world.store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), context: world.context,
+                                             mode: .quiz, now: now)
+        XCTAssertEqual(planned(world), 5)
+        try world.store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), context: world.context,
+                                             mode: .quiz, now: now)
+        XCTAssertEqual(planned(world), 5)
+    }
+
+    func testFreeFlashcardAgainOnAWordDueLaterDoesNotChangeTheLoad() throws {
+        var world = try makeWorld(now: now)
+        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
+        let tomorrow = addReviews(1, due: now.addingTimeInterval(86_400), to: &world, prefix: "tom")[0]
+        let threeDays = addReviews(1, due: now.addingTimeInterval(3 * 86_400), to: &world, prefix: "far")[0]
+        XCTAssertEqual(planned(world), 5)
+        try world.store.review(.again, to: tomorrow, context: world.context, now: now)
+        XCTAssertLessThan(tomorrow.dueDate, date(11, 0), "Again reschedules within the day")
+        XCTAssertEqual(planned(world), 5)
+        try world.store.review(.again, to: tomorrow, context: world.context, now: now)
+        try world.store.review(.again, to: threeDays, context: world.context, now: now)
+        XCTAssertEqual(planned(world), 5)
+    }
+
+    func testPlannedCountReadsOnlyTheGivenWorkspaceWords() throws {
+        var a = try makeWorld(now: now)
+        let newA = addNew(3, to: &a)
+        let b = Array(addNew(3, to: &a, prefix: "b"))
+        try a.store.review(.good, to: newA[0], context: a.context, now: now)
+        XCTAssertEqual(a.store.plannedNewWordCount(goalMinutes: 5, words: newA, now: now), 4)
+        XCTAssertEqual(a.store.plannedNewWordCount(goalMinutes: 5, words: b, now: now), 5, "other workspace unchanged")
+    }
+
+    // MARK: Keep going
+
+    func testKeepGoingServesTheNextGoalSizedBatchOldestFirst() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(12, to: &world)
+        for word in new.suffix(5) { try world.store.review(.good, to: word, context: world.context, now: now) }
+        let count = planned(world)
+        XCTAssertEqual(count, 0)
+        XCTAssertTrue(world.store.reviewWords(for: world.words, plannedNewWords: count, now: now).isEmpty)
+        XCTAssertTrue(world.store.hasExtraNewWords(for: world.words, plannedNewWords: count, now: now))
+        let batch = world.store.keepGoingWords(for: world.words, plannedNewWords: count, goalMinutes: 5, now: now)
+        XCTAssertEqual(batch.map(\.persistentModelID), new[2..<7].reversed().map(\.persistentModelID))
+        // Answering the extras does not reopen the plan.
+        for word in batch { try world.store.review(.good, to: word, context: world.context, now: now) }
+        XCTAssertEqual(planned(world), 0)
+    }
+
+    func testKeepGoingReturnsFewerWhenFewerRemainAndPlanWordsComeFirst() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(8, to: &world)
+        let open = world.store.keepGoingWords(for: world.words, plannedNewWords: planned(world), goalMinutes: 5, now: now)
+        XCTAssertEqual(open.count, 8, "5 planned first, then the 3 remaining")
+        XCTAssertEqual(Set(open.prefix(5).map(\.persistentModelID)),
+                       Set(new.suffix(5).map(\.persistentModelID)))
+        for word in new.suffix(5) { try world.store.review(.good, to: word, context: world.context, now: now) }
+        let count = planned(world)
+        XCTAssertEqual(world.store.keepGoingWords(for: world.words, plannedNewWords: count, goalMinutes: 5, now: now).count, 3)
+        for word in new.prefix(3) { try world.store.review(.good, to: word, context: world.context, now: now) }
+        XCTAssertFalse(world.store.hasExtraNewWords(for: world.words, plannedNewWords: planned(world), now: now))
+    }
+
+    // MARK: Day boundary and storage
+
+    func testIntroducedAndDueAnsweredWordsResetTheNextDay() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(6, to: &world)
+        try world.store.review(.good, to: new[0], context: world.context, now: now)
+        XCTAssertEqual(planned(world), 4)
+        XCTAssertEqual(planned(world, at: date(11, 9)), 5)
+    }
+
+    func testLegacyActivityJSONWithoutPlanFieldsDecodes() throws {
+        struct Legacy: Codable { let day: Date; let completedIDs: [PersistentIdentifier]; let pendingIDs: [PersistentIdentifier] }
+        var world = try makeWorld(now: now)
+        let word = addNew(1, to: &world)[0]
+        let data = try JSONEncoder().encode(Legacy(day: now, completedIDs: [word.persistentModelID], pendingIDs: []))
+        let activity = try JSONDecoder().decode(DailyActivity.self, from: data)
+        XCTAssertNil(activity.introducedIDs)
+        XCTAssertNil(activity.dueTodayAnsweredIDs)
+        let encoded = try JSONEncoder().encode(DailyActivity(day: now))
+        let text = String(decoding: encoded, as: UTF8.self)
+        XCTAssertFalse(text.contains("introducedIDs"))
+        XCTAssertFalse(text.contains("dueTodayAnsweredIDs"))
+    }
+}

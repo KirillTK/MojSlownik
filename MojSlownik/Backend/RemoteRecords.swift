@@ -36,6 +36,8 @@ struct RemoteWorkspaceRecord: Decodable, Equatable, Sendable {
     let createdAt: Date
     let updatedAt: Date
     let deletedAt: Date?
+    /// Daily new-word goal in minutes; a missing key or null = no plan.
+    var dailyMinutes: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -46,6 +48,7 @@ struct RemoteWorkspaceRecord: Decodable, Equatable, Sendable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case deletedAt = "deleted_at"
+        case dailyMinutes = "daily_minutes"
     }
 }
 
@@ -153,6 +156,7 @@ struct ValidatedRemoteWorkspace: Equatable, Sendable {
     let createdAt: Date
     let updatedAt: Date
     let deletedAt: Date?
+    let dailyMinutes: Int?
 }
 
 /// A word that passed validation; only this type may feed a merge into SwiftData.
@@ -222,6 +226,9 @@ enum RemoteRecordError: Error, Equatable {
     /// Well-formed category id added by a newer app version: skip, keep locally. Mapping it to
     /// `.other` would let this client write `other` back over the newer client's category.
     case unsupportedCategory
+    /// `daily_minutes` outside `DailyPlan.minuteOptions`: skip, keep locally. Mapping it to nil would let
+    /// this client write null back over a newer client's plan.
+    case invalidPlan
     /// The workspace is not known on this device (yet): held until it arrives.
     case unknownWorkspace
     /// `entered_side` is neither `term` nor `translation`.
@@ -263,10 +270,12 @@ enum RemoteRecordValidator {
         }
         try validateTimestamps(createdAt: record.createdAt, updatedAt: record.updatedAt,
                                deletedAt: record.deletedAt, now: now)
+        if let minutes = record.dailyMinutes, !DailyPlan.isAllowed(minutes) { throw RemoteRecordError.invalidPlan }
         return ValidatedRemoteWorkspace(id: record.id, termLanguage: record.termLanguage,
                                         translationLanguage: record.translationLanguage,
                                         sortOrder: record.sortOrder, createdAt: record.createdAt,
-                                        updatedAt: record.updatedAt, deletedAt: record.deletedAt)
+                                        updatedAt: record.updatedAt, deletedAt: record.deletedAt,
+                                        dailyMinutes: record.dailyMinutes)
     }
 
     static func validate(_ record: RemoteWordRecord, ownerID: UUID, known: KnownRemoteIDs,
@@ -453,9 +462,10 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
     let sortOrder: Int
     let createdAt: Date
     let deletedAt: Date?
+    let dailyMinutes: Int?
 
     static let selectColumns = "id,user_id,term_language,translation_language,sort_order,created_at,"
-        + "updated_at,deleted_at"
+        + "updated_at,deleted_at,daily_minutes"
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -465,6 +475,7 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
         case sortOrder = "sort_order"
         case createdAt = "created_at"
         case deletedAt = "deleted_at"
+        case dailyMinutes = "daily_minutes"
     }
 
     func encode(to encoder: Encoder) throws {
@@ -476,6 +487,7 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
         try container.encode(sortOrder, forKey: .sortOrder)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(deletedAt, forKey: .deletedAt)
+        try container.encode(dailyMinutes, forKey: .dailyMinutes)
     }
 }
 

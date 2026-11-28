@@ -14,6 +14,7 @@ struct WorkspaceRecord: Equatable, Hashable, Sendable {
     let termCode: String
     let translationCode: String
     let sortOrder: Int
+    var dailyMinutes: Int? = nil
 }
 
 /// The active workspace as the stores and repositories need it.
@@ -57,10 +58,18 @@ protocol WorkspaceRepository: AnyObject {
     /// Active workspaces in display order.
     func workspaces() throws -> [WorkspaceRecord]
     /// Adds the pair, or revives it after a delete; reports which of the three happened.
-    func ensure(term: String, translation: String) throws -> WorkspaceEnsureResult
+    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult
+    /// Sets (or clears) the daily new-word goal of every active row with the id.
+    func setDailyMinutes(_ minutes: Int?, id: UUID) throws
     /// Soft delete; refuses the last active workspace. Never touches words or folders.
     func delete(id: UUID) throws
     func reorder(ids: [UUID]) throws
+}
+
+extension WorkspaceRepository {
+    func ensure(term: String, translation: String) throws -> WorkspaceEnsureResult {
+        try ensure(term: term, translation: translation, dailyMinutes: nil)
+    }
 }
 
 @MainActor

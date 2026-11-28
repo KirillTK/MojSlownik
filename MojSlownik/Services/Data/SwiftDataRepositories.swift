@@ -17,13 +17,18 @@ final class SwiftDataWorkspaceRepository: WorkspaceRepository {
     func workspaces() throws -> [WorkspaceRecord] {
         try WorkspaceCatalog.workspaces(in: container.mainContext).map {
             WorkspaceRecord(id: $0.id, termCode: $0.termLanguageCode,
-                            translationCode: $0.translationLanguageCode, sortOrder: $0.sortOrder)
+                            translationCode: $0.translationLanguageCode, sortOrder: $0.sortOrder,
+                            dailyMinutes: $0.dailyMinutes)
         }
     }
 
-    func ensure(term: String, translation: String) throws -> WorkspaceEnsureResult {
-        try WorkspaceCatalog.ensureReportingOutcome(term: term, translation: translation, container: container,
-                                                    now: now())
+    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult {
+        try WorkspaceCatalog.ensureReportingOutcome(term: term, translation: translation,
+                                                    dailyMinutes: dailyMinutes, container: container, now: now())
+    }
+
+    func setDailyMinutes(_ minutes: Int?, id: UUID) throws {
+        try WorkspaceCatalog.setDailyMinutes(minutes, id: id, container: container, now: now())
     }
 
     func delete(id: UUID) throws {

@@ -5,11 +5,22 @@ import Observation
 @MainActor
 @Observable
 final class WorkspaceStore {
+    /// Where a study-plan change came from (log value).
+    enum StudyPlanSource: String {
+        case wizard, account
+    }
+
     struct Option: Identifiable, Equatable, Hashable {
         let id: UUID
         let termCode: String
         let translationCode: String
         let sortOrder: Int
+        var dailyMinutes: Int? = nil
+
+        /// The plan the app uses: the stored minutes when allowed, else the 10-minute default.
+        var goalMinutes: Int {
+            dailyMinutes.flatMap { DailyPlan.isAllowed($0) ? $0 : nil } ?? DailyPlan.defaultMinutes
+        }
 
         /// Falls back to pl ← ru for a code this build does not know (not creatable here).
         var pair: LanguagePair {
@@ -66,7 +77,8 @@ final class WorkspaceStore {
     /// Reads the options; the active one is the persisted id if still active, else the first option.
     func load() throws {
         options = try repository.workspaces().map {
-            Option(id: $0.id, termCode: $0.termCode, translationCode: $0.translationCode, sortOrder: $0.sortOrder)
+            Option(id: $0.id, termCode: $0.termCode, translationCode: $0.translationCode, sortOrder: $0.sortOrder,
+                   dailyMinutes: $0.dailyMinutes)
         }
         let persisted = activeRepository.load()
         let resolved = options.first { $0.id == persisted } ?? options.first
@@ -86,8 +98,9 @@ final class WorkspaceStore {
 
     /// Adds the pair (or revives it after a delete) and makes it active.
     @discardableResult
-    func create(term: String, translation: String) throws -> UUID {
-        let result = try repository.ensure(term: term, translation: translation)
+    func create(term: String, translation: String, dailyMinutes: Int? = nil) throws -> UUID {
+        let previous = options.first { $0.id == WorkspaceID.make(term: term, translation: translation) }?.dailyMinutes
+        let result = try repository.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes)
         changeSignal?.notify()
         let languages: [LogKey: LogValue] = [.termLanguage: .name(term), .targetLanguage: .name(translation)]
         switch result.outcome {
@@ -95,9 +108,25 @@ final class WorkspaceStore {
         case .restored: logger.log(.workspaceRestored, languages)
         case .existing: break
         }
+        if let dailyMinutes, dailyMinutes != previous {
+            logger.log(.studyPlanChanged, [.minutes: .int(dailyMinutes), .source: .name(StudyPlanSource.wizard.rawValue)])
+        }
         try load()
         select(id: result.id)
         return result.id
+    }
+
+    /// Sets the daily new-word goal of a workspace. The UI never clears a plan, so there is no nil here.
+    func setDailyMinutes(_ minutes: Int, for id: UUID, source: StudyPlanSource) throws {
+        guard DailyPlan.isAllowed(minutes) else { throw WorkspaceCatalog.StoreError.invalidDailyMinutes }
+        guard let option = options.first(where: { $0.id == id }) else {
+            throw WorkspaceCatalog.StoreError.missingWorkspace
+        }
+        guard option.dailyMinutes != minutes else { return }
+        try repository.setDailyMinutes(minutes, id: id)
+        changeSignal?.notify()
+        logger.log(.studyPlanChanged, [.minutes: .int(minutes), .source: .name(source.rawValue)])
+        try load()
     }
 
     func delete(id: UUID) throws {

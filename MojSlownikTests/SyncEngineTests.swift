@@ -999,6 +999,27 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertNotNil(remote.workspace(id: ja, userID: owner))
         XCTAssertEqual(remote.word(id: word, userID: owner)?.workspaceID, ja)
     }
+
+    func testWorkspaceDailyMinutesRoundTripThroughTheRemote() async throws {
+        let context = ModelContext(container)
+        let workspace = try XCTUnwrap(context.fetch(FetchDescriptor<Workspace>()).first)
+        workspace.dailyMinutes = 20
+        workspace.updatedAt = t0
+        try context.save()
+        try linked()
+
+        _ = try await engine.run(ownerID: owner)
+
+        XCTAssertEqual(remote.workspace(id: WorkspaceID.legacy, userID: owner)?.dailyMinutes, 20)
+        XCTAssertEqual(remote.upsertedWorkspaceBatches.flatMap { $0 }.first?.dailyMinutes, 20)
+        let fresh = try Kit.makeContainer()
+        let freshEngine = SyncEngine(remote: remote, local: SwiftDataSyncStore(container: fresh, now: { self.t0 }),
+                                     state: UserDefaultsSyncStateRepository(defaults: UserDefaults(suiteName: suite)!),
+                                     now: { self.t0 })
+        _ = try await freshEngine.run(ownerID: owner)
+        let pulled = try ModelContext(fresh).fetch(FetchDescriptor<Workspace>())
+        XCTAssertEqual(pulled.first { $0.id == WorkspaceID.legacy }?.dailyMinutes, 20)
+    }
 }
 
 /// `XCTAssertThrowsError` for async expressions.

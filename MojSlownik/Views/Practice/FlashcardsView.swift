@@ -7,6 +7,8 @@ enum FlashcardSession {
     case review
     /// Only the scope's hard words (forgotten many times, not yet learned).
     case hardWords
+    /// Today's plan, then further never-reviewed words (a goal-sized batch).
+    case keepGoing
 }
 
 struct FlashcardsView: View {
@@ -69,7 +71,14 @@ struct FlashcardsView: View {
             return
         }
         dailyStudy.refresh()
-        let due = dailyStudy.reviewWords(for: words).shuffled()
+        let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes, words: allWords)
+        let due: [Word]
+        if session == .keepGoing {
+            due = dailyStudy.keepGoingWords(for: words, plannedNewWords: planned,
+                                            goalMinutes: workspaces.active?.goalMinutes).shuffled()
+        } else {
+            due = dailyStudy.reviewWords(for: words, plannedNewWords: planned).shuffled()
+        }
         // Free practice stays available even after today's repetitions are complete.
         sessionWords = due.isEmpty ? Array(words.shuffled().prefix(10)) : due
         sessionStarted = true

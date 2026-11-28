@@ -22,7 +22,6 @@ struct WordListView: View {
     @State private var selectedCategory: WordCategory?
     @State private var searchText = ""
     @State private var showAddSheet = false
-    @State private var showAccount = false
     @State private var showScanner = false
     @State private var scannedResult: ScannedText?
     @State private var didHandleTestPrefill = false
@@ -99,15 +98,8 @@ struct WordListView: View {
                         Button("Delete folder", systemImage: "folder.badge.minus") { showDeleteFolder = true }
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Account", systemImage: "person.crop.circle") { showAccount = true }
-                        .tint(Color.appAccentText)
-                        .accessibilityIdentifier("accountButton")
-                }
             }
-            .sheet(isPresented: $showAccount) {
-                AccountView()
-            }
+            .accountToolbarButton()
             .sensoryFeedback(.selection, trigger: selectedCategory)
             .sensoryFeedback(trigger: words.count) { old, new in
                 new > old ? .impact(weight: .light) : nil

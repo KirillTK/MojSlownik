@@ -555,4 +555,48 @@ final class SwiftDataSyncStoreTests: XCTestCase {
         XCTAssertEqual(words.first?.polish, "w")
         XCTAssertEqual(words.first?.serverUpdatedAt, words.first?.createdAt, "prepareLink was rolled back")
     }
+
+    func testWorkspaceDailyMinutesArePulledPushedAndKeptWhenLocalWins() throws {
+        let synced = t0.addingTimeInterval(-600)
+        let newer = t0.addingTimeInterval(-60)
+        let id = try Kit.insertWorkspace(container, term: "uk", translation: "ru", syncedAt: synced)
+        let inserted = try store.applyWorkspaces([
+            try Kit.validated(RemoteWorkspaceRecord(
+                id: WorkspaceID.make(term: "de", translation: "ru"), userID: Kit.owner, termLanguage: "de",
+                translationLanguage: "ru", sortOrder: 1, createdAt: t0.addingTimeInterval(-7_200), updatedAt: newer,
+                deletedAt: nil, dailyMinutes: 20))])
+        XCTAssertEqual(inserted.inserted, 1)
+        XCTAssertEqual(try Kit.workspaces(container).first { $0.termLanguageCode == "de" }?.dailyMinutes, 20)
+
+        _ = try store.applyWorkspaces([
+            try Kit.validated(Kit.remoteWorkspace(term: "uk", translation: "ru", updatedAt: newer, dailyMinutes: 30))])
+        XCTAssertEqual(try Kit.workspaces(container).first { $0.id == id }?.dailyMinutes, 30)
+        _ = try store.applyWorkspaces([
+            try Kit.validated(Kit.remoteWorkspace(term: "uk", translation: "ru", updatedAt: t0, dailyMinutes: nil))])
+        XCTAssertNil(try Kit.workspaces(container).first { $0.id == id }?.dailyMinutes, "a remote clear arrives")
+
+        // keepLocal: a dirty local row keeps its plan against an older remote.
+        let context = ModelContext(container)
+        let local = try XCTUnwrap(context.fetch(FetchDescriptor<Workspace>()).first { $0.id == id })
+        local.dailyMinutes = 5
+        local.updatedAt = t0.addingTimeInterval(100)
+        try context.save()
+        _ = try store.applyWorkspaces([
+            try Kit.validated(Kit.remoteWorkspace(term: "uk", translation: "ru", updatedAt: t0.addingTimeInterval(50),
+                                                  dailyMinutes: 30))])
+        XCTAssertEqual(try Kit.workspaces(container).first { $0.id == id }?.dailyMinutes, 5)
+        let pending = try store.pendingWorkspaces(ownerID: Kit.owner, now: t0, excluding: [])
+        XCTAssertEqual(pending.rows.first { $0.id == id }?.payload.dailyMinutes, 5)
+    }
+
+    func testInvalidPlanReasonAndInvalidLocalValueIsHeldBack() throws {
+        XCTAssertEqual(SwiftDataSyncStore.reason(for: RemoteRecordError.invalidPlan), "invalid_plan")
+        let context = ModelContext(container)
+        let workspace = Workspace(termLanguageCode: "uk", translationLanguageCode: "ru", dailyMinutes: 15)
+        context.insert(workspace)
+        try context.save()
+        let pending = try store.pendingWorkspaces(ownerID: Kit.owner, now: t0, excluding: [])
+        XCTAssertFalse(pending.rows.contains { $0.id == workspace.id })
+        XCTAssertEqual(pending.invalid["invalid_plan"], 1)
+    }
 }

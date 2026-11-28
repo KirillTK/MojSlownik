@@ -35,6 +35,23 @@
       },
       "comment" : "Both arguments are language names in the genitive"
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      },
+      "comment" : "Daily load row subtitle: new words per day, tone word"
+    },
     "%@, hard word" : {
       "localizations" : {
         "en" : {
@@ -244,6 +261,112 @@
         }
       },
       "comment" : "Grade button caption: next review in minutes"
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минут"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Daily load row title"
+    },
+    "%lld new words a day" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new word a day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new words a day"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новое слово в день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых слова в день"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых слов в день"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых слова в день"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Daily load row subtitle"
     },
     "%lld of %lld" : {
       "localizations" : {
@@ -1256,6 +1379,22 @@
         }
       }
     },
+    "Continue without an account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without an account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить без аккаунта"
+          }
+        }
+      }
+    },
     "Continue · %lld" : {
       "localizations" : {
         "en" : {
@@ -1595,6 +1734,22 @@
         }
       }
     },
+    "Couldn’t save the study plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the study plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить учебный план"
+          }
+        }
+      }
+    },
     "Couldn’t save the word" : {
       "localizations" : {
         "en" : {
@@ -1915,6 +2070,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для каждого языка будет свой словарь, свои папки и своя практика."
+          }
+        }
+      }
+    },
+    "Each language pair has its own plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each language pair has its own plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План у каждой языковой пары свой."
           }
         }
       }
@@ -2647,6 +2818,22 @@
         }
       }
     },
+    "How much time per day?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much time per day?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько времени в день?"
+          }
+        }
+      }
+    },
     "In the dictionary · tap to delete" : {
       "localizations" : {
         "en" : {
@@ -2777,6 +2964,40 @@
           }
         }
       }
+    },
+    "Learn more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn more"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учить ещё"
+          }
+        }
+      },
+      "comment" : "Today hero button once the plan is done and new words remain"
+    },
+    "Learn more new words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn more new words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выучить ещё новые слова"
+          }
+        }
+      },
+      "comment" : "Hint of the Learn more button"
     },
     "Librarian" : {
       "localizations" : {
@@ -3477,6 +3698,22 @@
         }
       }
     },
+    "Per day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В день"
+          }
+        }
+      }
+    },
     "Persistence" : {
       "localizations" : {
         "en" : {
@@ -4040,6 +4277,23 @@
         }
       }
     },
+    "Save your progress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save your progress"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраним ваш прогресс"
+          }
+        }
+      },
+      "comment" : "Wizard step 1 title"
+    },
     "Scan" : {
       "localizations" : {
         "en" : {
@@ -4201,6 +4455,22 @@
         }
       },
       "comment" : "Accessibility label: the failure reason follows"
+    },
+    "Sets your daily goal for new words." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets your daily goal for new words."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задаёт цель по новым словам на день."
+          }
+        }
+      }
     },
     "Sharp ear" : {
       "localizations" : {
@@ -4446,22 +4716,22 @@
       },
       "comment" : "Arguments are lowercase language names"
     },
-    "Step %lld of 2" : {
+    "Step %lld of %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Step %lld of 2"
+            "value" : "Step %1$lld of %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шаг %lld из 2"
+            "value" : "Шаг %1$lld из %2$lld"
           }
         }
       },
-      "comment" : "Wizard progress kicker: current step"
+      "comment" : "Wizard kicker: current step, total steps"
     },
     "Stop recording" : {
       "localizations" : {
@@ -4531,6 +4801,40 @@
         }
       },
       "comment" : "Consecutive practice days"
+    },
+    "Study plan · %@ ← %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study plan · %1$@ ← %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учебный план · %1$@ ← %2$@"
+          }
+        }
+      },
+      "comment" : "Account section header: flags of the active pair"
+    },
+    "Study plan: %@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study plan: %1$@ – %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учебный план: %1$@ – %2$@"
+          }
+        }
+      },
+      "comment" : "VoiceOver label of the Account study-plan header"
     },
     "Sync" : {
       "localizations" : {
@@ -4865,6 +5169,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слово больше не существует"
+          }
+        }
+      }
+    },
+    "This daily time isn’t available" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This daily time isn’t available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такое время в день недоступно"
+          }
+        }
+      }
+    },
+    "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это цель, а не ограничение: можно учить больше. Повторения по расписанию идут сверх неё."
           }
         }
       }
@@ -5211,6 +5547,22 @@
         }
       }
     },
+    "With an account, your words, folders and study plan sync across devices and aren’t lost when you change iPhones." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an account, your words, folders and study plan sync across devices and aren’t lost when you change iPhones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С аккаунтом слова, папки и учебный план синхронизируются между устройствами и не потеряются при смене iPhone."
+          }
+        }
+      }
+    },
     "Word" : {
       "localizations" : {
         "en" : {
@@ -5524,6 +5876,23 @@
         }
       },
       "comment" : "Longest streak, shown after the unlocked count"
+    },
+    "intensive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "intensive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "интенсивно"
+          }
+        }
+      },
+      "comment" : "Daily load tone"
     },
     "language.cs.adverb" : {
       "localizations" : {
@@ -6666,6 +7035,40 @@
       },
       "comment" : "Accessibility: points added by the unlocked achievement"
     },
+    "relaxed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "relaxed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "спокойно"
+          }
+        }
+      },
+      "comment" : "Daily load tone"
+    },
+    "serious" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serious"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "серьёзно"
+          }
+        }
+      },
+      "comment" : "Daily load tone"
+    },
     "today, %@" : {
       "localizations" : {
         "en" : {
@@ -6682,6 +7085,23 @@
         }
       },
       "comment" : "Sync time; the argument is a time such as 12:14"
+    },
+    "typical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "typical"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "обычно"
+          }
+        }
+      },
+      "comment" : "Badge on the typical daily load"
     },
     "will return with its words" : {
       "localizations" : {

@@ -125,7 +125,8 @@ final class SwiftDataSyncStore {
             case .insert, .insertTombstone:
                 let workspace = Workspace(termLanguageCode: remote.termLanguage,
                                           translationLanguageCode: remote.translationLanguage,
-                                          sortOrder: remote.sortOrder, createdAt: remote.createdAt)
+                                          sortOrder: remote.sortOrder, createdAt: remote.createdAt,
+                                          dailyMinutes: remote.dailyMinutes)
                 workspace.deletedAt = remote.deletedAt
                 stamp(workspace, remote.updatedAt)
                 context.insert(workspace)
@@ -134,6 +135,7 @@ final class SwiftDataSyncStore {
             case .update:
                 guard let workspace = local else { continue }
                 workspace.sortOrder = remote.sortOrder
+                workspace.dailyMinutes = remote.dailyMinutes
                 workspace.deletedAt = remote.deletedAt
                 stamp(workspace, remote.updatedAt)
                 result.updated += 1
@@ -481,7 +483,8 @@ final class SwiftDataSyncStore {
             let record = RemoteWorkspaceRecord(
                 id: workspace.id, userID: ownerID, termLanguage: workspace.termLanguageCode,
                 translationLanguage: workspace.translationLanguageCode, sortOrder: workspace.sortOrder,
-                createdAt: workspace.createdAt, updatedAt: now, deletedAt: workspace.deletedAt)
+                createdAt: workspace.createdAt, updatedAt: now, deletedAt: workspace.deletedAt,
+                dailyMinutes: workspace.dailyMinutes)
             do {
                 let valid = try RemoteRecordValidator.validate(record, ownerID: ownerID, now: now)
                 batch.rows.append(PendingRow(
@@ -489,7 +492,8 @@ final class SwiftDataSyncStore {
                     payload: RemoteWorkspaceUpsert(
                         id: valid.id, userID: ownerID, termLanguage: valid.termLanguage,
                         translationLanguage: valid.translationLanguage, sortOrder: valid.sortOrder,
-                        createdAt: valid.createdAt, deletedAt: valid.deletedAt)))
+                        createdAt: valid.createdAt, deletedAt: valid.deletedAt,
+                        dailyMinutes: valid.dailyMinutes)))
             } catch {
                 batch.invalid[Self.reason(for: error), default: 0] += 1
             }
@@ -717,6 +721,7 @@ final class SwiftDataSyncStore {
         case .unsupportedLanguage: "unsupported_language"
         case .invalidCategory: "invalid_category"
         case .unsupportedCategory: "unsupported_category"
+        case .invalidPlan: "invalid_plan"
         case .unknownWorkspace: "unknown_workspace"
         case .invalidSide: "invalid_side"
         case .unknownReference: "unknown_reference"

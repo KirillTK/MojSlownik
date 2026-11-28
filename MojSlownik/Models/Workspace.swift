@@ -15,14 +15,23 @@ final class Workspace {
     // server updated_at of the last synced version; nil = never synced to the linked account;
     // .distantPast = re-link sentinel
     var serverUpdatedAt: Date? = nil
+    // daily new-word goal in minutes (DailyPlan.minuteOptions); nil = no plan
+    var dailyMinutes: Int? = nil
 
-    init(termLanguageCode: String, translationLanguageCode: String, sortOrder: Int = 0, createdAt: Date = .now) {
+    init(
+        termLanguageCode: String,
+        translationLanguageCode: String,
+        sortOrder: Int = 0,
+        createdAt: Date = .now,
+        dailyMinutes: Int? = nil
+    ) {
         self.id = WorkspaceID.make(term: termLanguageCode, translation: translationLanguageCode)
         self.termLanguageCode = termLanguageCode
         self.translationLanguageCode = translationLanguageCode
         self.sortOrder = sortOrder
         self.createdAt = createdAt
         self.updatedAt = createdAt
+        self.dailyMinutes = dailyMinutes
     }
 }
 

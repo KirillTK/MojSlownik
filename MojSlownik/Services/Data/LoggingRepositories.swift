@@ -72,8 +72,14 @@ final class LoggingWorkspaceRepository: WorkspaceRepository {
         try logger.logged("workspaces.load") { try base.workspaces() }
     }
 
-    func ensure(term: String, translation: String) throws -> WorkspaceEnsureResult {
-        try logger.logged("workspaces.ensure") { try base.ensure(term: term, translation: translation) }
+    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult {
+        try logger.logged("workspaces.ensure") {
+            try base.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes)
+        }
+    }
+
+    func setDailyMinutes(_ minutes: Int?, id: UUID) throws {
+        try logger.logged("workspaces.set_daily_minutes") { try base.setDailyMinutes(minutes, id: id) }
     }
 
     func delete(id: UUID) throws {

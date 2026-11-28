@@ -5,13 +5,13 @@ import SwiftUI
 struct AccountView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(SyncStore.self) private var sync
+    @Environment(WorkspaceStore.self) private var workspaces
     @State private var confirmingMerge = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
-    @ScaledMetric(relativeTo: .body) private var providerLogoSize: CGFloat = 20
 
     var body: some View {
         NavigationStack {
@@ -27,11 +27,12 @@ struct AccountView: View {
                         signedIn(account)
                     }
                 }
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, AppSpacing.l)
                 .padding(.vertical, AppSpacing.m)
             }
             .onChange(of: sync.status) { _, status in announceIfManual(status) }
-            .background(Color.appBackground)
+            .background(Color.appBackground.ignoresSafeArea())
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
             .onChange(of: auth.state) { previous, state in
@@ -64,49 +65,13 @@ struct AccountView: View {
                 .foregroundStyle(Color.appInk)
                 .padding(.bottom, AppSpacing.xs)
 
-            signInButton(.apple, title: "Sign in with Apple", kind: .ink) {
-                Image(systemName: "apple.logo")
-            }
-            signInButton(.google, title: "Sign in with Google", kind: .card) {
-                // Official multicolour "G" (Google sign-in branding), never tinted.
-                Image("GoogleLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: providerLogoSize, height: providerLogoSize)
-            }
+            SignInButtons()
 
-            errorLabel
-        }
-    }
+            AuthErrorLine()
 
-    /// Calm recoverable-error line (DESIGN.md pattern), shared by both states.
-    @ViewBuilder private var errorLabel: some View {
-        if let message = auth.errorMessage {
-            Label(message, systemImage: "info.circle")
-                .font(.footnote)
-                .foregroundStyle(Color.subtleText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("accountError")
+            studyPlanSection
+                .padding(.top, AppSpacing.l)
         }
-    }
-
-    private func signInButton(_ provider: AuthProvider, title: LocalizedStringKey, kind: PrimaryButtonStyle.Kind,
-                              @ViewBuilder icon: () -> some View) -> some View {
-        Button {
-            Task { await auth.signIn(with: provider) }
-        } label: {
-            HStack(spacing: AppSpacing.xs) {
-                if auth.pendingProvider == provider {
-                    ProgressView()
-                } else {
-                    icon().accessibilityHidden(true)
-                }
-                Text(title)
-            }
-        }
-        .buttonStyle(PrimaryButtonStyle(kind: kind))
-        .disabled(auth.isBusy)
-        .accessibilityIdentifier("signIn.\(provider.rawValue)")
     }
 
     private func signedIn(_ account: AuthAccount) -> some View {
@@ -130,6 +95,8 @@ struct AccountView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("accountCard")
 
+            studyPlanSection
+
             syncCard
 
             Button {
@@ -146,12 +113,68 @@ struct AccountView: View {
             .disabled(auth.isBusy)
             .accessibilityIdentifier("signOutButton")
 
-            errorLabel
+            AuthErrorLine()
         }
     }
 }
 
 extension AccountView {
+    /// "Study plan · 🇵🇱 ← 🇷🇺" for the active pair, with one "Per day" row.
+    @ViewBuilder fileprivate var studyPlanSection: some View {
+        if let active = workspaces.active {
+            let pair = active.pair
+            let minutes = active.goalMinutes
+            let value = "\(String(localized: "\(minutes) min")) · \(WorkspaceLabels.wordCount(DailyPlan.newWordGoal(minutes: minutes) ?? minutes))"
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text("Study plan · \(pair.term.flag) ← \(pair.translation.flag)")
+                    .font(.footnote.weight(.bold))
+                    .textCase(.uppercase)
+                    .tracking(0.6)
+                    .foregroundStyle(Color.subtleText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel(String(localized: "Study plan: \(pair.term.names.inline) – \(pair.translation.names.inline)"))
+                    .accessibilityAddTraits(.isHeader)
+                NavigationLink {
+                    StudyPlanPerDayView()
+                } label: {
+                    HStack(spacing: AppSpacing.xs) {
+                        Text("Per day")
+                            .font(.body)
+                            .foregroundStyle(Color.appInk)
+                        Spacer(minLength: AppSpacing.xs)
+                        Text(value)
+                            .font(.subheadline)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.subtleText)
+                            .multilineTextAlignment(.trailing)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.subtleText)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(AppSpacing.m)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .cardStyle()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Per day")
+                .accessibilityValue(value)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("studyPlanPerDay")
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
+                    Image(systemName: "info.circle")
+                        .accessibilityHidden(true)
+                    Text("Each language pair has its own plan.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.footnote)
+                .foregroundStyle(Color.subtleText)
+            }
+        }
+    }
+
     /// Sync status and manual sync; the mismatch block when this iPhone is linked to another
     /// account. Hidden when the build has no sync transport.
     @ViewBuilder fileprivate var syncCard: some View {
@@ -280,10 +303,12 @@ extension AuthProvider {
     let auth = AuthStore(backend: StaticAuthBackend())
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
+        .environment(AppResources.preview.workspaces)
 }
 
 #Preview("Signed in") {
     let auth = AuthStore(backend: StaticAuthBackend(account: StaticAuthBackend.testAccount))
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
+        .environment(AppResources.preview.workspaces)
 }

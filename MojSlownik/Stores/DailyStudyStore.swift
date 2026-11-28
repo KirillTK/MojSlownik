@@ -58,12 +58,12 @@ final class DailyStudyStore {
     /// due again sooner, so the bar never goes backwards. An "Again" (forgot) or wrong answer keeps the
     /// word pending (remaining). A correct quiz answer on a due word also schedules like Good; on a
     /// not-due word the schedule is left alone.
-    func progress(for words: [Word], now: Date = .now) -> Summary {
+    func progress(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> Summary {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let completedIDs = isToday ? activity.completedIDs : []
         let pendingIDs = isToday ? activity.pendingIDs : []
-        let remaining = reviewWords(for: words, now: now).count
+        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now).count
         let completed = words.filter {
             completedIDs.contains($0.persistentModelID) && !pendingIDs.contains($0.persistentModelID)
         }.count
@@ -71,16 +71,70 @@ final class DailyStudyStore {
     }
 
     /// Pending words (kept visible during their ten-minute FSRS (re)learning step) plus due words
-    /// not already answered correctly today.
-    func reviewWords(for words: [Word], now: Date = .now) -> [Word] {
+    /// not already answered correctly today. With a plan (`plannedNewWords` non-nil) the never-reviewed
+    /// words are limited to the planned count, oldest first; every other word is kept as is.
+    func reviewWords(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> [Word] {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let pendingIDs = isToday ? activity.pendingIDs : []
         let doneIDs = isToday ? Set(activity.completedIDs).union(activity.quizCompletedIDs ?? []) : []
-        return words.filter {
+        let current = words.filter {
             pendingIDs.contains($0.persistentModelID)
                 || ($0.dueDate <= now && !doneIDs.contains($0.persistentModelID))
         }
+        guard let plannedNewWords else { return current }
+        let isPlannedNew: (Word) -> Bool = { DailyPlan.isNew($0) && !pendingIDs.contains($0.persistentModelID) }
+        let rest = current.filter { !isPlannedNew($0) }
+        let newWords = DailyPlan.oldestFirst(current.filter(isPlannedNew)).prefix(max(0, plannedNewWords))
+        return rest + newWords
+    }
+
+    /// Today's planned new-word count for the workspace's words, nil without a plan. Reads the whole
+    /// workspace (not a folder). The review load counts reviews due before the end of the local day plus
+    /// reviews answered while due today, so it does not move as the day goes on.
+    func plannedNewWordCount(goalMinutes: Int?, words workspaceWords: [Word], now: Date = .now) -> Int? {
+        guard let goal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
+        let words = workspaceWords.filter(\.isActive)
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let dueTodayAnsweredIDs = isToday ? (activity.dueTodayAnsweredIDs ?? []) : []
+        let answeredToday = isToday ? activity.completedIDs + activity.pendingIDs : []
+        let introduced = words.filter { introducedIDs.contains($0.persistentModelID) }.count
+        let endOfDay = endOfLocalDay(now)
+        let reviewLoad = words.filter { word in
+            let id = word.persistentModelID
+            guard !introducedIDs.contains(id) else { return false }
+            if dueTodayAnsweredIDs.contains(id) { return true }
+            return !DailyPlan.isNew(word) && word.dueDate < endOfDay && !answeredToday.contains(id)
+        }.count
+        return DailyPlan.plannedNewWords(goal: goal, introducedToday: introduced, reviewLoad: reviewLoad)
+    }
+
+    /// The plan, then further never-reviewed words in scope (a goal-sized batch), oldest first.
+    func keepGoingWords(for words: [Word], plannedNewWords: Int?, goalMinutes: Int?,
+                        now: Date = .now) -> [Word] {
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
+        return plan + extraNewWords(for: words, excluding: plan, now: now).prefix(limit)
+    }
+
+    func hasExtraNewWords(for words: [Word], plannedNewWords: Int?, now: Date = .now) -> Bool {
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        return !extraNewWords(for: words, excluding: plan, now: now).isEmpty
+    }
+
+    private func extraNewWords(for words: [Word], excluding plan: [Word], now: Date) -> [Word] {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let pendingIDs = isToday ? activity.pendingIDs : []
+        let included = Set(plan.map(\.persistentModelID))
+        return DailyPlan.oldestFirst(words.filter(\.isActive).filter {
+            DailyPlan.isNew($0) && !included.contains($0.persistentModelID)
+                && !pendingIDs.contains($0.persistentModelID)
+        })
+    }
+
+    private func endOfLocalDay(_ now: Date) -> Date {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
     }
 
     func answerTotals(for words: [Word], now: Date = .now) -> AnswerTotals {
@@ -101,7 +155,8 @@ final class DailyStudyStore {
         // Quiz and listening count toward quiz completion; derived so the two cannot disagree.
         let isQuiz = mode != .flashcards
         let isCorrect = KnowledgeProgressService.isCorrect(answer)
-        let next = nextActivity(wordID: word.persistentModelID, isCorrect: isCorrect, isQuiz: isQuiz, now: now)
+        let next = nextActivity(wordID: word.persistentModelID, isCorrect: isCorrect, isQuiz: isQuiz,
+                                wasNew: DailyPlan.isNew(word), wasDueToday: word.dueDate < endOfLocalDay(now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = (word.knowledgeTier, word.consecutiveSoftMisses)
         let previousSRS = SRSState(word: word)
@@ -138,7 +193,8 @@ final class DailyStudyStore {
     }
 
     func record(wordID: PersistentIdentifier, grade: ReviewGrade, now: Date = .now) throws {
-        let next = nextActivity(wordID: wordID, isCorrect: grade != .again, isQuiz: false, now: now)
+        let next = nextActivity(wordID: wordID, isCorrect: grade != .again, isQuiz: false,
+                                wasNew: false, wasDueToday: false, now: now)
         let commit = try repository.prepareSave(next)
         activity = next
         commit()
@@ -148,7 +204,8 @@ final class DailyStudyStore {
     /// Save the schedule before publishing completion. Restore only this word on failure.
     func review(_ grade: ReviewGrade, to word: Word, context: ModelContext, now: Date = .now) throws {
         // Encoding is prepared first so a serialization failure cannot leave a half-recorded review.
-        let next = nextActivity(wordID: word.persistentModelID, isCorrect: grade != .again, isQuiz: false, now: now)
+        let next = nextActivity(wordID: word.persistentModelID, isCorrect: grade != .again, isQuiz: false,
+                                wasNew: DailyPlan.isNew(word), wasDueToday: word.dueDate < endOfLocalDay(now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = SRSState(word: word)
         let previousKnowledge = (word.knowledgeTier, word.consecutiveSoftMisses)
@@ -200,8 +257,12 @@ final class DailyStudyStore {
         logger.log(.practiceAnswered, properties)
     }
 
-    private func nextActivity(wordID: PersistentIdentifier, isCorrect: Bool, isQuiz: Bool, now: Date) -> DailyActivity {
+    private func nextActivity(wordID: PersistentIdentifier, isCorrect: Bool, isQuiz: Bool, wasNew: Bool,
+                              wasDueToday: Bool, now: Date) -> DailyActivity {
         var next = calendar.isDate(activity.day, inSameDayAs: now) ? activity : DailyActivity(day: now)
+        // A repeat answer to a word first answered today must not become "due today" just because its
+        // own reschedule landed before the end of the day.
+        let answeredBefore = next.completedIDs.contains(wordID) || next.pendingIDs.contains(wordID)
         var quizCompletedIDs = next.quizCompletedIDs ?? []
         quizCompletedIDs.removeAll { $0 == wordID }
         next.completedIDs.removeAll { $0 == wordID }
@@ -216,6 +277,13 @@ final class DailyStudyStore {
         var answers = next.answers ?? []
         answers.append(DailyActivityAnswer(wordID: wordID, isCorrect: isCorrect))
         next.answers = answers
+        var introducedIDs = next.introducedIDs ?? []
+        if wasNew, !introducedIDs.contains(wordID) { introducedIDs.append(wordID) }
+        var dueTodayAnsweredIDs = next.dueTodayAnsweredIDs ?? []
+        if wasDueToday, !answeredBefore, !dueTodayAnsweredIDs.contains(wordID) { dueTodayAnsweredIDs.append(wordID) }
+        // Keep the stored JSON as before until the plan fields are needed.
+        next.introducedIDs = introducedIDs.isEmpty ? nil : introducedIDs
+        next.dueTodayAnsweredIDs = dueTodayAnsweredIDs.isEmpty ? nil : dueTodayAnsweredIDs
         return next
     }
 }

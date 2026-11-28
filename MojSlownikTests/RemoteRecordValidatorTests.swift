@@ -478,4 +478,18 @@ final class RemoteRecordValidatorTests: XCTestCase {
         assertReference(membership(wordID: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!,
                                    folderID: folderA), .invalidID)
     }
+
+    func testWorkspaceDailyMinutesAreValidatedAndCarried() throws {
+        for minutes in [nil, 5, 10, 20, 30] as [Int?] {
+            var record = workspaceRecord()
+            record.dailyMinutes = minutes
+            let valid = try RemoteRecordValidator.validate(record, ownerID: owner, now: now)
+            XCTAssertEqual(valid.dailyMinutes, minutes)
+        }
+        for minutes in [0, 15, -5, 31] {
+            var record = workspaceRecord()
+            record.dailyMinutes = minutes
+            assertRejects(record, .invalidPlan)
+        }
+    }
 }
