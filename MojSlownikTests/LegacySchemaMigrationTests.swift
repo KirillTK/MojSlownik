@@ -572,4 +572,34 @@ final class LegacySchemaMigrationTests: XCTestCase {
         XCTAssertTrue(WorkspaceBackfill.run(container: resources.container, defaults: defaults))
         XCTAssertNotNil(try ModelContext(resources.container).fetch(FetchDescriptor<FolderMembership>()).first?.deletedAt)
     }
+
+    func testLegacyWorkspaceOpensWithNoPlanAndNothingLost() throws {
+        let legacy = Schema(versionedSchema: LegacySchemaV4.self)
+        let url = directory.appendingPathComponent("v4-plan.store")
+        let created = Date(timeIntervalSince1970: 1_700_000_000)
+        autoreleasepool {
+            do {
+                let container = try ModelContainer(for: legacy,
+                                                   configurations: ModelConfiguration(schema: legacy, url: url,
+                                                                                      cloudKitDatabase: .none))
+                let context = ModelContext(container)
+                context.insert(LegacySchemaV4.Workspace(createdAt: created))
+                let word = LegacySchemaV4.Word(russian: "вода", polish: "woda", createdAt: created)
+                word.uuid = UUID()
+                word.workspaceID = WorkspaceID.legacy
+                context.insert(word)
+                try context.save()
+            } catch {
+                XCTFail("Legacy seeding failed: \(error)")
+            }
+        }
+        let defaults = UserDefaults(suiteName: "LegacySchemaMigrationTests.\(UUID().uuidString)")!
+        let resources = try AppResources(configuration: ModelConfiguration(url: url, cloudKitDatabase: .none),
+                                         defaults: defaults)
+        let context = ModelContext(resources.container)
+        let workspace = try XCTUnwrap(context.fetch(FetchDescriptor<Workspace>()).first)
+        XCTAssertNil(workspace.dailyMinutes)
+        XCTAssertEqual(workspace.updatedAt, created, "adding the field does not dirty the workspace")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Word>()).map(\.polish), ["woda"])
+    }
 }

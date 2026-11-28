@@ -13,6 +13,23 @@ enum WorkspaceGatePhase: Equatable {
     var isWaiting: Bool { self == .loading || self == .waitingForAccount }
 }
 
+/// Steps of the language wizard.
+enum WizardStep: Hashable {
+    case signIn, studied, translation, dailyLoad
+}
+
+enum WorkspaceWizardSteps {
+    /// All four steps on first launch while signed out; otherwise the three after sign-in.
+    static func steps(offersSignIn: Bool) -> [WizardStep] {
+        offersSignIn ? [.signIn, .studied, .translation, .dailyLoad] : [.studied, .translation, .dailyLoad]
+    }
+
+    /// 1-based position of the step in `steps`.
+    static func position(of step: WizardStep, in steps: [WizardStep]) -> (index: Int, total: Int) {
+        ((steps.firstIndex(of: step) ?? 0) + 1, steps.count)
+    }
+}
+
 /// Pure gate logic (the view feeds it store state and a single 10 s timer).
 enum WorkspaceGate {
     enum Auth: Equatable {
@@ -35,6 +52,13 @@ enum WorkspaceGate {
         case .signedIn, .signedOut:
             return .needsSetup
         }
+    }
+
+    /// A sign-in while the wizard is up restarts the wait: the gate shows the loading view while the
+    /// account's first pull runs, then the account's workspace or a 3-step wizard. Any transition into
+    /// signed in counts, including a late session restore from `.unknown`.
+    static func restartsWaitAfterSignIn(from previous: Auth, to current: Auth, phase: WorkspaceGatePhase) -> Bool {
+        current == .signedIn && previous != .signedIn && phase == .needsSetup
     }
 
     /// The seconds after which waiting gives up (loading and waiting share one timer).

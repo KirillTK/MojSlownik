@@ -1,20 +1,30 @@
 import SwiftUI
 import SwiftData
 
-/// Two-step language wizard: the studied language, then the translation language. Shown full screen
-/// on the first launch (no cancel) and as a sheet from “New language…” (with “Cancel”).
+/// Language wizard: sign-in (first launch while signed out), the studied language, the translation
+/// language, then the daily load. Shown full screen on the first launch (no cancel) and as a sheet from
+/// “New language…” (with “Cancel”).
 struct WorkspaceWizardView: View {
     enum Presentation { case firstLaunch, sheet }
 
     let presentation: Presentation
+    private let steps: [WizardStep]
 
     @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(AuthStore.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @Query private var storedWorkspaces: [Workspace]
+    @State private var path: [WizardStep] = []
     @State private var studied: Language = .polish
     @State private var translation: Language? = .russian
-    @State private var showTranslationStep = false
+    @State private var minutes: Int? = DailyPlan.defaultMinutes
     @State private var errorMessage: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
+
+    init(presentation: Presentation, offersSignIn: Bool = false) {
+        self.presentation = presentation
+        steps = WorkspaceWizardSteps.steps(offersSignIn: presentation == .firstLaunch && offersSignIn)
+    }
 
     private var choices: WorkspaceWizardChoices {
         let deleted = storedWorkspaces.filter { !$0.isActive }
@@ -25,40 +35,128 @@ struct WorkspaceWizardView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            WizardStepView(step: 1, title: "Which language are you learning?",
-                           message: "Each language gets its own dictionary, folders and practice.",
-                           languages: choices.studyLanguages, selection: studied, identifierPrefix: "wizardLanguage",
-                           subtitle: { $0.endonym == $0.localizedName ? "" : $0.endonym }, isDisabled: { _ in false },
-                           select: selectStudied) {
-                Button("Next") { showTranslationStep = true }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .accessibilityIdentifier("wizardNextButton")
-            }
-            .toolbar {
-                if presentation == .sheet {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
-                            .tint(Color.appAccentText)
-                    }
+        NavigationStack(path: $path) {
+            stepView(steps[0], pushed: false)
+                .navigationDestination(for: WizardStep.self) { step in
+                    stepView(step, pushed: true)
+                        .navigationBarBackButtonHidden()
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button { goBack() } label: {
+                                    Label("Back", systemImage: "chevron.backward")
+                                }
+                                .tint(Color.appAccentText)
+                            }
+                        }
+                        .accessibilityAction(.escape) { goBack() }
                 }
-            }
-            .navigationDestination(isPresented: $showTranslationStep) {
-                translationStep
-                    .accessibilityAction(.escape) { showTranslationStep = false }
-            }
         }
         .tint(.appAccentText)
         .interactiveDismissDisabled(presentation == .firstLaunch)
         .errorAlert(title: "Couldn’t add the language", error: $errorMessage)
     }
 
-    private var translationStep: some View {
-        WizardStepView(step: 2, title: "Translate into which language?",
-                       message: "Usually your native language. The app interface follows your iPhone’s language.",
-                       languages: choices.translationLanguages(for: studied), selection: translation, identifierPrefix: "wizardTranslation",
-                       subtitle: translationSubtitle, isDisabled: { $0 == studied },
-                       select: { translation = $0 }, footnote: "You can add a pair later: “New language…” in the dictionary title.") {
+    private func goBack() {
+        if !path.isEmpty { path.removeLast() }
+    }
+
+    @ViewBuilder
+    private func stepView(_ step: WizardStep, pushed: Bool) -> some View {
+        let position = WorkspaceWizardSteps.position(of: step, in: steps)
+        switch step {
+        case .signIn:
+            signInStep(position)
+        case .studied:
+            studiedStep(position)
+                .toolbar {
+                    if presentation == .sheet {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { dismiss() }
+                                .tint(Color.appAccentText)
+                        }
+                    }
+                }
+        case .translation:
+            translationStep(position)
+        case .dailyLoad:
+            dailyLoadStep(position)
+        }
+    }
+
+    // MARK: Steps
+
+    private func signInStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "Save your progress",
+                   message: "With an account, your words, folders and study plan sync across devices and aren’t lost when you change iPhones.",
+                   tile: {
+            Image(systemName: "person.crop.circle")
+                .font(.largeTitle)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.appInk)
+                .frame(width: tileSize, height: tileSize)
+                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+                .accessibilityHidden(true)
+        }, content: { EmptyView() }, action: {
+            VStack(spacing: AppSpacing.m) {
+                SignInButtons()
+                Button {
+                    auth.dismissError()
+                    path.append(.studied)
+                } label: {
+                    Text("Continue without an account")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .tint(Color.appAccentText)
+                .disabled(auth.isBusy)
+                .accessibilityIdentifier("wizardContinueWithoutAccount")
+                AuthErrorLine()
+            }
+        })
+        .onDisappear { auth.dismissError() }
+    }
+
+    private func studiedStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "Which language are you learning?",
+                   message: "Each language gets its own dictionary, folders and practice.",
+                   content: {
+            LanguageChoiceCard(languages: choices.studyLanguages, selection: studied, identifierPrefix: "wizardLanguage",
+                               subtitle: { $0.endonym == $0.localizedName ? "" : $0.endonym },
+                               isDisabled: { _ in false }, select: selectStudied)
+        }, action: {
+            Button("Next") { path.append(.translation) }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("wizardNextButton")
+        })
+        .sensoryFeedback(.selection, trigger: studied)
+    }
+
+    private func translationStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "Translate into which language?",
+                   message: "Usually your native language. The app interface follows your iPhone’s language.",
+                   footnote: "You can add a pair later: “New language…” in the dictionary title.",
+                   content: {
+            LanguageChoiceCard(languages: choices.translationLanguages(for: studied), selection: translation,
+                               identifierPrefix: "wizardTranslation", subtitle: translationSubtitle,
+                               isDisabled: { $0 == studied }, select: { translation = $0 })
+        }, action: {
+            Button("Next") { showDailyLoad() }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(translation == nil)
+                .accessibilityIdentifier("wizardTranslationNextButton")
+        })
+        .sensoryFeedback(.selection, trigger: translation)
+    }
+
+    private func dailyLoadStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "How much time per day?",
+                   message: "Sets your daily goal for new words.",
+                   content: {
+            DailyLoadPicker(selection: minutes,
+                            footnote: "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top.") {
+                minutes = $0
+            }
+        }, action: {
             Button { start() } label: {
                 if let translation {
                     Text("Start — \(studied.flag) ← \(translation.flag)")
@@ -70,17 +168,10 @@ struct WorkspaceWizardView: View {
             .disabled(translation == nil)
             .accessibilityLabel(startAccessibilityLabel)
             .accessibilityIdentifier("wizardStartButton")
-        }
-        .navigationBarBackButtonHidden()
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button { showTranslationStep = false } label: {
-                    Label("Back", systemImage: "chevron.backward")
-                }
-                .tint(Color.appAccentText)
-            }
-        }
+        })
     }
+
+    // MARK: Actions
 
     private var startAccessibilityLabel: String {
         guard let translation else { return String(localized: "Start") }
@@ -101,10 +192,21 @@ struct WorkspaceWizardView: View {
         translation = choices.translation(afterStudying: language, current: translation)
     }
 
+    /// Sets the preselected goal before the daily-load step appears (no haptic without a tap): the pair's
+    /// existing goal (also from a deleted row that will return), else the default.
+    private func showDailyLoad() {
+        guard let translation else { return }
+        let id = WorkspaceID.make(term: studied.code, translation: translation.code)
+        let stored = storedWorkspaces.filter { $0.id == id }
+        let existing = stored.filter(\.isActive).first ?? stored.first
+        minutes = existing?.dailyMinutes.flatMap { DailyPlan.isAllowed($0) ? $0 : nil } ?? DailyPlan.defaultMinutes
+        path.append(.dailyLoad)
+    }
+
     private func start() {
         guard let translation else { return }
         do {
-            try workspaces.create(term: studied.code, translation: translation.code)
+            try workspaces.create(term: studied.code, translation: translation.code, dailyMinutes: minutes)
             // First launch: the gate sees the active workspace and closes the cover.
             if presentation == .sheet { dismiss() }
         } catch {
@@ -113,36 +215,30 @@ struct WorkspaceWizardView: View {
     }
 }
 
-/// One wizard page: progress, kicker, title, language list, optional footnote and a bottom action.
-private struct WizardStepView<Action: View>: View {
+/// One wizard page: progress capsules, kicker, optional tile, title, message, content, an optional
+/// footnote and a bottom action.
+private struct WizardPage<Tile: View, Content: View, Action: View>: View {
     let step: Int
+    let total: Int
     let title: LocalizedStringKey
     let message: LocalizedStringKey
-    let languages: [Language]
-    let selection: Language?
-    let identifierPrefix: String
-    let subtitle: (Language) -> String
-    let isDisabled: (Language) -> Bool
-    let select: (Language) -> Void
     var footnote: LocalizedStringKey?
+    @ViewBuilder var tile: Tile
+    @ViewBuilder var content: Content
     @ViewBuilder var action: Action
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(step: Int, title: LocalizedStringKey, message: LocalizedStringKey, languages: [Language], selection: Language?,
-         identifierPrefix: String, subtitle: @escaping (Language) -> String,
-         isDisabled: @escaping (Language) -> Bool, select: @escaping (Language) -> Void,
-         footnote: LocalizedStringKey? = nil, @ViewBuilder action: () -> Action) {
+    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey,
+         footnote: LocalizedStringKey? = nil, @ViewBuilder tile: () -> Tile,
+         @ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
         self.step = step
+        self.total = total
         self.title = title
         self.message = message
-        self.languages = languages
-        self.selection = selection
-        self.identifierPrefix = identifierPrefix
-        self.subtitle = subtitle
-        self.isDisabled = isDisabled
-        self.select = select
         self.footnote = footnote
+        self.tile = tile()
+        self.content = content()
         self.action = action()
     }
 
@@ -150,8 +246,10 @@ private struct WizardStepView<Action: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.l) {
                 header
-                languageCard
+                content
                 if let footnote { infoLine(footnote) }
+                // At accessibility sizes the action scrolls with the content instead of covering it.
+                if dynamicTypeSize.isAccessibilitySize { action }
             }
             .padding(.horizontal, AppSpacing.l)
             .padding(.top, AppSpacing.xs)
@@ -161,18 +259,19 @@ private struct WizardStepView<Action: View>: View {
         .foregroundStyle(Color.appInk)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            action
-                .padding(.horizontal, AppSpacing.l)
-                .padding(.vertical, AppSpacing.s)
-                .background(Color.appBackground)
+            if !dynamicTypeSize.isAccessibilitySize {
+                action
+                    .padding(.horizontal, AppSpacing.l)
+                    .padding(.vertical, AppSpacing.s)
+                    .background(Color.appBackground)
+            }
         }
-        .sensoryFeedback(.selection, trigger: selection)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             HStack(spacing: AppSpacing.xs) {
-                ForEach(1...2, id: \.self) { index in
+                ForEach(1...total, id: \.self) { index in
                     Capsule()
                         .fill(index <= step ? Color.appAccentStrong : Color.appSecondarySurface)
                         .frame(height: 4)
@@ -180,7 +279,8 @@ private struct WizardStepView<Action: View>: View {
             }
             .accessibilityHidden(true)
             .padding(.bottom, AppSpacing.xs)
-            Text("Step \(step) of 2")
+            tile
+            Text("Step \(step) of \(total)")
                 .font(.footnote.weight(.bold))
                 .textCase(.uppercase)
                 .tracking(0.6)
@@ -196,14 +296,48 @@ private struct WizardStepView<Action: View>: View {
         }
     }
 
-    private var languageCard: some View {
+    private func infoLine(_ text: LocalizedStringKey) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xxs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.xs))
+        return layout {
+            Image(systemName: "info.circle")
+                .accessibilityHidden(true)
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.footnote)
+        .foregroundStyle(Color.subtleText)
+    }
+}
+
+extension WizardPage where Tile == EmptyView {
+    init(step: Int, total: Int, title: LocalizedStringKey, message: LocalizedStringKey,
+         footnote: LocalizedStringKey? = nil, @ViewBuilder content: () -> Content,
+         @ViewBuilder action: () -> Action) {
+        self.init(step: step, total: total, title: title, message: message, footnote: footnote,
+                  tile: { EmptyView() }, content: content, action: action)
+    }
+}
+
+/// The language list card (one selectable row per language).
+private struct LanguageChoiceCard: View {
+    let languages: [Language]
+    let selection: Language?
+    let identifierPrefix: String
+    let subtitle: (Language) -> String
+    let isDisabled: (Language) -> Bool
+    let select: (Language) -> Void
+    @ScaledMetric(relativeTo: .title2) private var flagInset: CGFloat = 40
+
+    var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(languages.enumerated()), id: \.element.id) { index, language in
                 if index > 0 {
                     Rectangle()
                         .fill(Color.appBorder)
                         .frame(height: 1)
-                        .padding(.leading, AppSpacing.m + 40)
+                        .padding(.leading, AppSpacing.m + flagInset)
                         .accessibilityHidden(true)
                 }
                 row(language)
@@ -256,19 +390,5 @@ private struct WizardStepView<Action: View>: View {
         .accessibilityLabel(WorkspaceLabels.accessibilityName(of: language) + (detail.isEmpty || detail == language.endonym ? "" : ", " + detail))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("\(identifierPrefix)-\(language.code)")
-    }
-
-    private func infoLine(_ text: LocalizedStringKey) -> some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xxs))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.xs))
-        return layout {
-            Image(systemName: "info.circle")
-                .accessibilityHidden(true)
-            Text(text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.footnote)
-        .foregroundStyle(Color.subtleText)
     }
 }

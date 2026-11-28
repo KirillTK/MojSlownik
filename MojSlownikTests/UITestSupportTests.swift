@@ -30,7 +30,7 @@ final class UITestSupportTests: XCTestCase {
         // The UI-test E2ETestCase.Fixture enum mirrors these raw values.
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
-                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress"])
+                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -442,6 +442,29 @@ final class UITestSupportTests: XCTestCase {
             UITestLaunchConfiguration(fixture: .multiWorkspace, prefill: nil), now: now)
         XCTAssertEqual(resources.workspaces.options.map(\.termCode), ["pl", "de"])
         XCTAssertEqual(resources.workspaces.activeID, WorkspaceID.legacy)
+    }
+
+    func testDailyPlanFixtureHasGoalFiveSixNewWordsAndOneReview() throws {
+        let container = try seeded(.dailyPlan)
+        let all = try words(container)
+        let workspace = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Workspace>()).first)
+        XCTAssertEqual(workspace.dailyMinutes, 5)
+        XCTAssertEqual(all.count, 7)
+        XCTAssertEqual(all.filter(DailyPlan.isNew).count, 6)
+        XCTAssertEqual(all.filter { !DailyPlan.isNew($0) && $0.dueDate <= now }.map(\.polish), ["jabłko"])
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let planned = store.plannedNewWordCount(goalMinutes: workspace.dailyMinutes, words: all, now: now)
+        XCTAssertEqual(planned, 5)
+        XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 0, remaining: 6))
+        XCTAssertEqual(store.keepGoingWords(for: all, plannedNewWords: planned, goalMinutes: 5, now: now).count, 7,
+                       "the plan (6) plus the last new word")
+    }
+
+    func testRemoteWorkspacesGermanWorkspaceHasGoalTwenty() {
+        let remote = UITestSyncState.remoteWorkspaces.makeRemote(now: now)
+        let german = WorkspaceID.make(term: "de", translation: "ru")
+        XCTAssertEqual(remote.server.workspaces.values.first { $0.id == german }?.dailyMinutes, 20)
+        XCTAssertNil(remote.server.workspaces.values.first { $0.id == WorkspaceID.legacy }?.dailyMinutes)
     }
 }
 #endif

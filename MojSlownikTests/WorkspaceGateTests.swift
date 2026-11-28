@@ -63,4 +63,44 @@ final class WorkspaceGateTests: XCTestCase {
         XCTAssertFalse(WorkspaceGatePhase.ready.isWaiting)
         XCTAssertFalse(WorkspaceGatePhase.needsSetup.isWaiting)
     }
+
+    // MARK: Wizard steps and sign-in hand-over
+
+    func testWizardStepsAndPositions() {
+        let four = WorkspaceWizardSteps.steps(offersSignIn: true)
+        XCTAssertEqual(four, [.signIn, .studied, .translation, .dailyLoad])
+        let three = WorkspaceWizardSteps.steps(offersSignIn: false)
+        XCTAssertEqual(three, [.studied, .translation, .dailyLoad])
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .signIn, in: four).index, 1)
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .studied, in: four).index, 2)
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .studied, in: four).total, 4)
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .studied, in: three).index, 1)
+        XCTAssertEqual(WorkspaceWizardSteps.position(of: .studied, in: three).total, 3)
+    }
+
+    func testSignInRestartsTheWaitOnlyWhileTheWizardIsUp() {
+        let restart = WorkspaceGate.restartsWaitAfterSignIn
+        XCTAssertTrue(restart(.signedOut, .signedIn, .needsSetup))
+        XCTAssertTrue(restart(.unknown, .signedIn, .needsSetup), "a late session restore counts")
+        XCTAssertFalse(restart(.signedIn, .signedIn, .needsSetup))
+        XCTAssertFalse(restart(.signedIn, .signedOut, .needsSetup))
+        for phase in [WorkspaceGatePhase.ready, .loading, .waitingForAccount] {
+            XCTAssertFalse(restart(.signedOut, .signedIn, phase), "\(phase)")
+        }
+    }
+
+    func testPhasesAfterTheSignInReset() {
+        // setupShown and timedOut are reset: the pull decides.
+        func after(pulled: Bool = false, failed: Bool = false, available: Bool = true,
+                   linked: Bool = true, active: Bool = false) -> WorkspaceGatePhase {
+            phase(active: active, auth: .signedIn, available: available, linked: linked, pulled: pulled,
+                  failed: failed, timedOut: false, setupShown: false)
+        }
+        XCTAssertEqual(after(), .waitingForAccount)
+        XCTAssertEqual(after(pulled: true), .needsSetup, "empty account: the 3-step wizard")
+        XCTAssertEqual(after(failed: true), .needsSetup)
+        XCTAssertEqual(after(available: false), .needsSetup)
+        XCTAssertEqual(after(linked: false), .needsSetup)
+        XCTAssertEqual(after(pulled: true, active: true), .ready)
+    }
 }

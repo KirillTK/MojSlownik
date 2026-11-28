@@ -156,10 +156,11 @@ enum SyncTestKit {
 
     static func remoteWorkspace(term: String = "pl", translation: String = "ru", sortOrder: Int = 0,
                                 updatedAt: Date, deletedAt: Date? = nil,
-                                userID: UUID = owner) -> RemoteWorkspaceRecord {
+                                userID: UUID = owner, dailyMinutes: Int? = nil) -> RemoteWorkspaceRecord {
         RemoteWorkspaceRecord(id: WorkspaceID.make(term: term, translation: translation), userID: userID,
                               termLanguage: term, translationLanguage: translation, sortOrder: sortOrder,
-                              createdAt: t0.addingTimeInterval(-7_200), updatedAt: updatedAt, deletedAt: deletedAt)
+                              createdAt: t0.addingTimeInterval(-7_200), updatedAt: updatedAt, deletedAt: deletedAt,
+                              dailyMinutes: dailyMinutes)
     }
 
     static func remoteMembership(wordID: UUID, folderID: UUID, workspace: UUID = WorkspaceID.legacy,

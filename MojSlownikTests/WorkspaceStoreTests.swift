@@ -179,4 +179,97 @@ final class WorkspaceStoreTests: XCTestCase {
         store.select(id: de)
         XCTAssertFalse(spy.loggedNames.contains("invalid"))
     }
+
+    // MARK: Study plan
+
+    private func stored(_ id: UUID) throws -> [Workspace] {
+        try ModelContext(container).fetch(FetchDescriptor<Workspace>()).filter { $0.id == id }
+    }
+
+    func testSetDailyMinutesPersistsBumpsUpdatedAtAndShowsInTheOption() throws {
+        let store = makeStore()
+        try store.load()
+        let before = try XCTUnwrap(stored(de).first?.updatedAt)
+        try store.setDailyMinutes(20, for: de, source: .account)
+        XCTAssertEqual(store.options.first { $0.id == de }?.dailyMinutes, 20)
+        let row = try XCTUnwrap(stored(de).first)
+        XCTAssertEqual(row.dailyMinutes, 20)
+        XCTAssertGreaterThan(try XCTUnwrap(row.updatedAt), before)
+        XCTAssertTrue(row.isSyncDirty)
+        XCTAssertEqual(spy.events, [.studyPlanChanged])
+        XCTAssertEqual(spy.entries[0].properties, [.minutes: .int(20), .source: .name("account")])
+        XCTAssertGreaterThan(notified, 0)
+    }
+
+    func testSettingTheSameDailyMinutesIsANoOp() throws {
+        let store = makeStore()
+        try store.load()
+        try store.setDailyMinutes(10, for: de, source: .planCard)
+        let stamp = try stored(de).first?.updatedAt
+        let signals = notified
+        try store.setDailyMinutes(10, for: de, source: .planCard)
+        XCTAssertEqual(try stored(de).first?.updatedAt, stamp)
+        XCTAssertEqual(spy.events, [.studyPlanChanged], "no second log")
+        XCTAssertEqual(notified, signals)
+    }
+
+    func testAnUnavailableDailyTimeThrowsAndStoresNothing() throws {
+        let store = makeStore()
+        try store.load()
+        XCTAssertThrowsError(try store.setDailyMinutes(15, for: de, source: .account)) {
+            XCTAssertEqual($0 as? WorkspaceCatalog.StoreError, .invalidDailyMinutes)
+        }
+        XCTAssertThrowsError(try store.setDailyMinutes(10, for: UUID(), source: .account)) {
+            XCTAssertEqual($0 as? WorkspaceCatalog.StoreError, .missingWorkspace)
+        }
+        XCTAssertNil(try stored(de).first?.dailyMinutes)
+        XCTAssertTrue(spy.events.isEmpty)
+    }
+
+    func testDuplicateActiveRowsWithTheSameIDAreAllUpdated() throws {
+        let context = ModelContext(container)
+        context.insert(Workspace(termLanguageCode: "de", translationLanguageCode: "ru", sortOrder: 5))
+        try context.save()
+        XCTAssertEqual(try stored(de).count, 2)
+        let store = makeStore()
+        try store.load()
+        try store.setDailyMinutes(30, for: de, source: .account)
+        XCTAssertEqual(try stored(de).map(\.dailyMinutes), [30, 30])
+    }
+
+    func testCreateWithDailyMinutesSetsThePlanInOneSaveAndLogsIt() throws {
+        let store = makeStore()
+        try store.load()
+        let id = try store.create(term: "en", translation: "pl", dailyMinutes: 20)
+        XCTAssertEqual(try stored(id).first?.dailyMinutes, 20)
+        XCTAssertEqual(store.active?.dailyMinutes, 20)
+        XCTAssertEqual(spy.events, [.workspaceCreated, .studyPlanChanged, .workspaceSwitched])
+        XCTAssertEqual(spy.entries[1].properties, [.minutes: .int(20), .source: .name("wizard")])
+    }
+
+    func testCreateRestoresADeletedPairWithItsPlan() throws {
+        let store = makeStore()
+        try store.load()
+        try store.setDailyMinutes(5, for: de, source: .account)
+        try store.delete(id: de)
+        try store.create(term: "de", translation: "ru", dailyMinutes: 30)
+        XCTAssertEqual(store.options.first { $0.id == de }?.dailyMinutes, 30)
+        try store.delete(id: de)
+        try store.create(term: "de", translation: "ru")
+        XCTAssertEqual(store.options.first { $0.id == de }?.dailyMinutes, 30, "no value keeps the stored plan")
+    }
+
+    func testCreateOverwritesADifferentPlanAndLeavesTheSameOneAlone() throws {
+        let store = makeStore()
+        try store.load()
+        try store.create(term: "de", translation: "ru", dailyMinutes: 10)
+        let stamp = try stored(de).first?.updatedAt
+        let logged = spy.events.filter { $0 == .studyPlanChanged }.count
+        try store.create(term: "de", translation: "ru", dailyMinutes: 10)
+        XCTAssertEqual(try stored(de).first?.updatedAt, stamp, "the same value: no extra bump")
+        XCTAssertEqual(spy.events.filter { $0 == .studyPlanChanged }.count, logged)
+        try store.create(term: "de", translation: "ru", dailyMinutes: 5)
+        XCTAssertEqual(try stored(de).first?.dailyMinutes, 5)
+        XCTAssertGreaterThanOrEqual(spy.events.filter { $0 == .studyPlanChanged }.count, logged + 1)
+    }
 }

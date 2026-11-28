@@ -141,7 +141,8 @@ final class RemoteMergePolicyTests: XCTestCase {
 
     private func workspace(deletedAt: Date? = nil, updatedAt: Date) -> ValidatedRemoteWorkspace {
         ValidatedRemoteWorkspace(id: WorkspaceID.legacy, termLanguage: "pl", translationLanguage: "ru", sortOrder: 0,
-                                 createdAt: t0, updatedAt: updatedAt, deletedAt: deletedAt)
+                                 createdAt: t0, updatedAt: updatedAt, deletedAt: deletedAt,
+                                 dailyMinutes: nil)
     }
 
     private func membership(deletedAt: Date? = nil, updatedAt: Date) -> ValidatedRemoteMembership {

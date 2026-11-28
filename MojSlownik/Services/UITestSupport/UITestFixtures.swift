@@ -18,6 +18,9 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// pl ← ru, folders "Lesson 1" (kot, dom, chleb) and "Lesson 2" (4 new words): 3 learned, 3 learning
     /// (one hard word), 4 new; 5 due now, forecast tomorrow 1 / week 2.
     case studyProgress
+    /// pl ← ru with a daily goal of 5: 6 never-reviewed words and 1 due review. Goal 5: the hero shows
+    /// 0 of 6 (1 review + the 5 oldest new words); after the plan, Keep going serves the last new word.
+    case dailyPlan
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -182,6 +185,19 @@ enum UITestFixture: String, CaseIterable, Sendable {
                 fresh(word("молоко", "mleko", .translation, folders: [Self.lesson2ID])), // l10n:data
                 fresh(word("сыр", "ser", .translation, folders: [Self.lesson2ID])), // l10n:data
                 fresh(word("рыба", "ryba", .translation, folders: [Self.lesson2ID]))] // l10n:data
+        case .dailyPlan:
+            workspace.dailyMinutes = 5
+            func fresh(_ item: Word) -> Word {
+                item.repetitions = 0
+                item.intervalDays = 0
+                item.dueDate = item.createdAt
+                return item
+            }
+            words = [fresh(word("кот", "kot", .translation)), fresh(word("дом", "dom", .term)), // l10n:data
+                     fresh(word("вода", "woda", .term)), fresh(word("хлеб", "chleb", .translation)), // l10n:data
+                     fresh(word("книга", "książka", .translation)), // l10n:data
+                     fresh(word("молоко", "mleko", .translation)), // l10n:data
+                     word("яблоко", "jabłko", .translation, due: true)] // l10n:data
         case .foldersOrdered:
             let created = now.addingTimeInterval(-86_400)
             for (name, id, order) in [("Урок 3", Self.lesson3ID, 2), ("Урок 1", Self.lesson1ID, 0), // l10n:data

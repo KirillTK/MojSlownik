@@ -19,17 +19,17 @@ that changes a task's state (tick boxes, add branch/PR/plan links, note new deci
 
 Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 
-## Phase 0 — Camera access (small) · branch `feature/camera-access` · [~] PR open
+## Phase 0 — Camera access (small) · branch `feature/camera-access` · [x] merged
 
 - [x] Scan button: `camera.viewfinder` icon + visible "Scan" / «Сканировать» label (44 pt, VoiceOver)
 - [x] Home Screen quick action "Scan text" → opens the scanner (unit test for routing; E2E via
       `UITEST_QUICK_ACTION`). Dynamic item: appears after the first launch; skipped while a sheet is open
 - [x] Count taps from scan to saved word: scan button → tap a line → tap word chip (saves) → Done =
       4 taps for one word, +1 per extra word. Already minimal; no change
-- [x] /code-review (done, fixes applied) → PR → CI green (awaiting merge)
+- [x] /code-review (done, fixes applied) → PR → CI green → merged
 - Manual: camera/OCR on a device; long-press icon → "Scan text" on a device. PR: #17
 
-## Phase 1 — Narrow languages (small) · branch `feature/narrow-languages` (stacked on #17) · [~]
+## Phase 1 — Narrow languages (small) · branch `feature/narrow-languages` · [x] merged
 
 - [x] Selectable studied languages: pl, en, de. Translation: ru, uk, en. No same-language pairs
       (`Language.studyOrder` / `translationOrder`; en ← en stays disabled in the wizard)
@@ -38,32 +38,33 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] Legacy pairs cannot be created anew: the wizard is the only create path (the workspace manager
       opens it too). A soft-deleted legacy pair keeps its languages listed so its words can come back
       (`WorkspaceWizardChoices.studyLanguages` / `translationLanguages(for:)`)
-- [~] Unit tests + E2E picker check (CI) → /code-review (done, fixes applied) → PR → CI green
+- [x] Unit tests + E2E picker check (CI) → /code-review (done, fixes applied) → PR → CI green → merged
 - PR: #18 (base: feature/camera-access)
 
-## Phase 2 — Onboarding wizard and study plan (large) · branch `feature/onboarding-plan`
+## Phase 2 — Onboarding wizard and study plan (large) · branch `feature/onboarding-plan` · [~]
 
-- [ ] Design (`/mobile-ios-design`): wizard steps sign-in (skippable) → studied → translation → level →
-      daily load → topics; Account "Study plan"; "Set up your plan" card. **User approval**
-- [ ] `/ios-feature-flow` plan: (link)
-- [ ] Implementation: plan fields on Workspace + migration/RLS/DB test; gate with sign-in step; daily
-      new-word limit + backlog rule; Account section
+- [x] Design (`/mobile-ios-design`): wizard sign-in (skippable) → studied → translation → daily load;
+      Account "Study plan" (one row "Per day"); "Set up your plan" card. Approved 2026-11-28 (direction A):
+      [onboarding-plan/mockups.html](onboarding-plan/mockups.html)
+- [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
+- [x] Implementation: `dailyMinutes` on Workspace + migration/RLS/DB test; gate with sign-in step; daily
+      new-word goal (not a cap, D9) + backlog rule; Account section; plan card. Migration applied to Supabase 2026-11-28 (advisors: no new issues)
 - [ ] PR → CI green. PR:
 
 ## Phase 3 — Today home screen (large) · branch `feature/today-screen`
 
 - [ ] Design: tabs Today · Dictionary (Practice merges into Today), one Start button, progress, camera
       card, achievements, plan card; Dictionary empty state. **User approval**
-- [ ] `/ios-feature-flow` plan: (link)
+- [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation + E2E fixtures (empty, due words, no plan)
 - [ ] PR → CI green. PR:
 
 ## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
 
 - [ ] Design: new-word card with "I already know this", topic folders, topic picker. **User approval**
-- [ ] `/ios-feature-flow` plan: (link)
+- [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
-      folders, `scripts/check-catalog.sh` in CI
+      folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
 - [ ] PR → CI green. PR:
 
 ## Content track (parallel, starts now)
@@ -85,3 +86,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - 2026-11-28: soft sign-in; studied pl/en/de; translation ru/uk/en; plan settings per pair; daily load
   5/10/20/30 min → 5/10/20/30 new words; no new words when due > 3× limit; Practice merges into Today;
   large tasks need design approval first; small tasks skip local E2E.
+- 2026-11-28: Phase 2 design A approved; wizard has no level and no topics step (level comes in Phase 4
+  with A2 content; catalog topics reuse `WordCategory`). Plan on Workspace = `dailyMinutes` only for now.
+- 2026-11-28: D9 daily load is a goal, not a cap: unlimited learning, the plan drives the day's progress
+  and future notifications; "Keep going" after the goal.

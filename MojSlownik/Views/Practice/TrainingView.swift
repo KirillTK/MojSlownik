@@ -14,6 +14,9 @@ struct TrainingView: View {
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
     @State private var selectedFolderID: UUID?
     @State private var refreshDate = Date.now
+    /// Workspaces whose plan card was hidden with ✕ (until the next launch).
+    @State private var dismissedPlanCards: Set<UUID> = []
+    @State private var planSheetWorkspaceID: PlanSheetTarget?
     @ScaledMetric(relativeTo: .largeTitle) private var heroNumber: CGFloat = 40
     @ScaledMetric(relativeTo: .body) private var modeTile: CGFloat = 36
     @ScaledMetric(relativeTo: .body) private var achievementTile: CGFloat = 40
@@ -24,7 +27,11 @@ struct TrainingView: View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
-                let progress = dailyStudy.progress(for: words, now: now)
+                let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.dailyMinutes,
+                                                             words: allWords, now: now)
+                let progress = dailyStudy.progress(for: words, plannedNewWords: planned, now: now)
+                let hasExtraNewWords = planned != nil && progress.remaining == 0
+                    && dailyStudy.hasExtraNewWords(for: words, plannedNewWords: planned, now: now)
                 let answers = dailyStudy.answerTotals(for: words, now: now)
                 let breakdown = StudyProgress.breakdown(words)
                 let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
@@ -33,7 +40,12 @@ struct TrainingView: View {
                     VStack(alignment: .leading, spacing: AppSpacing.l) {
                         FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
                                      progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) })
-                        todayHero(progress: progress, answers: answers)
+                        if let active = workspaces.active, active.dailyMinutes == nil,
+                           !dismissedPlanCards.contains(active.id) {
+                            StudyPlanCard(onSetUp: { planSheetWorkspaceID = PlanSheetTarget(id: active.id) },
+                                          onDismiss: { dismissedPlanCards.insert(active.id) })
+                        }
+                        todayHero(progress: progress, answers: answers, keepGoing: hasExtraNewWords)
                         modeGrid
                         if !words.isEmpty {
                             StudyProgressCard(breakdown: breakdown, forecast: forecast,
@@ -52,7 +64,12 @@ struct TrainingView: View {
             .background(Color.appBackground)
             .foregroundStyle(Color.appInk)
             .workspaceTitleMenu(words: storedAllWords)
-            .onChange(of: workspaces.activeID) { selectedFolderID = nil }
+            .accountToolbarButton()
+            .sheet(item: $planSheetWorkspaceID) { StudyPlanSheet(workspaceID: $0.id) }
+            .onChange(of: workspaces.activeID) {
+                selectedFolderID = nil
+                planSheetWorkspaceID = nil
+            }
             .onAppear { refreshClock() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active { refreshClock() }
@@ -76,7 +93,8 @@ struct TrainingView: View {
             .foregroundStyle(color)
     }
 
-    private func todayHero(progress: DailyStudyStore.Summary, answers: DailyStudyStore.AnswerTotals) -> some View {
+    private func todayHero(progress: DailyStudyStore.Summary, answers: DailyStudyStore.AnswerTotals,
+                           keepGoing: Bool) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
@@ -100,7 +118,7 @@ struct TrainingView: View {
                 .accessibilityLabel("Reviewed today")
                 .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
                 .accessibilityIdentifier("todayProgress")
-            practiceButton(progress: progress)
+            practiceButton(progress: progress, keepGoing: keepGoing)
             layout {
                 answerBadge("Correct: \(answers.correct)", icon: "checkmark")
                 answerBadge("Incorrect: \(answers.incorrect)", icon: "xmark")
@@ -151,17 +169,18 @@ struct TrainingView: View {
             .background(Color.appOnAccent.opacity(0.12), in: Capsule())
     }
 
-    private func practiceButton(progress: DailyStudyStore.Summary) -> some View {
+    private func practiceButton(progress: DailyStudyStore.Summary, keepGoing: Bool) -> some View {
         NavigationLink {
-            FlashcardsView(folderID: selectedFolderID)
+            FlashcardsView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .review)
         } label: {
             Text(progress.remaining > 0
                  ? progress.completed == 0 ? "Start review · \(progress.remaining)" : "Continue · \(progress.remaining)"
-                 : "Free practice")
+                 : keepGoing ? "Learn more" : "Free practice")
         }
         .buttonStyle(PrimaryButtonStyle(kind: .inverse))
         .disabled(words.isEmpty)
-        .accessibilityHint(progress.remaining > 0 ? "Open flashcards for review" : "Practice up to ten random words")
+        .accessibilityHint(progress.remaining > 0 ? "Open flashcards for review"
+                           : keepGoing ? "Learn more new words" : "Practice up to ten random words")
         .accessibilityIdentifier("practiceStartButton")
     }
 
@@ -247,6 +266,10 @@ struct TrainingView: View {
         .buttonStyle(TileButtonStyle())
         .accessibilityElement(children: .combine)
     }
+}
+
+private struct PlanSheetTarget: Identifiable {
+    let id: UUID
 }
 
 /// Renders the label unchanged so the system does not dim the whole tile when disabled.

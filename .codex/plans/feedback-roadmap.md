@@ -27,6 +27,13 @@ level and topic, a daily plan, Today as the home screen. The own-dictionary and 
 - D3 **Wizard is shown on first launch** and the plan parameters are editable later in Account.
 - D4 **Daily load** is chosen in minutes and mapped to a new-words-per-day limit; due reviews are never cut.
 - D5 **Camera** gets a recognisable icon and a text label, and faster entry points.
+- D7 (2026-11-28) **No level step in Phase 2**: without the catalog it has no effect, and the first
+  catalog is A1 only. Level arrives in Phase 4 with A2 content.
+- D8 (2026-11-28) **No topics step in the wizard**: topics only change the order of new words; catalog
+  topics reuse `WordCategory`. Wizard = sign-in → studied → translation → daily load.
+- D9 (2026-11-28) **Daily load is a goal, not a cap.** The user may learn any number of words; the plan
+  sets the day's target (new words + due reviews) for the Today progress and, later, notifications. After
+  the goal: "Keep going" offers more. The backlog rule only removes new words from the day's *plan*.
 - D6 Word sets are organised by **level (CEFR) → topic**, ordered by frequency inside a level. Part of
   speech is a filter/attribute, plus a "Core verbs" set per level; not separate "top adjectives" decks.
 
@@ -81,14 +88,19 @@ changes and no old-client compatibility are fine.
 
 ### Phase 2 — Wizard and study plan settings (large) `feature/onboarding-plan`
 
-- Wizard steps: 1 sign-in (soft, D1) → 2 studied language → 3 translation language → 4 level
-  (From zero / A1 / A2 / B1) → 5 daily load (5 / 10 / 20 / 30 min) → 6 topics (optional, skippable).
-  If sign-in pulls an existing workspace with a plan, skip the remaining steps (extends WorkspaceGate).
-- Model: optional `level`, `dailyMinutes`, `topics` on `Workspace` (per O2) + migration on `workspaces`
-  with RLS/DB tests; RemoteRecords validation.
-- Existing workspaces without a plan: Today/Practice shows a "Set up your plan" card, no forced wizard.
-- Account → "Study plan" section to edit level, load, topics; changes apply from the next local day.
-- Daily new-word limit (O3: 5/10/20/30 min → 5/10/20/30) enforced in the practice queue for words never reviewed (works before the
+Approved design: [onboarding-plan/mockups.html](onboarding-plan/mockups.html) (direction A, one question per step).
+
+- Wizard steps: 1 sign-in (soft, D1) → 2 studied language → 3 translation language → 4 daily load
+  (5 / 10 / 20 / 30 min, default 10). "New language…" opens the wizard without the sign-in step.
+  If sign-in pulls an existing workspace, the wizard closes (extends WorkspaceGate).
+- No level or topics step in Phase 2 (D7, D8).
+- Model: optional `dailyMinutes` on `Workspace` (per O2) + migration on `workspaces` with RLS/DB tests;
+  RemoteRecords validation.
+- Existing workspaces without a plan: Practice shows a "Set up your plan" card (card style, dismissible until
+  the next launch), opening the daily-load step as a sheet; no forced wizard.
+- Account → "Study plan" section for the active pair with one row "Per day"; changes apply from the next
+  local day.
+- Daily new-word goal (O3: 5/10/20/30 min → 5/10/20/30, D9: a goal, not a cap) planned in the practice queue for words never reviewed (works before the
   catalog exists; the catalog later feeds the same queue).
 - Tests: unit (gate phases incl. sign-in step, minutes→limit, backlog rule, plan validation), DB test,
   E2E wizard with/without account via fixtures (`UITEST_FIXTURE`, signed-in fixture; no real OAuth).
@@ -113,6 +125,10 @@ changes and no old-client compatibility are fine.
 - Introduced words go into auto folders per topic (e.g. "A1 · Food"); removing the folder never deletes
   words.
 - New card actions: learn it / "I already know this" (marks it known so it is not scheduled as new).
+- Level (D7): optional `level` on `Workspace` + wizard step and Account row, added once the catalog has
+  more than A1 (honest choices: "Starting from zero" / "I know the basics" / later "Intermediate").
+- Topics (D8): catalog topics map to the existing `WordCategory` values (extend only if needed); a topic
+  preference, if any, comes with the catalog UI, not the wizard.
 - `scripts/check-catalog.sh` in CI: valid JSON, unique ids, allowed levels/topics, no empty fields.
 - Tests: unit (planner selection, limit, no duplicates, known-word path, catalogEntryID sync validation),
   E2E: a fixture with a small catalog → Today offers new words → practice adds them.

@@ -182,10 +182,17 @@ final class SupabaseAdapterTests: XCTestCase {
                        Set(object.keys).union(["updated_at"]))
         let workspace = RemoteWorkspaceUpsert(id: WorkspaceID.legacy, userID: UUID(), termLanguage: "pl",
                                               translationLanguage: "ru", sortOrder: 0,
-                                              createdAt: Date(timeIntervalSince1970: 1_800_000_000), deletedAt: nil)
+                                              createdAt: Date(timeIntervalSince1970: 1_800_000_000), deletedAt: nil,
+                                              dailyMinutes: nil)
         let workspaceObject = try jsonObject(workspace)
         XCTAssertEqual(Set(workspaceObject.keys), ["id", "user_id", "term_language", "translation_language",
-                                                   "sort_order", "created_at", "deleted_at"])
+                                                   "sort_order", "created_at", "deleted_at", "daily_minutes"])
+        XCTAssertTrue(workspaceObject["daily_minutes"] is NSNull)
+        let withPlan = try jsonObject(RemoteWorkspaceUpsert(
+            id: WorkspaceID.legacy, userID: UUID(), termLanguage: "pl", translationLanguage: "ru", sortOrder: 0,
+            createdAt: Date(timeIntervalSince1970: 1_800_000_000), deletedAt: nil, dailyMinutes: 20))
+        XCTAssertEqual(withPlan["daily_minutes"] as? Int, 20)
+        XCTAssertTrue(RemoteWorkspaceUpsert.selectColumns.contains("daily_minutes"))
         XCTAssertEqual(Set(RemoteWorkspaceUpsert.selectColumns.split(separator: ",").map(String.init)),
                        Set(workspaceObject.keys).union(["updated_at"]))
     }
@@ -199,6 +206,13 @@ final class SupabaseAdapterTests: XCTestCase {
             """.utf8))
         XCTAssertEqual(workspaces.first?.termLanguage, "pl")
         XCTAssertNil(workspaces.first?.deletedAt)
+        XCTAssertNil(workspaces.first?.dailyMinutes, "a missing daily_minutes key decodes to nil")
+        let withPlan = try RemoteRecordDecoder.workspaces(from: Data("""
+            [{"id":"0db61f29-e285-5e06-84f5-d85acfa1b5cc","user_id":"\(owner)","term_language":"pl",
+              "translation_language":"ru","sort_order":0,"created_at":"2026-11-17T22:49:18+00:00",
+              "updated_at":"2026-11-17T22:50:00+00:00","deleted_at":null,"daily_minutes":30}]
+            """.utf8))
+        XCTAssertEqual(withPlan.first?.dailyMinutes, 30)
         let memberships = try RemoteRecordDecoder.memberships(from: Data("""
             [{"user_id":"\(owner)","workspace_id":"0db61f29-e285-5e06-84f5-d85acfa1b5cc",
               "word_id":"8c1d3a57-2e1b-4f0b-9b7a-1e2d3c4b5a69","folder_id":"11111111-2222-4333-8444-555555555555",

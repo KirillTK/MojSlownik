@@ -132,4 +132,90 @@ final class WorkspaceCatalogTests: XCTestCase {
         try WorkspaceCatalog.ensure(term: "pl", translation: "ru", context: context, now: t0.addingTimeInterval(2))
         XCTAssertEqual(try rows().count, 1)
     }
+
+    // MARK: Study plan
+
+    func testEnsureWithDailyMinutesCoversInsertReviveAndActiveDiffers() throws {
+        let created = try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 20, container: container, now: t0)
+        XCTAssertEqual(try rows().first { $0.id == created }?.dailyMinutes, 20)
+
+        try WorkspaceCatalog.ensure(term: "pl", translation: "ru", container: container, now: t0)
+        try WorkspaceCatalog.delete(id: created, container: container, now: t0.addingTimeInterval(5))
+        try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 5, container: container,
+                                    now: t0.addingTimeInterval(10))
+        var row = try XCTUnwrap(rows().first { $0.id == created })
+        XCTAssertNil(row.deletedAt)
+        XCTAssertEqual(row.dailyMinutes, 5)
+        XCTAssertEqual(row.updatedAt, t0.addingTimeInterval(10))
+
+        try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 30, container: container,
+                                    now: t0.addingTimeInterval(20))
+        row = try XCTUnwrap(rows().first { $0.id == created })
+        XCTAssertEqual(row.dailyMinutes, 30)
+        XCTAssertEqual(row.updatedAt, t0.addingTimeInterval(20))
+
+        try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 30, container: container,
+                                    now: t0.addingTimeInterval(30))
+        XCTAssertEqual(try rows().first { $0.id == created }?.updatedAt, t0.addingTimeInterval(20), "same value: untouched")
+        try WorkspaceCatalog.ensure(term: "de", translation: "ru", container: container, now: t0.addingTimeInterval(40))
+        XCTAssertEqual(try rows().first { $0.id == created }?.dailyMinutes, 30, "nil never clears")
+    }
+
+    func testEnsureRejectsAnUnavailableDailyTimeWithoutWriting() throws {
+        XCTAssertThrowsError(try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 15,
+                                                         container: container, now: t0)) {
+            XCTAssertEqual($0 as? WorkspaceCatalog.StoreError, .invalidDailyMinutes)
+        }
+        XCTAssertTrue(try rows().isEmpty)
+    }
+
+    func testSetDailyMinutesOnlySavesAChange() throws {
+        let id = try WorkspaceCatalog.ensure(term: "pl", translation: "ru", container: container, now: t0)
+        try WorkspaceCatalog.setDailyMinutes(10, id: id, container: container, now: t0.addingTimeInterval(1))
+        try WorkspaceCatalog.setDailyMinutes(10, id: id, container: container, now: t0.addingTimeInterval(2))
+        let row = try XCTUnwrap(rows().first)
+        XCTAssertEqual(row.updatedAt, t0.addingTimeInterval(1))
+        try WorkspaceCatalog.setDailyMinutes(nil, id: id, container: container, now: t0.addingTimeInterval(3))
+        XCTAssertNil(try rows().first?.dailyMinutes, "the store still accepts nil")
+        XCTAssertThrowsError(try WorkspaceCatalog.setDailyMinutes(15, id: id, container: container, now: t0))
+        XCTAssertThrowsError(try WorkspaceCatalog.setDailyMinutes(10, id: UUID(), container: container, now: t0)) {
+            XCTAssertEqual($0 as? WorkspaceCatalog.StoreError, .missingWorkspace)
+        }
+    }
+
+    func testFailedSavesRestoreThePreviousPlan() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("workspaces.store")
+        try autoreleasepool {
+            let writable = try ModelContainer(for: AppSchema.schema,
+                                              configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+            let context = ModelContext(writable)
+            let active = Workspace(termLanguageCode: "pl", translationLanguageCode: "ru", createdAt: t0)
+            active.dailyMinutes = 10
+            let deleted = Workspace(termLanguageCode: "de", translationLanguageCode: "ru", sortOrder: 1, createdAt: t0)
+            deleted.dailyMinutes = 5
+            deleted.markDeleted(now: t0)
+            context.insert(active)
+            context.insert(deleted)
+            try context.save()
+        }
+        let readOnly = try ModelContainer(for: AppSchema.schema,
+                                          configurations: ModelConfiguration(url: url, allowsSave: false,
+                                                                             cloudKitDatabase: .none))
+        let context = readOnly.mainContext
+        XCTAssertThrowsError(try WorkspaceCatalog.ensure(term: "pl", translation: "ru", dailyMinutes: 30,
+                                                         context: context, now: t0.addingTimeInterval(60)))
+        let rows = try context.fetch(FetchDescriptor<Workspace>())
+        let pl = try XCTUnwrap(rows.first { $0.termLanguageCode == "pl" })
+        XCTAssertEqual(pl.dailyMinutes, 10)
+        XCTAssertEqual(pl.updatedAt, t0)
+        XCTAssertThrowsError(try WorkspaceCatalog.ensure(term: "de", translation: "ru", dailyMinutes: 30,
+                                                         context: context, now: t0.addingTimeInterval(60)))
+        let de = try XCTUnwrap(rows.first { $0.termLanguageCode == "de" })
+        XCTAssertEqual(de.dailyMinutes, 5)
+        XCTAssertNotNil(de.deletedAt)
+        XCTAssertEqual(de.updatedAt, t0)
+    }
 }

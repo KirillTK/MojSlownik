@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Онбординг и учебный план</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--soft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--inverseEdge:#1C1B17;--edge:#E7E2D5;--mastery:#25704C;--page:#E9E5DA;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--page:#0B0B09;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+header.top h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:16px}
+section.group{margin:8px 0 40px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--subtle);margin:0 0 16px;max-width:820px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px}
+figcaption b{color:var(--ink)}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600}
+.nav{padding:4px 20px 6px;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--accentText);font-weight:500;font-size:15px}
+.nav b{color:var(--ink)}
+.content{flex:1;overflow:hidden;padding:0 20px}
+.tabbar{height:62px;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:var(--bg);font-size:10px;color:var(--subtle)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar .on{color:var(--accentStrong);font-weight:600}
+.tabbar .ti{font-size:20px}
+.h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.btn{display:block;text-align:center;border-radius:16px;padding:15px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.btn.off{background:var(--surface2);color:var(--subtle)}
+.btn.ink{background:var(--inverse);color:var(--onInverse);border:1px solid var(--inverseEdge)}
+.btn.cardk{background:var(--card);color:var(--ink);border:1px solid var(--edge)}
+.btn + .btn{margin-top:10px}
+.link{color:var(--accentText);font-weight:600;text-align:center;padding:12px;font-size:15px}
+.wiz{padding:4px 20px 0;display:flex;flex-direction:column;flex:1;min-height:0}
+.dots{display:flex;gap:6px;margin:4px 0 14px}
+.dots i{height:4px;flex:1;border-radius:2px;background:var(--surface2)}
+.dots i.on{background:var(--accentStrong)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle)}
+.wiz h3{font-size:24px;line-height:1.15;margin:6px 0 6px;font-weight:800}
+.wiz p{margin:0 0 14px;color:var(--subtle);font-size:14px}
+.bottom{padding:10px 20px 22px;background:var(--bg)}
+.lrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:16px;min-height:56px}
+.lrow:last-child{border-bottom:0}
+.lrow .f{font-size:22px;width:28px;text-align:center}
+.lrow .lv{width:40px;height:32px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-weight:800;font-size:14px}
+.lrow.sel .lv{background:var(--accent);color:var(--onAccent)}
+.lrow .n{flex:1;font-weight:600}
+.lrow .n small{display:block;color:var(--subtle);font-size:12px;font-weight:400}
+.lrow .c{color:var(--accentStrong);font-weight:800}
+.lrow .v{color:var(--subtle);font-size:14px}
+.lrow .chev{color:var(--subtle);font-size:13px}
+.badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:700;vertical-align:1px}
+.info{display:flex;gap:8px;font-size:12px;color:var(--subtle);margin:10px 0}
+.tile{width:64px;height:64px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:30px;margin:6px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:8px 13px;background:var(--surface2);font-size:13px;font-weight:600;white-space:nowrap}
+.chip.sel{background:var(--accent);color:var(--onAccent);font-weight:800}
+.chips.one{flex-wrap:nowrap}
+.chips.one .chip{flex:1;text-align:center;padding:8px 4px}
+.sub{font-size:12px;color:var(--subtle);margin:8px 2px 0}
+.hero{background:var(--accent);color:var(--onAccent);border-radius:24px;padding:16px;margin:4px 0 14px}
+.hero .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75}
+.hero .n{font-size:36px;font-weight:900}
+.hero .n span{font-size:18px;opacity:.75}
+.bar{height:8px;border-radius:4px;background:rgba(28,27,23,.14);margin:8px 0 12px}
+.bar i{display:block;height:100%;width:30%;background:var(--onAccent);border-radius:4px}
+.hero .cta{background:var(--inverse);color:var(--accent);border-radius:16px;text-align:center;padding:12px;font-weight:800}
+.plan{display:flex;gap:12px;padding:14px;align-items:flex-start;margin-top:4px}
+.plan .pt{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+.plan b{display:block;font-size:16px}
+.plan small{display:block;color:var(--subtle);font-size:13px;margin:2px 0 6px}
+.plan .act{color:var(--accentText);font-weight:700;font-size:14px}
+.plan .x{color:var(--subtle);font-size:14px;margin-left:auto}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{padding:12px;min-height:84px}
+.mode .mt{width:34px;height:34px;border-radius:12px;background:var(--soft);display:grid;place-items:center;margin-bottom:8px}
+.mode b{font-size:14px}
+.folder{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--surface2);margin:2px 0 8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:46px;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);z-index:4;display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--border);margin:6px auto}
+.sheetnav{display:flex;justify-content:space-between;padding:4px 18px 10px;font-weight:700}
+.sheetnav span{color:var(--accentText);font-weight:600}
+.acct{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.acct .av{width:40px;height:40px;border-radius:50%;background:var(--surface2);display:grid;place-items:center}
+.acct small{display:block;color:var(--subtle);font-size:12px}
+.flow{font-size:13px;color:var(--subtle);background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;max-width:820px;margin-bottom:16px}
+.flow b{color:var(--ink)}
+.rec{outline:3px solid var(--accentText);outline-offset:4px;border-radius:46px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:8px;vertical-align:2px}
+@media (max-width:680px){.row{justify-content:center}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Фаза 2 · Онбординг и учебный план</h1><button class="toggle" id="t">Тёмная тема</button></header>
+<main>
+
+<div class="flow"><b>Утверждено (2026-11-28): вариант A, 4 шага.</b> Первый запуск → визард: вход (мягкий) → изучаю → перевод → время в день.
+Если после входа с сервера пришёл воркспейс — сразу в приложение (как сейчас WorkspaceGate); без плана — на Практике карточка
+«Настройте план». «Новый язык…» открывает визард без шага входа (3 шага). Время в день → лимит новых слов: 5/10/20/30 мин → 5/10/20/30 слов;
+повторения не урезаются; если повторений больше 3× лимита — новых слов в этот день нет. Темы и уровень в фазе 2 не спрашиваем
+(уровень — в фазе 4, когда в каталоге появится A2; темы привязываются к существующим категориям слов).</div>
+
+<section class="group">
+<h2>Визард</h2>
+<p>Те же карточки-строки, что в текущем визарде, по одному вопросу на экран. Шаг входа без жёлтой кнопки, как в листе «Аккаунт».</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="wiz">
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="kicker">Шаг 1 из 4</div>
+    <div class="tile">👤</div>
+    <h3>Сохраним ваш прогресс</h3>
+    <p>С аккаунтом слова, папки и учебный план синхронизируются между устройствами и не потеряются при смене iPhone.</p>
+    <div style="flex:1"></div>
+  </div>
+  <div class="bottom">
+    <div class="btn ink"> Войти через Apple</div>
+    <div class="btn cardk"><b style="color:#4285F4">G</b>&nbsp; Войти через Google</div>
+    <div class="link">Продолжить без аккаунта</div>
+  </div>
+</div><figcaption><b>Шаг 1 · Вход.</b> Успешный вход: если у аккаунта уже есть воркспейс — визард закрывается («Загружаем словарь…»), иначе шаг 2. Ошибка — спокойная строка <code>info.circle</code>. «Продолжить без аккаунта» — заметная текстовая кнопка (5.1.1(v)).</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><span>‹ Назад</span><span></span></div>
+  <div class="wiz">
+    <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <div class="kicker">Шаг 2 из 4</div>
+    <h3>Какой язык изучаете?</h3>
+    <p>У каждого языка свой словарь, папки и практика.</p>
+    <div class="card">
+      <div class="lrow"><span class="f">🇵🇱</span><span class="n">Польский<small>polski</small></span><span class="c">✓</span></div>
+      <div class="lrow"><span class="f">🇬🇧</span><span class="n">Английский<small>English</small></span></div>
+      <div class="lrow"><span class="f">🇩🇪</span><span class="n">Немецкий<small>Deutsch</small></span></div>
+    </div>
+    <div style="flex:1"></div>
+  </div>
+  <div class="bottom"><div class="btn">Далее</div></div>
+</div><figcaption><b>Шаги 2–3</b> как сейчас: меняются счётчик и «Назад» (на шаг входа). Шаг 3 (перевод) заканчивается «Далее» вместо «Начать».</figcaption></figure>
+
+<figure class="rec"><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><span>‹ Назад</span><span></span></div>
+  <div class="wiz">
+    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <div class="kicker">Шаг 4 из 4</div>
+    <h3>Сколько времени в день?</h3>
+    <p>Определяет, сколько новых слов добавлять каждый день.</p>
+    <div class="card">
+      <div class="lrow"><span class="lv">5</span><span class="n">5 минут<small>5 новых слов · спокойно</small></span></div>
+      <div class="lrow sel"><span class="lv">10</span><span class="n">10 минут <span class="badge">обычно</span><small>10 новых слов</small></span><span class="c">✓</span></div>
+      <div class="lrow"><span class="lv">20</span><span class="n">20 минут<small>20 новых слов · серьёзно</small></span></div>
+      <div class="lrow"><span class="lv">30</span><span class="n">30 минут<small>30 новых слов · интенсивно</small></span></div>
+    </div>
+    <div class="info"><span>ⓘ</span><span>Повторения по расписанию идут сверх этого. Если их накопилось много, новых слов в этот день не будет.</span></div>
+  </div>
+  <div class="bottom"><div class="btn">Начать — 🇵🇱 ← 🇷🇺</div></div>
+</div><figcaption><b>Шаг 4 · Время в день.</b> По умолчанию 10 минут. Бейдж 40×32 (выбранный — жёлтый, состояние дублирует ✓ и <code>.isSelected</code>), цифры <code>.monospacedDigit()</code>.</figcaption></figure>
+</div>
+</section>
+
+<section class="group">
+<h2>Карточка «Настройте план» и «Учебный план» в Аккаунте</h2>
+<p>Карточка — <code>cardStyle</code>, не жёлтая: главная кнопка на экране остаётся одна (в hero). Показывается, пока у активного
+воркспейса нет плана; «Настроить» открывает шаг «Время в день» листом. Крестик скрывает её до следующего запуска. План хранится на
+паре и синхронизируется; изменение в Аккаунте действует со следующего дня.</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+  <div class="content">
+    <div class="folder">Все слова ⌄</div>
+    <div class="card plan">
+      <span class="pt">🎯</span>
+      <div><b>Настройте план</b><small>Выберите время в день — и приложение будет дозировать новые слова.</small><span class="act">Настроить ›</span></div>
+      <span class="x">✕</span>
+    </div>
+    <div class="hero">
+      <div class="k">Сегодня</div>
+      <div class="n">3 <span>из 12</span></div>
+      <div class="bar"><i></i></div>
+      <div class="cta">Повторить</div>
+    </div>
+    <div class="modes">
+      <div class="card mode"><div class="mt">▭</div><b>Карточки</b></div>
+      <div class="card mode"><div class="mt">☑</div><b>Тест</b></div>
+    </div>
+  </div>
+  <div class="tabbar"><div><span class="ti">📖</span>Словарь</div><div class="on"><span class="ti">▤</span>Практика</div></div>
+</div><figcaption><b>Практика без плана.</b> Карточка над hero, иконка <code>target</code> на <code>appAccentSoft</code>. В фазе 3 переедет на «Сегодня».</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheetnav"><b>Аккаунт</b><span>Готово</span></div>
+    <div class="content">
+      <div class="card acct"><span class="av">👤</span><div>anna@example.com<small>Apple</small></div></div>
+      <div class="h">Учебный план · 🇵🇱 ← 🇷🇺</div>
+      <div class="card">
+        <div class="lrow"><span class="n">В день</span><span class="v">10 мин · 10 слов</span><span class="chev">›</span></div>
+      </div>
+      <div class="info"><span>ⓘ</span><span>План у каждой языковой пары свой. Изменения действуют со следующего дня.</span></div>
+      <div class="h">Синхронизация</div>
+      <div class="card" style="padding:14px"><b style="font-size:14px">Синхронизация</b><div style="font-size:12px;color:var(--subtle)">Синхронизировано: сегодня, 12:14</div><div style="color:var(--accentText);font-weight:600;margin-top:8px">Синхронизировать сейчас</div></div>
+    </div>
+  </div>
+</div><figcaption><b>Аккаунт · вошёл.</b> Раздел над синхронизацией, для активной пары; без входа — под кнопками входа. Без плана строка показывает «Не задано». В фазе 4 добавятся «Уровень» и «Темы».</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheetnav"><span>‹ Аккаунт</span><b>В день</b><span style="opacity:0">.</span></div>
+    <div class="content">
+      <div class="card" style="margin-top:8px">
+        <div class="lrow"><span class="lv">5</span><span class="n">5 минут<small>5 новых слов · спокойно</small></span></div>
+        <div class="lrow sel"><span class="lv">10</span><span class="n">10 минут <span class="badge">обычно</span><small>10 новых слов</small></span><span class="c">✓</span></div>
+        <div class="lrow"><span class="lv">20</span><span class="n">20 минут<small>20 новых слов · серьёзно</small></span></div>
+        <div class="lrow"><span class="lv">30</span><span class="n">30 минут<small>30 новых слов · интенсивно</small></span></div>
+      </div>
+      <div class="info"><span>ⓘ</span><span>Новый лимит начнёт действовать завтра. Повторения по расписанию не урезаются.</span></div>
+    </div>
+  </div>
+</div><figcaption><b>Редактирование.</b> Push внутри листа, те же строки, что в визарде; выбор сохраняется сразу.</figcaption></figure>
+</div>
+</section>
+
+</main>
+<script>
+const b=document.getElementById('t'),r=document.documentElement;
+b.onclick=()=>{const d=r.dataset.theme!=='dark';r.dataset.theme=d?'dark':'light';b.textContent=d?'Светлая тема':'Тёмная тема'};
+</script>
+</body>
+</html>

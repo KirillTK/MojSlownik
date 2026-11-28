@@ -111,4 +111,10 @@ final class AppLogTests: XCTestCase {
         XCTAssertEqual(LogKey.termLanguage.rawValue, "term_language")
         XCTAssertEqual(LogValue.name("de").storage, .name("de"))
     }
+
+    func testStudyPlanEventAndKeyMatchTheServerContract() {
+        XCTAssertEqual(LogEvent.studyPlanChanged.rawValue, "study_plan.changed")
+        XCTAssertNotNil(LogEvent.studyPlanChanged.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
+        XCTAssertEqual(LogKey.minutes.rawValue, "minutes")
+    }
 }

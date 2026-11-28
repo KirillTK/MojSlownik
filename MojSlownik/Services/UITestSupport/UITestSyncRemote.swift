@@ -32,7 +32,8 @@ final class InMemorySyncRemote: SyncRemote {
             workspaces[key] = RemoteWorkspaceRecord(
                 id: record.id, userID: record.userID, termLanguage: record.termLanguage,
                 translationLanguage: record.translationLanguage, sortOrder: record.sortOrder,
-                createdAt: record.createdAt, updatedAt: updatedAt, deletedAt: record.deletedAt)
+                createdAt: record.createdAt, updatedAt: updatedAt, deletedAt: record.deletedAt,
+                dailyMinutes: record.dailyMinutes)
         }
 
         mutating func put(_ record: RemoteMembershipRecord, at clock: Date) {
@@ -189,7 +190,7 @@ final class InMemorySyncRemote: SyncRemote {
             server.put(RemoteWorkspaceRecord(id: row.id, userID: row.userID, termLanguage: row.termLanguage,
                                              translationLanguage: row.translationLanguage,
                                              sortOrder: row.sortOrder, createdAt: row.createdAt, updatedAt: at,
-                                             deletedAt: row.deletedAt), at: at)
+                                             deletedAt: row.deletedAt, dailyMinutes: row.dailyMinutes), at: at)
             if let stored = workspace(id: row.id, userID: row.userID) {
                 acks.append(RemoteAck(id: stored.id, updatedAt: stored.updatedAt))
             }
@@ -388,7 +389,8 @@ enum UITestSyncState: String, CaseIterable, Sendable {
             let stamp = UITestFixture.truncatedToMillis(now.addingTimeInterval(-600))
             let german = WorkspaceID.make(term: "de", translation: "ru")
             remote.seed(
-                workspaces: [Self.workspaceRecord(id: german, term: "de", sortOrder: 0, now: now, updatedAt: stamp),
+                workspaces: [Self.workspaceRecord(id: german, term: "de", sortOrder: 0, now: now, updatedAt: stamp,
+                                                  dailyMinutes: 20),
                              Self.workspaceRecord(sortOrder: 1, now: now, updatedAt: stamp)],
                 words: [Self.wordRecord(id: Self.germanWordID, polish: "das Haus", russian: "дом", category: "other", // l10n:data
                                         now: now, updatedAt: stamp, workspaceID: german),
@@ -463,10 +465,11 @@ enum UITestSyncState: String, CaseIterable, Sendable {
 
     @MainActor private static func workspaceRecord(id: UUID = WorkspaceID.legacy, term: String = "pl",
                                                    sortOrder: Int = 0, now: Date,
-                                                   updatedAt: Date) -> RemoteWorkspaceRecord {
+                                                   updatedAt: Date,
+                                                   dailyMinutes: Int? = nil) -> RemoteWorkspaceRecord {
         RemoteWorkspaceRecord(id: id, userID: owner, termLanguage: term, translationLanguage: "ru",
                               sortOrder: sortOrder, createdAt: now.addingTimeInterval(-7_200), updatedAt: updatedAt,
-                              deletedAt: nil)
+                              deletedAt: nil, dailyMinutes: dailyMinutes)
     }
 
     @MainActor private static func wordRecord(id: UUID, polish: String, russian: String, category: String,

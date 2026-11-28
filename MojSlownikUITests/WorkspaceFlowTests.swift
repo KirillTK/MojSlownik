@@ -9,9 +9,27 @@ final class WorkspaceFlowTests: E2ETestCase {
         row.tap()
     }
 
+    /// The kicker is drawn uppercase, so VoiceOver and XCUITest may report it that way.
+    @MainActor
+    private func kicker(_ text: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
+    }
+
+    @MainActor
+    private func openAccount() {
+        let button = app.navigationBars.buttons["accountButton"]
+        waitForHittable(button)
+        button.tap()
+        XCTAssertTrue(app.navigationBars["Аккаунт"].waitForExistence(timeout: 10))
+    }
+
     @MainActor
     func testFreshInstallWizardCreatesWorkspace() {
         launch(.freshInstall)
+        waitForHittable(element("wizardContinueWithoutAccount"))
+        XCTAssertTrue(kicker("Шаг 1 из 4").exists)
+        XCTAssertTrue(element("signIn.google").exists)
+        tapRow("wizardContinueWithoutAccount")
         waitForHittable(element("wizardLanguage-de"))
         XCTAssertFalse(element("wizardLanguage-fr").exists, "only pl, en and de are offered")
         XCTAssertFalse(element("wizardLanguage-ru").exists)
@@ -22,10 +40,17 @@ final class WorkspaceFlowTests: E2ETestCase {
         XCTAssertTrue(russian.isSelected, "Russian is preselected")
         XCTAssertTrue(element("wizardTranslation-en").exists)
         XCTAssertFalse(element("wizardTranslation-pl").exists, "only ru, uk and en are offered")
+        tapRow("wizardTranslationNextButton")
+        let typical = element("dailyLoad-10")
+        waitForHittable(typical)
+        XCTAssertTrue(typical.isSelected, "10 minutes is preselected")
+        tapRow("dailyLoad-20")
         tapRow("wizardStartButton")
         waitForDictionary()
         XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Словарь пуст"].waitForExistence(timeout: 10))
+        openAccount()
+        waitForValue(element("studyPlanPerDay"), equals: "20 мин · 20 слов")
     }
 
     @MainActor
@@ -120,8 +145,10 @@ final class WorkspaceFlowTests: E2ETestCase {
         let newLanguage = app.buttons["Новый язык…"]
         waitForHittable(newLanguage)
         newLanguage.tap()
+        XCTAssertTrue(kicker("Шаг 1 из 3").waitForExistence(timeout: 10))
         tapRow("wizardLanguage-de")
         tapRow("wizardNextButton")
+        tapRow("wizardTranslationNextButton")
         tapRow("wizardStartButton")
         XCTAssertTrue(app.staticTexts["das Haus"].waitForExistence(timeout: 10), "the words return with the pair")
     }
@@ -157,8 +184,10 @@ final class WorkspaceFlowTests: E2ETestCase {
         let newLanguage = app.buttons["Новый язык…"]
         waitForHittable(newLanguage)
         newLanguage.tap()
+        XCTAssertTrue(kicker("Шаг 1 из 3").waitForExistence(timeout: 10))
         tapRow("wizardLanguage-de")
         tapRow("wizardNextButton")
+        tapRow("wizardTranslationNextButton")
         tapRow("wizardStartButton")
         XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["kot"].exists)
@@ -180,11 +209,50 @@ final class WorkspaceFlowTests: E2ETestCase {
     func testSignedInFreshInstallWithFailedPullShowsWizard() {
         launch(.freshInstall, auth: .signedIn, sync: .failsOnce)
         XCTAssertTrue(element("wizardLanguage-pl").waitForExistence(timeout: 15))
+        XCTAssertFalse(element("wizardContinueWithoutAccount").exists, "a signed-in user has no sign-in step")
     }
 
     @MainActor
     func testSignedInFreshInstallWithEmptyAccountShowsWizard() {
         launch(.freshInstall, auth: .signedIn, sync: .empty)
         XCTAssertTrue(element("wizardLanguage-pl").waitForExistence(timeout: 15))
+        XCTAssertFalse(element("wizardContinueWithoutAccount").exists, "a signed-in user has no sign-in step")
+    }
+
+    @MainActor
+    func testWizardSignInWithAccountWorkspaceClosesWizard() {
+        launch(.freshInstall, auth: .signedOut, sync: .remoteWorkspaces)
+        let google = element("signIn.google")
+        waitForHittable(google)
+        google.tap()
+        waitForDictionary()
+        XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["das Haus"].waitForExistence(timeout: 20))
+        openAccount()
+        waitForValue(element("studyPlanPerDay"), equals: "20 мин · 20 слов")
+    }
+
+    @MainActor
+    func testWizardSignInWithEmptyAccountContinuesToLanguages() {
+        launch(.freshInstall, auth: .signedOut, sync: .empty)
+        let apple = element("signIn.apple")
+        waitForHittable(apple)
+        apple.tap()
+        XCTAssertTrue(element("wizardLanguage-pl").waitForExistence(timeout: 20))
+        XCTAssertTrue(kicker("Шаг 1 из 3").exists)
+        XCTAssertFalse(element("wizardContinueWithoutAccount").exists)
+    }
+
+    @MainActor
+    func testWizardFailedSignInStaysOnStepOne() {
+        launch(.freshInstall, auth: .failing)
+        let google = element("signIn.google")
+        waitForHittable(google)
+        google.tap()
+        XCTAssertTrue(element("accountError").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("wizardContinueWithoutAccount").exists)
+        tapRow("wizardContinueWithoutAccount")
+        XCTAssertTrue(element("wizardLanguage-pl").waitForExistence(timeout: 10))
+        XCTAssertFalse(element("accountError").exists)
     }
 }

@@ -14,13 +14,16 @@ struct RootTabView: View {
     /// Set once the wizard has shown; it stays until a workspace exists.
     @State private var setupShown = false
 
-    private var phase: WorkspaceGatePhase {
-        let authState: WorkspaceGate.Auth
+    private var authState: WorkspaceGate.Auth {
         switch auth.state {
-        case .unknown: authState = .unknown
-        case .signedOut: authState = .signedOut
-        case .signedIn: authState = .signedIn
+        case .unknown: .unknown
+        case .signedOut: .signedOut
+        case .signedIn: .signedIn
         }
+    }
+
+    private var phase: WorkspaceGatePhase {
+        let authState = authState
         return WorkspaceGate.phase(
             hasActiveWorkspace: workspaces.activeID != nil, auth: authState,
             syncAvailable: sync.isAvailable, linkedToCurrentAccount: sync.isLinkedToCurrentAccount,
@@ -46,7 +49,17 @@ struct RootTabView: View {
             if !Task.isCancelled { timedOut = true }
         }
         .fullScreenCover(isPresented: Binding(get: { phase == .needsSetup }, set: { _ in })) {
-            WorkspaceWizardView(presentation: .firstLaunch)
+            // Rebuilt as 3 steps if the cover stays up after a sign-in (sync unavailable or mismatch).
+            WorkspaceWizardView(presentation: .firstLaunch, offersSignIn: !auth.isSignedIn)
+                .id(auth.isSignedIn)
+        }
+        .onChange(of: authState) { previous, current in
+            // A sign-in from the wizard: show the loading gate while the account's first pull runs.
+            if WorkspaceGate.restartsWaitAfterSignIn(from: previous, to: current, phase: phase) {
+                setupShown = false
+                timedOut = false
+                timerStarted = false
+            }
         }
         .onChange(of: phase == .needsSetup, initial: true) { _, needsSetup in
             if needsSetup { setupShown = true }

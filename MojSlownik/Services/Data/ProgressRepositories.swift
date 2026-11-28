@@ -39,6 +39,10 @@ struct DailyActivity: Codable, Equatable {
     // Optional additions preserve the existing v1 daily activity on upgrade.
     var quizCompletedIDs: [PersistentIdentifier]?
     var answers: [DailyActivityAnswer]?
+    /// Words that were new when first answered today (the plan's introduced count).
+    var introducedIDs: [PersistentIdentifier]?
+    /// Words answered today whose `dueDate` was before the end of the local day at answer time.
+    var dueTodayAnsweredIDs: [PersistentIdentifier]?
 }
 
 @MainActor
