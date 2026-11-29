@@ -80,7 +80,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       locally, reviews done. Level step + Account row still wait for A2 content
 - [ ] Before merge: user reviews the sample ru/uk glosses and examples (Resources/Catalog)
 - [ ] After merge: apply migration `20261129120000_word_catalog` to Supabase + security advisors
-- [~] PR → CI green. PR:
+- [~] PR → CI green. PR: #23
 
 ## Content track (parallel, starts now)
 
