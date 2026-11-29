@@ -254,27 +254,23 @@ class E2ETestCase: XCTestCase {
         waitForValue(field, equals: text, file: file, line: line)
     }
 
+    /// Achievement banner display time (AchievementStore, 4 s) plus its slide-out.
+    static let achievementBannerTimeout: TimeInterval = 6
+
     /// Achievement banners (4 s overlay) can cover top-area controls; several can queue.
+    /// Waits for each banner to hide itself instead of tapping it: on CI a tap takes about as
+    /// long as the banner is shown, so the tap could land after it hid and fail with
+    /// "No matches found".
     @MainActor
     func dismissAchievementBannerIfPresent() {
-        let banners = app.descendants(matching: .any)
+        let banner = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Достижение получено' OR label BEGINSWITH 'Achievement unlocked'"))
+            .firstMatch
+        let gone = NSPredicate(format: "exists == false")
         for _ in 0..<5 {
-            let deadline = Date().addingTimeInterval(1)
-            var hittable: XCUIElement?
-            repeat {
-                // Same guard as waitForHittable: isHittable on a banner still mid-layout (sliding
-                // in or out) records "Failed to determine hittability" instead of returning false.
-                hittable = banners.allElementsBoundByIndex.first {
-                    $0.exists && !$0.frame.isEmpty && $0.isHittable
-                }
-                if hittable != nil { break }
-                Thread.sleep(forTimeInterval: 0.1)
-            } while Date() < deadline
-            guard let banner = hittable else { return }
-            banner.tap()
-            let gone = NSPredicate(format: "exists == false")
-            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: gone, object: banner)], timeout: 2)
+            guard banner.waitForExistence(timeout: 1) else { return }
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: gone, object: banner)],
+                               timeout: Self.achievementBannerTimeout)
         }
     }
 }
