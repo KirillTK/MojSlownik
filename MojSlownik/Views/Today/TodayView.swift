@@ -71,6 +71,9 @@ struct TodayView: View {
             }
             .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
             .background(Color.appBackground)
+            // The ScrollView sits inside a TimelineView, so the classic tab bar does not track it and
+            // would stay transparent over the content; keep the system bar material visible.
+            .toolbarBackground(.visible, for: .tabBar)
             .foregroundStyle(Color.appInk)
             .workspaceTitleMenu(words: storedAllWords)
             .accountToolbarButton()
