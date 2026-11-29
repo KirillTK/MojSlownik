@@ -98,9 +98,14 @@ class E2ETestCase: XCTestCase {
         // Ask `isHittable` only once the element has a laid-out frame: on an element that
         // exists but is still mid-layout (a toolbar button right after launch), XCTest records
         // "Failed to determine hittability … Activation point invalid" as a test failure
-        // instead of returning false (seen on CI).
+        // instead of returning false (seen on CI). A frame alone is not enough: a toolbar button can
+        // have one while its bar is still off screen (after the loading gate), so also wait for its
+        // centre to be inside the app window.
+        let app: XCUIApplication = app
         let hittable = NSPredicate { object, _ in
-            guard let element = object as? XCUIElement, element.exists, !element.frame.isEmpty else {
+            guard let element = object as? XCUIElement, element.exists else { return false }
+            let frame = element.frame
+            guard !frame.isEmpty, app.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else {
                 return false
             }
             return element.isHittable
