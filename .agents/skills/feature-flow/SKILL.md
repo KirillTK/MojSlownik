@@ -61,8 +61,8 @@ Models inherit the parent; do not use Claude model names or tools.
 10. `feature-implementer` implements model/services before SwiftUI. Preserve iOS 17
    support and existing SwiftData records. Resolve contradictions with real code
    before continuing rather than blindly implementing an invalid plan.
-11. For changed user-facing flows, add or update XCUITest E2E scenarios in
-   MojSlownikUITests built on named UITEST_FIXTURE fixtures (reuse or add fixtures
+11. For changed user-facing flows, add or update XCUITest E2E scenarios following
+   `.claude/skills/xcuitest-e2e/SKILL.md` in MojSlownikUITests built on named UITEST_FIXTURE fixtures (reuse or add fixtures
    with unit tests; never seed data through UI steps). Never create Playwright/browser
    tests. Preserve existing MojSlownikUITests and its target. Add committed XCTest unit tests for new or changed nontrivial logic and
    regression tests for bug fixes. Run them using the isolated MojSlownikUnitTests
