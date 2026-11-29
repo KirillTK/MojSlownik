@@ -16,11 +16,11 @@ final class QuickActionStore {
         return true
     }
 
-    /// Whether the Dictionary tab should open the scanner now. Waits (keeps the action) until that tab is
-    /// selected. Drops the action while something is presented there (a sheet with a draft, an alert): the
-    /// app comes forward without interrupting it, as a full-screen cover cannot open over it anyway.
-    func takeScanRequest(dictionaryIsSelected: Bool, isPresenting: Bool) -> Bool {
-        guard pending == .scanText, dictionaryIsSelected else { return false }
+    /// Whether the root scan host should open the scanner now (taken once the tabs exist, over whichever
+    /// tab is showing). Drops the action while something is presented: a sheet with a draft or an alert
+    /// keeps the app coming forward without interruption, as a full-screen cover cannot open over it anyway.
+    func takeScanRequest(isPresenting: Bool) -> Bool {
+        guard pending == .scanText else { return false }
         pending = nil
         return !isPresenting
     }

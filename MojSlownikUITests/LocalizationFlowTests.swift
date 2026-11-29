@@ -22,12 +22,10 @@ final class LocalizationFlowTests: E2ETestCase {
     @MainActor
     func testEnglishLaunchShowsEnglishCopy() {
         launch(.multiWorkspace, language: .english)
-        waitForDictionary()
+        waitForToday()
         XCTAssertTrue(app.tabBars.buttons["Dictionary"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Practice"].exists)
-        openTab("Practice")
+        XCTAssertTrue(app.tabBars.buttons["Today"].exists)
         XCTAssertTrue(exists("Flashcards"))
-        openTab("Dictionary")
         waitForDictionary()
         openLanguagesSheet(menuTitle: "🇵🇱 Polish", manage: "Manage languages", sheetTitle: "Languages")
         XCTAssertTrue(exists("5 words · 1 folder"))
@@ -39,7 +37,7 @@ final class LocalizationFlowTests: E2ETestCase {
         launch(.multiWorkspace, language: .russian)
         waitForDictionary()
         XCTAssertTrue(app.tabBars.buttons["Словарь"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Практика"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Сегодня"].exists)
         openLanguagesSheet(menuTitle: "🇵🇱 Польский", manage: "Управлять языками", sheetTitle: "Языки")
         XCTAssertTrue(exists("5 слов · 1 папка"))
         XCTAssertTrue(exists("2 слова · 1 папка"))
@@ -50,7 +48,7 @@ final class LocalizationFlowTests: E2ETestCase {
         launch(.basicVocabulary, language: .german)
         waitForDictionary()
         XCTAssertTrue(app.tabBars.buttons["Dictionary"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Practice"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Today"].exists)
         XCTAssertTrue(app.navigationBars.buttons["🇵🇱 Polish"].exists)
     }
 

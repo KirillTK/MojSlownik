@@ -57,6 +57,34 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(Set(all.filter { $0.dueDate <= now }.map(\.polish)), ["jabłko", "okno"])
     }
 
+    func testDueForReviewSplitIsTwoReviewsWithDefaultPlan() throws {
+        let container = try seeded(.dueForReview)
+        let all = try words(container)
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let planned = store.plannedNewWordCount(goalMinutes: DailyPlan.defaultMinutes, words: all, now: now)
+        XCTAssertEqual(store.planSplit(for: all, plannedNewWords: planned, now: now),
+                       DailyStudyStore.PlanSplit(reviews: 2, newWords: 0))
+        XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 0, remaining: 2))
+    }
+
+    /// Pins the QuizFlowTests baseline: Today reads "0 of 0" before the quiz, and each answer moves it.
+    func testBasicVocabularyQuizAnswersDriveTodayProgress() throws {
+        let container = try seeded(.basicVocabulary)
+        let all = try words(container)
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let planned = store.plannedNewWordCount(goalMinutes: DailyPlan.defaultMinutes, words: all, now: now)
+        XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 0, remaining: 0))
+        for word in all.prefix(2) {
+            _ = try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: true),
+                                               context: container.mainContext, mode: .quiz, now: now)
+        }
+        for word in all.dropFirst(2) {
+            _ = try store.recordPracticeAnswer(word: word, answer: .choice(isCorrect: false),
+                                               context: container.mainContext, mode: .quiz, now: now)
+        }
+        XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 2, remaining: 3))
+    }
+
     func testStudyProgressBucketsForecastAndHardWordsPerScope() throws {
         let container = try seeded(.studyProgress)
         let all = try words(container)
@@ -456,6 +484,8 @@ final class UITestSupportTests: XCTestCase {
         let planned = store.plannedNewWordCount(goalMinutes: workspace.dailyMinutes, words: all, now: now)
         XCTAssertEqual(planned, 5)
         XCTAssertEqual(store.progress(for: all, plannedNewWords: planned, now: now), .init(completed: 0, remaining: 6))
+        XCTAssertEqual(store.planSplit(for: all, plannedNewWords: planned, now: now),
+                       DailyStudyStore.PlanSplit(reviews: 1, newWords: 5))
         XCTAssertEqual(store.keepGoingWords(for: all, plannedNewWords: planned, goalMinutes: 5, now: now).count, 7,
                        "the plan (6) plus the last new word")
     }

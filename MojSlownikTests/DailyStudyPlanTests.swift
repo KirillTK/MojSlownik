@@ -211,6 +211,83 @@ final class DailyStudyPlanTests: XCTestCase {
         XCTAssertFalse(world.store.hasExtraNewWords(for: world.words, plannedNewWords: planned(world), now: now))
     }
 
+    // MARK: Plan split
+
+    private func assertSplit(_ world: World, words: [Word]? = nil, plannedNewWords: Int?, at date: Date? = nil,
+                             reviews: Int, newWords: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let words = words ?? world.words
+        let at = date ?? now
+        let split = world.store.planSplit(for: words, plannedNewWords: plannedNewWords, now: at)
+        let progress = world.store.progress(for: words, plannedNewWords: plannedNewWords, now: at)
+        XCTAssertEqual(split, .init(reviews: reviews, newWords: newWords), file: file, line: line)
+        XCTAssertEqual(split.total, progress.total, "the split adds up to the progress total", file: file, line: line)
+    }
+
+    func testSplitCountsDueReviewsAndPlannedNewWords() throws {
+        var world = try makeWorld(now: now)
+        addNew(8, to: &world)
+        addReviews(2, due: now.addingTimeInterval(-3600), to: &world)
+        assertSplit(world, plannedNewWords: planned(world), reviews: 2, newWords: 5)
+    }
+
+    func testSplitKeepsIntroducedWordsNewAfterGoodAndAgain() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(8, to: &world)
+        let reviews = addReviews(2, due: now.addingTimeInterval(-3600), to: &world)
+        try world.store.review(.good, to: reviews[0], context: world.context, now: now)
+        try world.store.review(.good, to: new[7], context: world.context, now: now)
+        try world.store.review(.good, to: new[6], context: world.context, now: now)
+        try world.store.review(.again, to: new[5], context: world.context, now: now)
+        assertSplit(world, plannedNewWords: planned(world), reviews: 2, newWords: 5)
+    }
+
+    func testSplitWithoutPlanCountsEveryDueNewWord() throws {
+        var world = try makeWorld(now: now)
+        addNew(4, to: &world)
+        addReviews(1, due: now.addingTimeInterval(-3600), to: &world)
+        assertSplit(world, plannedNewWords: nil, reviews: 1, newWords: 4)
+    }
+
+    func testSplitUnderBacklogHasNoNewWords() throws {
+        var world = try makeWorld(now: now)
+        addNew(4, to: &world)
+        addReviews(16, due: now.addingTimeInterval(-3600), to: &world)
+        XCTAssertEqual(planned(world), 0)
+        assertSplit(world, plannedNewWords: planned(world), reviews: 16, newWords: 0)
+    }
+
+    func testSplitCountsFreePracticeOfANotDueWordAsAReview() throws {
+        var world = try makeWorld(now: now)
+        addReviews(1, due: now.addingTimeInterval(-3600), to: &world)
+        let later = addReviews(1, due: now.addingTimeInterval(5 * 86_400), to: &world, prefix: "later")[0]
+        assertSplit(world, plannedNewWords: nil, reviews: 1, newWords: 0)
+        try world.store.review(.good, to: later, context: world.context, now: now)
+        assertSplit(world, plannedNewWords: nil, reviews: 2, newWords: 0)
+    }
+
+    func testSplitFollowsTheFolderScopeAndResetsNextDay() throws {
+        var world = try makeWorld(now: now)
+        let new = addNew(3, to: &world)
+        let reviews = addReviews(2, due: now.addingTimeInterval(-3600), to: &world)
+        try world.store.review(.again, to: new[0], context: world.context, now: now)
+        assertSplit(world, plannedNewWords: nil, reviews: 2, newWords: 3)
+        let subset = [new[0], new[1], reviews[0]]
+        assertSplit(world, words: subset, plannedNewWords: nil, reviews: 1, newWords: 2)
+        // The next day yesterday's introduced word is a plain (due) review again.
+        assertSplit(world, plannedNewWords: nil, at: date(11, 9), reviews: 3, newWords: 2)
+    }
+
+    func testSplitOfNoWordsIsZero() throws {
+        let world = try makeWorld(now: now)
+        assertSplit(world, plannedNewWords: planned(world), reviews: 0, newWords: 0)
+    }
+
+    func testSummaryIsDoneOnlyWithCompletedAndNothingRemaining() {
+        XCTAssertFalse(DailyStudyStore.Summary(completed: 0, remaining: 0).isDone)
+        XCTAssertTrue(DailyStudyStore.Summary(completed: 1, remaining: 0).isDone)
+        XCTAssertFalse(DailyStudyStore.Summary(completed: 1, remaining: 1).isDone)
+    }
+
     // MARK: Day boundary and storage
 
     func testIntroducedAndDueAnsweredWordsResetTheNextDay() throws {

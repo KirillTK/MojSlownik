@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct WordListView: View {
-    /// The Home Screen scan action opens the scanner only from the selected tab.
-    var isSelectedTab = true
+    let openScanner: () -> Void
+    let openToday: () -> Void
 
     @Query(sort: \Word.createdAt, order: .reverse) private var storedWords: [Word]
     private var words: [Word] { WorkspaceScope.words(storedWords, workspaceID: workspaces.activeID) }
@@ -14,7 +14,6 @@ struct WordListView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(FolderLibraryStore.self) private var folderLibrary
     @Environment(VocabularyStore.self) private var vocabulary
-    @Environment(QuickActionStore.self) private var quickActions
     @State private var selectedFolderID: UUID?
     @State private var showDeleteFolder = false
     @State private var deletionError: String?
@@ -22,12 +21,6 @@ struct WordListView: View {
     @State private var selectedCategory: WordCategory?
     @State private var searchText = ""
     @State private var showAddSheet = false
-    @State private var showScanner = false
-    @State private var scannedResult: ScannedText?
-    @State private var didHandleTestPrefill = false
-    @ScaledMetric(relativeTo: .title2) private var fabScaled: CGFloat = 56
-
-    private var fabSize: CGFloat { min(fabScaled, 72) }
 
     private var filteredWords: [Word] {
         let query = searchText.lowercased()
@@ -44,10 +37,18 @@ struct WordListView: View {
                 categoryFilters
                 Group {
                     if words.isEmpty {
-                        EmptyStateView(icon: "character.book.closed", title: "The dictionary is empty",
-                                       message: "Add your first word with the plus button or scan it with the camera.")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.bottom, fabSize)
+                        ScrollView {
+                            EmptyStateView(icon: "character.book.closed", title: "Your words will be here",
+                                           message: "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab.") {
+                                Button("Open Today") { openToday() }
+                                    .font(.body.weight(.bold))
+                                    .frame(minHeight: 44)
+                                    .accessibilityIdentifier("openTodayButton")
+                            }
+                            .frame(maxWidth: .infinity)
+                            .containerRelativeFrame(.vertical, alignment: .center)
+                        }
+                        .floatingActionsBottomMargin()
                     } else {
                         List {
                             if filteredWords.isEmpty {
@@ -82,7 +83,7 @@ struct WordListView: View {
                         }
                         .listStyle(.plain)
                         .scrollContentBackground(.hidden)
-                        .contentMargins(.bottom, fabSize + AppSpacing.m + AppSpacing.m, for: .scrollContent)
+                        .floatingActionsBottomMargin()
                         .searchable(text: $searchText, prompt: "Find a word")
                     }
                 }
@@ -90,7 +91,7 @@ struct WordListView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.appBackground)
             .foregroundStyle(Color.appInk)
-            .overlay(alignment: .bottomTrailing) { floatingActions }
+            .floatingActionButtons(.dictionary, onScan: openScanner, onAdd: { showAddSheet = true })
             .workspaceTitleMenu(words: storedWords)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -101,9 +102,6 @@ struct WordListView: View {
             }
             .accountToolbarButton()
             .sensoryFeedback(.selection, trigger: selectedCategory)
-            .sensoryFeedback(trigger: words.count) { old, new in
-                new > old ? .impact(weight: .light) : nil
-            }
             .confirmationDialog("Delete folder “\(folderLibrary.options.first { $0.id == selectedFolderID }?.name ?? "")”? Words stay in the dictionary.", isPresented: $showDeleteFolder, titleVisibility: .visible) {
                 Button("Delete folder", role: .destructive) {
                     guard let id = selectedFolderID else { return }
@@ -119,89 +117,15 @@ struct WordListView: View {
                 AddWordView(initialFolderID: selectedFolderID, pair: workspaces.pair,
                            inputSide: workspaces.activeInputSide)
             }
-            .sheet(item: $scannedResult) { scanned in
-                ScanResultView(scannedText: scanned.text, pair: workspaces.pair)
-            }
-            .fullScreenCover(isPresented: $showScanner) {
-                ScannerScreen(pair: workspaces.pair) { text in
-                    showScanner = false
-                    // A short delay so the fullScreenCover finishes closing before the sheet opens.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                        scannedResult = ScannedText(text: text)
-                    }
-                }
-            }
-            .onChange(of: ScanRequestTrigger(pending: quickActions.pending, isSelectedTab: isSelectedTab),
-                      initial: true) {
-                if quickActions.takeScanRequest(dictionaryIsSelected: isSelectedTab,
-                                                isPresenting: PresentationProbe.isPresenting) {
-                    showScanner = true
-                }
-            }
             .onChange(of: workspaces.activeID) {
                 // Sheets and filters were built for the previous workspace's pair and folders.
                 showAddSheet = false
-                showScanner = false
-                scannedResult = nil
                 selectedFolderID = nil
                 selectedCategory = nil
                 searchText = ""
             }
-            .onAppear {
-                // UI-test entry point: simulates the scanner prefill (typing Cyrillic
-                // from the test keyboard is unreliable).
-                #if DEBUG
-                if !didHandleTestPrefill,
-                   let prefill = UITestLaunchConfiguration.current?.prefill {
-                    didHandleTestPrefill = true
-                    scannedResult = ScannedText(text: prefill)
-                }
-                #endif
-            }
         }
         .tint(.appAccentText)
-    }
-
-    private var floatingActions: some View {
-        HStack(spacing: AppSpacing.s) {
-            Button {
-                showScanner = true
-            } label: {
-                HStack(spacing: AppSpacing.xs) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.title2)
-                        .fontWeight(.medium)
-                    Text("Scan")
-                        .font(.body.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .foregroundStyle(Color.appInk)
-                .padding(.horizontal, AppSpacing.m)
-                .frame(height: fabSize - 4)
-                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous))
-                .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Scan text")
-            .accessibilityIdentifier("scanButton")
-            Button {
-                showAddSheet = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.appOnAccent)
-                    .frame(width: fabSize, height: fabSize)
-                    .background(Color.appAccent, in: RoundedRectangle(cornerRadius: AppRadius.button, style: .continuous))
-                    .shadow(color: .black.opacity(0.18), radius: 10, y: 6)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Add word")
-            .accessibilityIdentifier("addWordButton")
-        }
-        .padding(.trailing, AppSpacing.l)
-        .padding(.bottom, AppSpacing.m)
-        .ignoresSafeArea(.keyboard)
     }
 
     private var categoryFilters: some View {
@@ -250,11 +174,6 @@ struct WordListView: View {
             try vocabulary.deleteWord(word)
         } catch { deletionError = error.localizedDescription }
     }
-}
-
-struct ScannedText: Identifiable {
-    let id = UUID()
-    let text: String
 }
 
 /// Empty/no-result state: soft-yellow icon tile, title, explanation and an optional text action.
@@ -433,14 +352,9 @@ private struct WordRow: View {
     }
 }
 
-private struct ScanRequestTrigger: Equatable {
-    let pending: QuickAction?
-    let isSelectedTab: Bool
-}
-
 #Preview {
     let resources = AppResources.preview
-    WordListView()
+    WordListView(openScanner: {}, openToday: {})
         .modelContainer(resources.container)
         .environment(resources.workspaces)
         .environment(resources.folders)

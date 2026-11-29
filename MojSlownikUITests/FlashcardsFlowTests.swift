@@ -5,7 +5,7 @@ final class FlashcardsFlowTests: E2ETestCase {
     @MainActor
     private func startSession() {
         launch(.dueForReview)
-        openTab("Практика")
+        openTab("Сегодня")
         let start = element("practiceStartButton")
         waitForLabel(start, equals: "Начать повторение · 2")
         start.tap()
@@ -45,6 +45,7 @@ final class FlashcardsFlowTests: E2ETestCase {
         back.tap()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")
+        waitForLabel(element("todayStatus"), equals: "Выполнен")
         waitForValue(element("todayProgress"), equals: "2 из 2. Осталось: 0")
     }
 

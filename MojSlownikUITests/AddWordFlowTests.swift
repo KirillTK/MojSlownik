@@ -18,6 +18,7 @@ final class AddWordFlowTests: E2ETestCase {
         waitForHittable(done)
         done.tap()
 
+        waitForDictionary()
         XCTAssertTrue(app.staticTexts["привет"].waitForExistence(timeout: 10), "Word missing in list")
         XCTAssertTrue(app.staticTexts["cześć"].waitForExistence(timeout: 10), "Translation missing in list")
     }
@@ -25,6 +26,7 @@ final class AddWordFlowTests: E2ETestCase {
     @MainActor
     func testAddPolishWordManually() throws {
         launch(.empty)
+        waitForDictionary()
 
         let add = element("addWordButton")
         waitForHittable(add)

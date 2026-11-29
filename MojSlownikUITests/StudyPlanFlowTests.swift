@@ -1,6 +1,6 @@
 import XCTest
 
-/// The study plan: the Practice card and sheet, the Account "Per day" row and the plan-driven hero.
+/// The study plan: the Today plan-driven day card, the Account "Per day" row and the plan-driven hero.
 final class StudyPlanFlowTests: E2ETestCase {
     @MainActor
     private func tapRow(_ id: String) {
@@ -20,7 +20,7 @@ final class StudyPlanFlowTests: E2ETestCase {
     @MainActor
     func testWorkspaceWithoutStoredPlanUsesTheTenMinuteDefault() {
         launch(.basicVocabulary, auth: .signedOut)
-        openTab("Практика")
+        openTab("Сегодня")
         XCTAssertTrue(element("practiceStartButton").waitForExistence(timeout: 10))
         XCTAssertFalse(element("planCard").exists, "there is no plan card any more")
         openAccount()
@@ -61,7 +61,7 @@ final class StudyPlanFlowTests: E2ETestCase {
     @MainActor
     func testDailyPlanGoalAndKeepGoing() {
         launch(.dailyPlan)
-        openTab("Практика")
+        openTab("Сегодня")
         let progress = element("todayProgress")
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 6"), "\(progress.value ?? "nil")")
@@ -79,6 +79,9 @@ final class StudyPlanFlowTests: E2ETestCase {
         }
         XCTAssertTrue(element("flashcardsCompleted").waitForExistence(timeout: 10))
         tapRow("backToPracticeButton")
+        waitForLabel(element("todayStatus"), equals: "Выполнен")
+        waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
+        waitForLabel(element("todaySplitNew"), equals: "5 новых")
         waitForLabel(element("practiceStartButton"), equals: "Учить ещё")
         tapRow("practiceStartButton")
         waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 1")

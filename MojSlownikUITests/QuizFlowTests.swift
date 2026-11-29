@@ -5,9 +5,10 @@ final class QuizFlowTests: E2ETestCase {
     @MainActor
     func testQuizCompletesAndRecordsAnswers() throws {
         launch(.basicVocabulary)
-        openTab("Практика")
-        let tile = element("quizModeTile")
-        waitForHittable(tile)
+        openTab("Сегодня")
+        waitForValue(element("todayProgress"), equals: "0 из 0. Осталось: 0")
+        let tile = element("quizModeRow")
+        scrollTo(tile)
         tile.tap()
 
         for index in 0..<5 {
@@ -26,7 +27,9 @@ final class QuizFlowTests: E2ETestCase {
         XCTAssertNotNil(score.label.range(of: "^[0-5] из 5$", options: .regularExpression),
                         "Unexpected score '\(score.label)'")
 
+        // Correct answers complete their words and wrong ones stay remaining, so Today shows every answer.
+        let correct = Int(score.label.prefix { $0.isNumber }) ?? -1
         app.navigationBars.buttons.firstMatch.tap()
-        waitForLabel(element("answerTotal"), equals: "Ответов: 5")
+        waitForValue(element("todayProgress"), equals: "\(correct) из 5. Осталось: \(5 - correct)")
     }
 }

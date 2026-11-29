@@ -12,7 +12,7 @@ English + Russian UI copy (String Catalogs), iOS 17+, SwiftUI only, no third-par
 ## 1. Process: how a design gets approved
 
 1. **Explore visually, not in prose.** Draw 2–3 directions as an HTML mockup on the
-   same real screens (Словарь, Практика, a practice card, plus any screen the task touches),
+   same real screens (Сегодня, Словарь, a practice card, plus any screen the task touches),
    with a light/dark toggle. Use real copy and data shapes from the source, not lorem ipsum.
    Save under `.codex/plans/<slug>/mockups.html` next to the plan and show it inline.
 2. **One decision per question.** Ask the user to pick a direction; recommended first.

@@ -5,6 +5,7 @@ final class FoldersFlowTests: E2ETestCase {
     @MainActor
     func testFolderOrderAndFiltering() throws {
         launch(.foldersOrdered)
+        waitForDictionary()
 
         let picker = element("folderPickerButton")
         waitForHittable(picker)
@@ -30,6 +31,7 @@ final class FoldersFlowTests: E2ETestCase {
     @MainActor
     func testCreateFolderSelectsIt() throws {
         launch(.foldersOrdered)
+        waitForDictionary()
 
         let picker = element("folderPickerButton")
         waitForHittable(picker)

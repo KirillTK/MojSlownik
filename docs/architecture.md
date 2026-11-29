@@ -21,7 +21,7 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
   `Services/Speech/`, `Services/Scanning/` (OCR), `Services/Practice/` (SRS, confidence,
   listening), `Services/Achievements/`, `Services/Sync/`, `Services/Account/`,
   `Services/Logging/`, `Services/UITestSupport/` (DEBUG UI-test mode).
-- `Views/RootTabView.swift` plus `Views/Dictionary/`, `Views/Practice/`, `Views/Workspaces/`,
+- `Views/RootTabView.swift` plus `Views/Today/`, `Views/Dictionary/`, `Views/Practice/`, `Views/Workspaces/`,
   `Views/Account/`; shared views in `Views/Components/`.
 - Tests stay flat in `MojSlownikTests/` and `MojSlownikUITests/` (several tests locate the repo
   root relative to their own file).
@@ -29,14 +29,14 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 | Area | Files and responsibilities |
 | --- | --- |
 | Startup | `MojSlownikApp.swift` creates a model container for `Word` and `WordFolder`, injects the shared folder, daily-study and achievement stores, and presents `RootTabView`. |
-| Navigation | `Views/RootTabView.swift`: Dictionary and Training tabs (Achievements is pushed from Training), root `AppleTranslationHost`, `AchievementTracker` and `achievementBanner()`. |
+| Navigation | `Views/RootTabView.swift`: Today (selected on launch) and Dictionary tabs (Achievements is pushed from Today), root `AppleTranslationHost`, `AchievementTracker`, `WordSavedHaptic` (the word-saved haptic, active-workspace word count, silent on a workspace switch) and `achievementBanner()`. `Views/Dictionary/ScanFlowHost.swift` (`.scanFlow`) owns the scanner cover, the `ScanResultView` sheet, the 0.4 s hand-off, the UI-test prefill and the Home Screen quick action at the root: `QuickActionStore.takeScanRequest(isPresenting:)` takes the request over whichever tab is showing and drops it while something is presented. |
 | Data access | Protocols `VocabularyRepository`/`FolderRepository` (`Services/Data/DataRepositories.swift`) and `AchievementStateRepository`/`DailyActivityRepository` (`Services/Data/ProgressRepositories.swift`). SwiftData implementations (`Services/Data/SwiftDataRepositories.swift`, over `ScanWordStore`/`FolderStore`) and UserDefaults implementations are built in `AppResources`. Views write through `Stores/VocabularyStore.swift` and `Stores/FolderLibraryStore.swift`; `Services/Data/WordIdentityBackfill.swift` assigns `Word.uuid`. |
 | Persistence | `Models/Word.swift`: Russian/Polish pair, source language, persisted category, creation date, last card grade, adaptive knowledge tier and SRS state; alongside the `WordFolder` model for custom study packs. |
-| Dictionary | `Views/Dictionary/WordListView.swift`: creation-date `@Query`, search in both languages, deletion, add and camera presentation; `Views/Components/KnowledgeTierBadge.swift`: compact confidence indicator reused by dictionary, scanner chips and practice prompts. |
+| Dictionary | `Views/Dictionary/WordListView.swift`: creation-date `@Query`, search in both languages, deletion, add presentation and the empty state that points to Today; `Views/Components/FloatingActionButtons.swift`: the floating scan and add buttons shared by Today and Dictionary (and the scroll bottom margin); `Views/Components/KnowledgeTierBadge.swift`: compact confidence indicator reused by dictionary, scanner chips and practice prompts. |
 | Adding words | `Views/Dictionary/AddWordView.swift` and `Stores/AddWordDraft.swift`: source/translation draft, 600 ms debounce, editable translation and category/folder selection; saving through `ScanWordStore.add`. |
 | Translation | `Services/Translation/TranslationService.swift`: `Translator` facade; implementations in `AppleTranslator.swift`, `GoogleWebTranslator.swift`, `MyMemoryTranslator.swift`. `Services/Language/Language.swift` is the central descriptor table (10 languages a stored workspace may use: names, speech/OCR/provider codes, Apple identifier, script, case rule; the wizard offers only `studyOrder` pl/en/de and `translationOrder` ru/uk/en, plus the languages of soft-deleted pairs so they can be restored) and `LanguagePair`; `TranslationAlternatives.swift` parses, filters and merges extra translation candidates. |
 | Camera and results | `Views/Dictionary/ScannerView.swift`: permission, VisionKit live line tap, transient frame capture/freeze, full-screen still-image OCR, tappable OCR text blocks with multi-select, and translation of all recognized text; compact bilingual quick-add cards and an explicit correction menu opening nested `AddWordView`. Captured images stay in memory only and can be retaken. `Services/Scanning/ScannedTextTokenizer.swift` recognizes text in the captured image, maps Vision bounds through aspect-fill, and groups/orders recognized items into stable blocks. |
-| Practice | `Views/Practice/TrainingView.swift`: daily progress and entry points to flashcards, quiz and adaptive listening practice; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
+| Practice | `Views/Today/TodayView.swift` (the Today tab): day card with the reviews/new split, camera card, Progress card, mode list (flashcards, quiz, adaptive listening) and the Achievements row; the session screens stay in `Views/Practice/`; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
 | Achievements | `Services/Achievements/Achievements.swift`: metrics, definitions, catalog and pure evaluator; `Services/Achievements/AchievementLedger.swift`: lifetime practice counters and events; `Stores/AchievementStore.swift`: unlocks, banner queue (`recordNextUnlocksSilently` skips banners for unlocks caused by just-pulled vocabulary); `Views/Practice/AchievementsView.swift` plus `Views/Components/Achievement*.swift`. |
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
@@ -135,11 +135,11 @@ The 0.9-second transition is cancellable when leaving the screen. Quiz questions
 position and score remain session state.
 
 **Study progress:** `Services/Practice/StudyProgress.swift` (pure) turns a scoped word list into
-the Practice «Прогресс» card: learned (`intervalDays >= 21`) / learning / new (never graded)
+the Today «Прогресс» card: learned (`intervalDays >= 21`) / learning / new (never graded)
 counts, a forecast of not-due words (tomorrow = due before the end of tomorrow, week = before the
 start of day 8) and the hard words (`lapseCount >= 6` and not yet learned). Every count starts from
 `WorkspaceScope.words(...)` and `FolderStore.words(...)`. Hard words open a flashcard session
-(`FlashcardSession.hardWords`); the Practice folder sheet shows learned/total per folder.
+(`FlashcardSession.hardWords`); the Today folder sheet shows learned/total per folder.
 
 **Daily progress:** the app-scoped observable `DailyStudyStore` stores the local day
 and unique completed/pending `PersistentIdentifier` collections, today's quiz successes,
@@ -167,7 +167,7 @@ keeps due and pending reviews as today and limits never-reviewed words to the pl
 introduced today (`DailyActivity.introducedIDs`, new when first answered), or 0 for the whole day when the
 review load is above 3 goals (backlog rule). The load counts reviews due before the end of the local day plus
 reviews answered while due today (`dueTodayAnsweredIDs`), and ignores words answered today that were not due
-today, so grading, quiz and wrong answers never move it during the day. Once the plan is done the hero offers
+today, so grading, quiz and wrong answers never move it during the day. `DailyStudyStore.planSplit(for:plannedNewWords:)` splits the same set that `progress` counts (completed today plus remaining) into reviews and new words (introduced today or never reviewed), so the two always add up to the progress total; Today shows it as capsules. Once the plan is done the hero offers
 «Учить ещё» (`FlashcardSession.keepGoing`, `keepGoingWords`): the next goal-sized batch of never-reviewed words,
 repeatable; the batch does not reopen the plan. The plan is always on: a workspace without a stored plan uses the 10-minute default (`WorkspaceStore.Option.goalMinutes`; the stored field and sync stay nil), so there is no «set up your plan» card.
 Persisted ID collections use equality-based arrays, retaining the old Set JSON
@@ -235,7 +235,7 @@ Achievements stay global.
   signed in while `needsSetup`) resets `setupShown`/`timedOut`, so the gate shows the loading view while the
   account's first pull runs, then opens the account's workspace or returns with a 3-step wizard.
 - **UI.** `WorkspaceWizardView` (four steps on first launch while signed out: sign-in, studied, translation, daily load; three when signed in or from the «Новый язык…» sheet; `WorkspaceWizardSteps`), `.workspaceTitleMenu(words:)`
-  on Словарь and Практика (inline title with the system `toolbarTitleMenu` chevron; the large-title menu has
+  on Сегодня and Словарь (inline title with the system `toolbarTitleMenu` chevron; the large-title menu has
   no chevron on iOS 26), `WorkspaceManagerView` («Языки»: select, reorder, delete with confirmation, add).
   A workspace switch dismisses sheets built with the old pair and resets folder/category/search filters.
   Same-script pairs show the «Ввожу на» control in `AddWordView` (remembered per workspace).

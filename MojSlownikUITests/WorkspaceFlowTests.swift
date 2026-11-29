@@ -46,9 +46,10 @@ final class WorkspaceFlowTests: E2ETestCase {
         XCTAssertTrue(typical.isSelected, "10 minutes is preselected")
         tapRow("dailyLoad-20")
         tapRow("wizardStartButton")
+        waitForToday()
         waitForDictionary()
         XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Словарь пуст"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Здесь будут ваши слова"].waitForExistence(timeout: 10))
         openAccount()
         waitForValue(element("studyPlanPerDay"), equals: "20 мин · 20 слов")
     }
@@ -92,15 +93,12 @@ final class WorkspaceFlowTests: E2ETestCase {
         element("folderOption-Lektion 1").tap()
         waitForLabel(element("folderPickerButton"), equals: "Папка: Lektion 1")
 
-        openTab("Практика")
+        openTab("Сегодня")
         XCTAssertTrue(app.navigationBars.buttons["🇩🇪 Немецкий"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Слов в выбранном наборе: 2"].waitForExistence(timeout: 10),
-                      "the folder filter resets and the count is the workspace's")
         waitForValue(element("studyProgressSummary"), equals: "выучено 2, учу 0, новые 0 из 2")
 
         openTitleMenu("🇩🇪 Немецкий")
         choose("Польский")
-        XCTAssertTrue(app.staticTexts["Слов в выбранном наборе: 5"].waitForExistence(timeout: 10))
         waitForValue(element("studyProgressSummary"), equals: "выучено 5, учу 0, новые 0 из 5")
         openTab("Словарь")
         XCTAssertTrue(app.staticTexts["kot"].waitForExistence(timeout: 10))
@@ -156,6 +154,7 @@ final class WorkspaceFlowTests: E2ETestCase {
     @MainActor
     func testSameScriptDirectionControl() {
         launch(.sameScriptWorkspace)
+        waitForDictionary()
         let add = element("addWordButton")
         waitForHittable(add)
         add.tap()

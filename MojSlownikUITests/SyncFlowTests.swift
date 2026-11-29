@@ -50,6 +50,7 @@ final class SyncFlowTests: E2ETestCase {
     @MainActor
     func testFolderMembershipFromAccountAppears() {
         launch(.empty, auth: .signedIn, sync: .remoteVocabulary)
+        waitForDictionary()
         XCTAssertTrue(app.staticTexts["мост"].waitForExistence(timeout: 20), "Account word missing")
         XCTAssertTrue(app.staticTexts["сыр"].waitForExistence(timeout: 20), "Account word missing")
         let picker = element("folderPickerButton")
@@ -68,6 +69,7 @@ final class SyncFlowTests: E2ETestCase {
     @MainActor
     func testPulledUpdateAndDeleteChangeOpenDictionary() {
         launch(.syncedVocabulary, auth: .signedIn, sync: .syncedThenRemoteChanges)
+        waitForDictionary()
         XCTAssertTrue(app.staticTexts["дом"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["кот"].waitForExistence(timeout: 20))
         let before = app.cells.count

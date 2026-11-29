@@ -148,11 +148,33 @@ class E2ETestCase: XCTestCase {
                        file: file, line: line)
     }
 
-    /// The dictionary is on screen (its title is the workspace name, so wait for the add button).
+    /// The app opens on Today. Selects the Dictionary tab (the second tab, whatever its language) and
+    /// waits for its add button (its title is the workspace name).
     @MainActor
     func waitForDictionary(timeout: TimeInterval = E2ETestCase.defaultTimeout,
                            file: StaticString = #filePath, line: UInt = #line) {
+        let tab = app.tabBars.buttons.element(boundBy: 1)
+        waitForHittable(tab, timeout: timeout, file: file, line: line)
+        tab.tap()
         waitForHittable(element("addWordButton"), timeout: timeout, file: file, line: line)
+    }
+
+    /// Today is on screen (its heading carries a stable id).
+    @MainActor
+    func waitForToday(timeout: TimeInterval = E2ETestCase.defaultTimeout,
+                      file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element("todayTitle").waitForExistence(timeout: timeout),
+                      "Today did not appear", file: file, line: line)
+    }
+
+    /// Swipes up until the element is hittable.
+    @MainActor
+    func scrollTo(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: E2ETestCase.defaultTimeout), "\(element) did not appear")
+        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty && element.isHittable) {
+            app.swipeUp()
+        }
+        waitForHittable(element)
     }
 
     @MainActor
