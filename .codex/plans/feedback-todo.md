@@ -61,7 +61,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       [today-screen/final.html](today-screen/final.html)
 - [x] Implementation + E2E (TodayFlowTests on existing fixtures; "no plan" fixture obsolete since Phase 2).
       Build clean, 839 unit tests green, affected E2E classes green locally, reviews done
-- [ ] PR → CI green. PR:
+- [~] PR → CI green. PR: #21
 
 ## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
 
@@ -69,7 +69,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] `/ios-feature-flow` plan:
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
       folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
-- [ ] PR → CI green. PR:
+- [~] PR → CI green. PR: #21
 
 ## Content track (parallel, starts now)
 
