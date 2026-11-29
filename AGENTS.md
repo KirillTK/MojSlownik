@@ -97,6 +97,7 @@ and a table uses all three groups).
 |---|---|---|
 | New feature or user-facing change across several files | Claude Code `/ios-feature-flow [--lite] <context>` (`.claude/skills/ios-feature-flow`); Codex `$feature-flow <context>` (`.agents/skills/feature-flow`) | Plan → critique → implement → verify (build, unit, fixture-based E2E) → review, with project subagents. `--lite` for small tasks; a plan path resumes an approved plan. |
 | Any UI or visual work: new screen, restyle, component, design review | `/mobile-ios-design` (`.claude/skills/mobile-ios-design`) | Design process (HTML mockups → spec → simulator screenshots for approval) and the review bar; values live in DESIGN.md and Theme/Theme.swift. |
+| Writing, changing, debugging or reviewing XCUITest E2E scenarios | `xcuitest-e2e` (`.claude/skills/xcuitest-e2e`) | Element queries, waits with `E2ETestCase.defaultTimeout`, step budget, shards, local runs; used by the feature flows whenever E2E changes. |
 | Backend: Supabase auth, client SDK, RLS, Edge Functions, debugging Supabase errors | `supabase` (`.claude/skills/supabase`) | Supabase product, auth and security guidance, CLI/MCP usage. |
 | Database: tables, columns, migrations, RLS policies and their tests, indexes, functions, slow queries | `supabase-postgres-best-practices` (`.claude/skills/supabase-postgres-best-practices`) | Postgres schema, migration, security and performance rules. Load before writing SQL. |
 

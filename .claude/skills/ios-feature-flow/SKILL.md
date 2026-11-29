@@ -46,6 +46,10 @@ Input: $ARGUMENTS
 4. UI/visual tasks: load the `mobile-ios-design` skill first (mockups and direction choice
    before planning). Tell the planner, critic, plan-reviewer and `feature-ui-reviewer` to read
    `.claude/skills/mobile-ios-design/SKILL.md` and apply it (design spec in the plan, review rubric).
+5. E2E: every task that adds or changes XCUITest scenarios (any changed user-facing flow)
+   uses the `xcuitest-e2e` skill. Tell the planner, `feature-implementer` and
+   `feature-quality-reviewer` to read `.claude/skills/xcuitest-e2e/SKILL.md` and apply it
+   (E2E scenarios in the plan, how tests are written, review checklist).
 
 ## 2. Critique and review (read-only agents)
 
@@ -81,7 +85,8 @@ link to the plan file. Ask with `AskUserQuestion`: `Approve` / `Request changes`
 2. Run `feature-implementer` with plan, base and the list of files it owns.
    Order: model/services → stores → SwiftUI. It adds committed XCTest unit tests
    for changed nontrivial logic and regression tests for bug fixes, and adds/updates
-   fixture-based E2E scenarios for changed user-facing flows.
+   fixture-based E2E scenarios for changed user-facing flows following
+   `.claude/skills/xcuitest-e2e/SKILL.md`.
 3. If the implementer reports that real code contradicts the plan, stop and
    resolve it (ask the user if it changes scope) instead of forcing the plan.
 
