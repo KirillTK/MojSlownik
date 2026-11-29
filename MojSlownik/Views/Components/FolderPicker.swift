@@ -152,7 +152,7 @@ struct FolderPicker: View {
                                 }
                             }
                         } header: {
-                            Text("Sets · \(section.level.rawValue)")
+                            Text("Sets")
                                 .accessibilityIdentifier("folderSetsSection")
                         }
                     }

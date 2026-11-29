@@ -5057,23 +5057,6 @@
         }
       }
     },
-    "Sets · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Наборы · %@"
-          }
-        }
-      },
-      "comment" : "Folder sheet section header: level, e.g. A1"
-    },
     "Sharp ear" : {
       "localizations" : {
         "en" : {

@@ -55,7 +55,7 @@ struct CatalogSetView: View {
         let titleLayout = isAX
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
-        let subtitle = "\(set.level.rawValue) · \(String(localized: "\(summary.met) of \(summary.total) in dictionary")) · \(String(localized: "\(summary.known) known"))"
+        let subtitle = "\(String(localized: "\(summary.met) of \(summary.total) in dictionary")) · \(String(localized: "\(summary.known) known"))"
         return VStack(spacing: AppSpacing.s) {
             VStack(alignment: .leading, spacing: AppSpacing.s) {
                 titleLayout {

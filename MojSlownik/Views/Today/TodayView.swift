@@ -295,13 +295,7 @@ struct TodayView: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
         return VStack(alignment: .leading, spacing: AppSpacing.xs) {
             headerLayout {
-                // The level shows only while every set shares it (the catalog is A1-only for now).
-                let levels = Set(ordered.map(\.set.level))
-                if levels.count == 1, let level = levels.first {
-                    sectionHeader("Sets · \(level.rawValue)")
-                } else {
-                    sectionHeader("Sets")
-                }
+                sectionHeader("Sets")
                 if !isAX { Spacer(minLength: 0) }
                 NavigationLink {
                     CatalogSetListView()

@@ -428,10 +428,10 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
 
 **Set folders.** Catalog words go into auto "Sets" folders (`WordFolder.catalogSetRawValue` = `<level>.<topic>`,
 e.g. `a1.food`; `CatalogFolderID` = uuid v5 of workspace and set, so two devices converge on one row; display name
-"A1 · Food & drinks"; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
+"Food & drinks" — the level stays in data but is not shown in the UI until level selection exists; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
 with the first word (a soft-deleted one is revived), never renamed, deleted, reordered or edited by hand
 (`FolderStore.requireUserFolder`, `StoreError.setFolderManaged`), listed only as navigation rows
-(never a filter) in the Today and Dictionary folder sheets (`FolderPicker(sets:openSet:)`, section "Sets · A1": the
+(never a filter) in the Today and Dictionary folder sheets (`FolderPicker(sets:openSet:)`, section "Sets": the
 rows come from the catalog, not from folders; a tap pushes the Set screen; hidden in edit mode) and never in Add Word,
 the scanner or the word-row menu.
 `removeFromAllFolders` keeps set memberships; deleting a word still tombstones all of them. A remote tombstone of a

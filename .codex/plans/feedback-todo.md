@@ -96,7 +96,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] Implementation + E2E: virtual set rows, Set screen + preview, «Наборы» list, Today carousel (list at AX
       sizes), "Learn set" sessions, 50/50 split via `DailyStudyStore.todayPlan`/`sessionPlan`, full-bar fix in
       folder progress. Build clean, 986 unit tests green, 27 affected E2E green locally, reviews done
-- [ ] PR → CI green → merged
+- [~] PR → CI green → merged. PR: #24
 
 ## Content track (parallel, starts now)
 

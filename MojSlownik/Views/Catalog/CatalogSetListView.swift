@@ -34,13 +34,10 @@ struct CatalogSetListView: View {
         .onChange(of: workspaces.activeID) { dismiss() }
     }
 
+    /// One card per level, without a level header: levels are not shown in the UI until level
+    /// selection exists (the screen title already says "Sets").
     private func section(level: CatalogLevel, summaries: [CatalogSetSummary]) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
-            Text("Sets · \(level.rawValue)")
-                .font(.footnote.weight(.bold))
-                .textCase(.uppercase)
-                .tracking(0.6)
-                .foregroundStyle(Color.subtleText)
             VStack(spacing: 0) {
                 ForEach(Array(summaries.enumerated()), id: \.element.id) { offset, summary in
                     if offset > 0 {
