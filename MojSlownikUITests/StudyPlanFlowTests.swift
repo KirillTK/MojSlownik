@@ -10,17 +10,6 @@ final class StudyPlanFlowTests: E2ETestCase {
     }
 
     @MainActor
-    private func openAccount() {
-        let button = app.navigationBars.buttons["accountButton"]
-        let sheet = app.navigationBars["Аккаунт"]
-        waitForHittable(button)
-        button.tap()
-        // Right after a tab switch the first tap can be swallowed on a slow CI simulator; tap once more.
-        if !sheet.waitForExistence(timeout: 5), button.isHittable { button.tap() }
-        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
-    }
-
-    @MainActor
     func testWorkspaceWithoutStoredPlanUsesTheTenMinuteDefault() {
         launch(.basicVocabulary, auth: .signedOut)
         openTab("Сегодня")

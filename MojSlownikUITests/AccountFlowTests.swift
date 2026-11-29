@@ -4,14 +4,6 @@ import XCTest
 /// (ASWebAuthenticationSession via supabase-swift) are a manual device check.
 final class AccountFlowTests: E2ETestCase {
     @MainActor
-    private func openAccount() {
-        let button = app.navigationBars.buttons["accountButton"]
-        waitForHittable(button)
-        button.tap()
-        XCTAssertTrue(app.navigationBars["Аккаунт"].waitForExistence(timeout: 10))
-    }
-
-    @MainActor
     private func signOut() {
         let button = element("signOutButton")
         waitForHittable(button)

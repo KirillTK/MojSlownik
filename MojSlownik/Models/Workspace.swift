@@ -17,13 +17,16 @@ final class Workspace {
     var serverUpdatedAt: Date? = nil
     // daily new-word goal in minutes (DailyPlan.minuteOptions); nil = no plan
     var dailyMinutes: Int? = nil
+    // WordCategory.stableID values of the preferred catalog topics, in allCases order; empty = all topics
+    var catalogTopicIDs: [String] = []
 
     init(
         termLanguageCode: String,
         translationLanguageCode: String,
         sortOrder: Int = 0,
         createdAt: Date = .now,
-        dailyMinutes: Int? = nil
+        dailyMinutes: Int? = nil,
+        catalogTopicIDs: [String] = []
     ) {
         self.id = WorkspaceID.make(term: termLanguageCode, translation: translationLanguageCode)
         self.termLanguageCode = termLanguageCode
@@ -32,6 +35,7 @@ final class Workspace {
         self.createdAt = createdAt
         self.updatedAt = createdAt
         self.dailyMinutes = dailyMinutes
+        self.catalogTopicIDs = catalogTopicIDs
     }
 }
 

@@ -27,6 +27,17 @@ enum WorkspaceLabels {
     /// Localized count such as "1 folder" (plural rules come from the catalog).
     static func folderCount(_ n: Int) -> String { String(localized: "\(n) folders") }
 
+    /// Account › Study plan › Topics value: "All topics", one or two titles joined with ", ", or
+    /// "3 topics" (plural rules come from the catalog). Topics in `WordCategory.allCases` order.
+    static func topicsValue(_ topics: Set<WordCategory>) -> String {
+        let selected = WordCategory.allCases.filter { topics.contains($0) && $0 != .other }
+        switch selected.count {
+        case 0: return String(localized: "All topics")
+        case 1, 2: return selected.map(\.title).joined(separator: ", ")
+        default: return String(localized: "\(selected.count) topics")
+        }
+    }
+
     /// Wizard row label: "Polish, Polski"; one name when the endonym is the same word.
     static func accessibilityName(of language: Language) -> String {
         language.endonym == language.localizedName ? language.localizedName : "\(language.localizedName), \(language.endonym)"

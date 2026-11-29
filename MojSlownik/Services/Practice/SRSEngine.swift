@@ -158,6 +158,17 @@ enum SRSEngine {
         next(grade, from: SRSState(word: word), now: now).write(to: word)
     }
 
+    /// "I already know this": learned with a 21-day interval (`StudyProgress.learnedThresholdDays`);
+    /// no review is logged because nothing was reviewed. Later reviews use FSRS normally.
+    static func knownState(now: Date) -> SRSState {
+        let days = StudyProgress.learnedThresholdDays
+        var state = SRSState(easeFactor: 2.5, intervalDays: days, repetitions: 1,
+                             dueDate: now.addingTimeInterval(days * 86_400),
+                             lastReviewGradeRawValue: ReviewGrade.easy.rawValue, lapseCount: 0)
+        state.memory = FSRSMigration.derive(from: state, now: now)
+        return state
+    }
+
     /// What the next review delay would be; nothing is mutated.
     static func preview(_ grade: ReviewGrade, for word: Word, now: Date = .now) -> ScheduleDelay {
         let state = next(grade, from: SRSState(word: word), now: now)

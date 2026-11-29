@@ -21,6 +21,9 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// pl ← ru with a daily goal of 5: 6 never-reviewed words and 1 due review. Goal 5: the hero shows
     /// 0 of 6 (1 review + the 5 oldest new words); after the plan, Keep going serves the last new word.
     case dailyPlan
+    /// pl ← ru with a daily goal of 5, no words and no folders: day 1. Launch it with
+    /// `UITEST_CATALOG=sample` so Today shows the catalog plan ("0 of 5", intro cards on Start).
+    case catalogStart
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -104,6 +107,8 @@ enum UITestFixture: String, CaseIterable, Sendable {
         switch self {
         case .empty, .freshInstall, .sameScriptWorkspace:
             break
+        case .catalogStart:
+            workspace.dailyMinutes = 5
         case .multiWorkspace:
             let german = try WorkspaceCatalog.ensure(term: "de", translation: "ru", context: context, now: now)
             let germanPair = LanguagePair(term: .german, translation: .russian)

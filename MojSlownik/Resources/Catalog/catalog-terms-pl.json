@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "language": "pl",
+  "entries": [
+    {
+      "id": "good.adjective",
+      "term": "dobry",
+      "example": "To jest dobry film."
+    },
+    {
+      "id": "thanks.phrase",
+      "term": "dziękuję",
+      "example": "Dziękuję za pomoc."
+    },
+    {
+      "id": "water.noun",
+      "term": "woda",
+      "example": "Piję wodę."
+    },
+    {
+      "id": "house.noun",
+      "term": "dom",
+      "example": "To jest nasz dom."
+    },
+    {
+      "id": "mother.noun",
+      "term": "mama",
+      "example": "Moja mama jest w domu."
+    },
+    {
+      "id": "eat.verb",
+      "term": "jeść / zjeść",
+      "example": "Lubimy jeść razem."
+    },
+    {
+      "id": "work.noun",
+      "term": "praca",
+      "example": "Mam dużo pracy."
+    },
+    {
+      "id": "child.noun",
+      "term": "dziecko",
+      "example": "Dziecko śpi."
+    },
+    {
+      "id": "city.noun",
+      "term": "miasto",
+      "example": "To duże miasto."
+    },
+    {
+      "id": "bread.noun",
+      "term": "chleb",
+      "example": "Kupuję chleb."
+    },
+    {
+      "id": "friend.noun",
+      "term": "przyjaciel",
+      "example": "To mój przyjaciel."
+    },
+    {
+      "id": "book.noun",
+      "term": "książka",
+      "example": "Czytam książkę."
+    },
+    {
+      "id": "street.noun",
+      "term": "ulica",
+      "example": "Ta ulica jest długa."
+    },
+    {
+      "id": "father.noun",
+      "term": "tata",
+      "example": "Mój tata pracuje."
+    },
+    {
+      "id": "room.noun",
+      "term": "pokój",
+      "example": "Ten pokój jest mały."
+    },
+    {
+      "id": "dog.noun",
+      "term": "pies",
+      "example": "Pies biegnie do domu."
+    },
+    {
+      "id": "cat.noun",
+      "term": "kot",
+      "example": "Kot siedzi przy oknie."
+    },
+    {
+      "id": "sun.noun",
+      "term": "słońce",
+      "example": "Słońce świeci."
+    },
+    {
+      "id": "table.noun",
+      "term": "stół",
+      "example": "Książka leży na stole."
+    },
+    {
+      "id": "window.noun",
+      "term": "okno",
+      "example": "Otwórz okno, proszę."
+    },
+    {
+      "id": "train.noun",
+      "term": "pociąg",
+      "example": "Pociąg jedzie szybko."
+    },
+    {
+      "id": "coffee.noun",
+      "term": "kawa",
+      "example": "Rano piję kawę."
+    },
+    {
+      "id": "milk.noun",
+      "term": "mleko",
+      "example": "Dziecko pije mleko."
+    },
+    {
+      "id": "apple.noun",
+      "term": "jabłko",
+      "example": "Jem czerwone jabłko."
+    },
+    {
+      "id": "kitchen.noun",
+      "term": "kuchnia",
+      "example": "Mama jest w kuchni."
+    },
+    {
+      "id": "ticket.noun",
+      "term": "bilet",
+      "example": "Potrzebuję biletu."
+    },
+    {
+      "id": "doctor.noun",
+      "term": "lekarz",
+      "example": "Lekarz pracuje w szpitalu."
+    }
+  ]
+}

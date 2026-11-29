@@ -24,6 +24,8 @@ final class Word {
     var serverUpdatedAt: Date? = nil
     // nil = a row from before workspaces; reads treat it as the legacy pl ← ru workspace
     var workspaceID: UUID? = nil
+    // concept id of the catalog entry this word came from; nil = user word
+    var catalogEntryID: String? = nil
 
     // FSRS state + fields the app still reads (see SRSEngine)
     /// Legacy SM-2, no longer written; read by the FSRS conversion and the KnowledgeProgressService

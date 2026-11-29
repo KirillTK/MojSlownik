@@ -6,7 +6,7 @@ import XCTest
 class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestFixture` (names are pinned by a unit test).
     enum Fixture: String {
-        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan
+        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart
     }
 
     /// Mirrors the app-side `UITestAuthState` (a network-free auth backend).
@@ -18,6 +18,19 @@ class E2ETestCase: XCTestCase {
     enum SyncState: String {
         case empty, remoteVocabulary, failsOnce, linkedToOtherAccount, syncedThenRemoteChanges, remoteWorkspaces
     }
+
+    /// Mirrors the app-side `UITestCatalog` (the bundled word catalog source; default none).
+    enum CatalogState: String {
+        case none, sample
+    }
+
+    /// Undo window for tests that tap "I already know this": longer than any CI tap latency
+    /// (4–5 s per tap), so undo is never raced by the commit timer.
+    static let catalogUndoSeconds = 120
+
+    /// How long `openAccount` waits for the sheet before it taps once more: right after a tab switch
+    /// the first tap can be swallowed on a slow CI simulator, and the retry must come before the full timeout.
+    static let firstTapRetryDelay: TimeInterval = 5
 
     /// Language the app launches in (launch arguments override the simulator's language).
     enum UILanguage {
@@ -55,7 +68,7 @@ class E2ETestCase: XCTestCase {
     @discardableResult
     func launch(_ fixture: Fixture, prefill: String? = nil, auth: AuthState? = nil,
                 sync: SyncState? = nil, quickAction: String? = nil,
-                language: UILanguage = .russian) -> XCUIApplication {
+                language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         app.launchEnvironment["UITEST_FIXTURE"] = fixture.rawValue
@@ -70,6 +83,12 @@ class E2ETestCase: XCTestCase {
         }
         if let quickAction {
             app.launchEnvironment["UITEST_QUICK_ACTION"] = quickAction
+        }
+        if let catalog {
+            app.launchEnvironment["UITEST_CATALOG"] = catalog.rawValue
+        }
+        if let undoSeconds {
+            app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)
         }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 60), "App did not reach the foreground")
@@ -187,6 +206,32 @@ class E2ETestCase: XCTestCase {
         let button = app.navigationBars.buttons[title]
         waitForHittable(button)
         button.tap()
+    }
+
+    /// Opens the Account sheet from the current tab's toolbar button.
+    @MainActor
+    func openAccount() {
+        let button = app.navigationBars.buttons["accountButton"]
+        let sheet = app.navigationBars["Аккаунт"]
+        waitForHittable(button)
+        button.tap()
+        // Right after a tab switch the first tap can be swallowed on a slow CI simulator; tap once more.
+        if !sheet.waitForExistence(timeout: Self.firstTapRetryDelay), button.isHittable { button.tap() }
+        XCTAssertTrue(sheet.waitForExistence(timeout: E2ETestCase.defaultTimeout), "Account sheet did not open")
+    }
+
+    /// Leaves a pushed screen through its back button (the first navigation-bar button).
+    @MainActor
+    func goBack(file: StaticString = #filePath, line: UInt = #line) {
+        let back = app.navigationBars.buttons.firstMatch
+        waitForHittable(back, file: file, line: line)
+        back.tap()
+    }
+
+    /// The kicker is drawn uppercase, so VoiceOver and XCUITest may report it that way.
+    @MainActor
+    func kicker(_ text: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
     }
 
     @MainActor

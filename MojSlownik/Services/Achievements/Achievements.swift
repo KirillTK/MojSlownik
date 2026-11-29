@@ -52,6 +52,11 @@ struct AchievementMetrics: Equatable {
         AchievementMetrics(values.merging(other.values) { _, new in new })
     }
 
+    /// Active user folders: the auto "Sets" folders never count toward the folder achievements.
+    static func userFolderCount(_ folders: [WordFolder]) -> Int {
+        folders.filter { $0.isActive && $0.isUserFolder }.count
+    }
+
     /// Metrics derived from current SwiftData records; retroactive and storage-free.
     static func vocabulary(words: [Word], folderCount: Int) -> AchievementMetrics {
         var categories = Set<WordCategory>()

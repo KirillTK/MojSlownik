@@ -11,6 +11,9 @@ final class VocabularyStore {
     @ObservationIgnored private let changeSignal: LocalChangeSignal?
     /// The active workspace (set by the app wiring); writes that create or match words need it.
     @ObservationIgnored var workspace: WorkspaceContext?
+    /// Called when a catalog word created or attached an auto set folder, so the folder list can
+    /// reload (it otherwise reloads only on its own changes, a workspace switch and sync).
+    @ObservationIgnored var onFoldersChanged: (() -> Void)?
 
     init(repository: any VocabularyRepository, logger: (any AppLogging)? = nil,
          changeSignal: LocalChangeSignal? = nil) {
@@ -26,6 +29,20 @@ final class VocabularyStore {
         changeSignal?.notify()
         logger.log(.wordAdded, addedProperties(entry, workspace: workspace, category: category,
                                                folderID: folderID, via: "manual"))
+    }
+
+    /// Creates the word of a catalog entry in its set folder; `known` saves it as learned.
+    /// Logs only language, topic id and flags, never the term.
+    @discardableResult
+    func addCatalogWord(_ entry: CatalogEntry, known: Bool) throws -> CatalogAddResult {
+        let workspace = try requireWorkspace()
+        let result = try repository.addCatalogWord(entry, known: known, workspace: workspace)
+        changeSignal?.notify()
+        if result.folderChanged { onFoldersChanged?() }
+        logger.log(.wordAdded, [.source: .name("catalog"), .language: .name(workspace.termCode),
+                                .category: .name(entry.topic.stableID), .inFolder: .bool(true),
+                                .known: .bool(known)])
+        return result
     }
 
     @discardableResult

@@ -6,10 +6,35 @@ import Observation
 final class FolderLibraryStore {
     struct Option: Identifiable, Equatable, Hashable {
         let id: UUID
+        /// The user's folder name, or "A1 · Food & drinks" for an auto set.
         let name: String
+        /// Set for an auto "Sets" folder: a system folder (no rename, delete, reorder or manual members).
+        var catalogSet: CatalogSetKey? = nil
     }
 
+    /// The auto set folders of one level.
+    struct SetSection: Identifiable, Equatable {
+        let level: CatalogLevel
+        let options: [Option]
+
+        var id: String { level.key }
+    }
+
+    /// User folders first (by order), then the auto sets (by level and topic).
     private(set) var options: [Option] = []
+
+    var userOptions: [Option] { options.filter { $0.catalogSet == nil } }
+    var setOptions: [Option] { options.filter { $0.catalogSet != nil } }
+
+    /// Set folders grouped by level, in level order.
+    var setSections: [SetSection] {
+        let sets = setOptions
+        return CatalogLevel.allCases.compactMap { level in
+            let inLevel = sets.filter { $0.catalogSet?.level == level }
+            return inLevel.isEmpty ? nil : SetSection(level: level, options: inLevel)
+        }
+    }
+
     /// The active workspace (set by the app wiring); nil lists no folders.
     @ObservationIgnored var workspaceID: UUID?
     @ObservationIgnored private let repository: any FolderRepository
@@ -30,7 +55,9 @@ final class FolderLibraryStore {
             options = []
             return
         }
-        options = try repository.folders(in: workspaceID).map { Option(id: $0.id, name: $0.name) }
+        options = try repository.folders(in: workspaceID).map {
+            Option(id: $0.id, name: $0.catalogSet?.displayName ?? $0.name, catalogSet: $0.catalogSet)
+        }
     }
 
     /// Folder names are user content and are never logged.

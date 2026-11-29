@@ -2,15 +2,16 @@ import SwiftUI
 import SwiftData
 
 /// Language wizard: sign-in (first launch while signed out), the studied language, the translation
-/// language, then the daily load. Shown full screen on the first launch (no cancel) and as a sheet from
+/// language, the topics (only for a pair with a word catalog), then the daily load. Shown full screen on the first launch (no cancel) and as a sheet from
 /// “New language…” (with “Cancel”).
 struct WorkspaceWizardView: View {
     enum Presentation { case firstLaunch, sheet }
 
     let presentation: Presentation
-    private let steps: [WizardStep]
+    private let offersSignIn: Bool
 
     @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(CatalogStore.self) private var catalog
     @Environment(AuthStore.self) private var auth
     @Environment(\.dismiss) private var dismiss
     @Query private var storedWorkspaces: [Workspace]
@@ -18,12 +19,22 @@ struct WorkspaceWizardView: View {
     @State private var studied: Language = .polish
     @State private var translation: Language? = .russian
     @State private var minutes: Int? = DailyPlan.defaultMinutes
+    @State private var topics: Set<WordCategory> = []
     @State private var errorMessage: String?
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
 
     init(presentation: Presentation, offersSignIn: Bool = false) {
         self.presentation = presentation
-        steps = WorkspaceWizardSteps.steps(offersSignIn: presentation == .firstLaunch && offersSignIn)
+        self.offersSignIn = presentation == .firstLaunch && offersSignIn
+    }
+
+    /// The chosen pair has a word catalog, so the wizard asks for topics.
+    private var hasCatalog: Bool {
+        translation.map { catalog.hasCatalog(LanguagePair(term: studied, translation: $0)) } ?? false
+    }
+
+    private var steps: [WizardStep] {
+        WorkspaceWizardSteps.steps(offersSignIn: offersSignIn, includesTopics: hasCatalog)
     }
 
     private var choices: WorkspaceWizardChoices {
@@ -78,6 +89,8 @@ struct WorkspaceWizardView: View {
                 }
         case .translation:
             translationStep(position)
+        case .topics:
+            topicsStep(position)
         case .dailyLoad:
             dailyLoadStep(position)
         }
@@ -140,12 +153,36 @@ struct WorkspaceWizardView: View {
                                identifierPrefix: "wizardTranslation", subtitle: translationSubtitle,
                                isDisabled: { $0 == studied }, select: { translation = $0 })
         }, action: {
-            Button("Next") { showDailyLoad() }
+            Button("Next") { hasCatalog ? showTopics() : showDailyLoad() }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(translation == nil)
                 .accessibilityIdentifier("wizardTranslationNextButton")
         })
         .sensoryFeedback(.selection, trigger: translation)
+    }
+
+    private func topicsStep(_ position: (index: Int, total: Int)) -> some View {
+        WizardPage(step: position.index, total: position.total, title: "Which topics interest you?",
+                   message: "We’ll start new words with them. The rest come after.",
+                   footnote: "No selection — all topics. Change it in Account › Topics.",
+                   content: {
+            CatalogTopicList(mode: .wizard, summaries: wizardSummaries, selection: topics) { topic in
+                guard let topic else { return }
+                if topics.contains(topic) { topics.remove(topic) } else { topics.insert(topic) }
+            }
+        }, action: {
+            Button("Next") { showDailyLoad() }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("wizardTopicsNextButton")
+        })
+    }
+
+    private var wizardSummaries: [CatalogStore.TopicSummary] {
+        guard let translation,
+              let pairCatalog = catalog.catalog(term: studied.code, translation: translation.code) else { return [] }
+        return pairCatalog.topics.map {
+            CatalogStore.TopicSummary(topic: $0, met: 0, total: pairCatalog.entries(topic: $0).count)
+        }
     }
 
     private func dailyLoadStep(_ position: (index: Int, total: Int)) -> some View {
@@ -192,6 +229,17 @@ struct WorkspaceWizardView: View {
         translation = choices.translation(afterStudying: language, current: translation)
     }
 
+    /// Preselects the pair's stored topics (also from a deleted row that will return) before the
+    /// topics step appears.
+    private func showTopics() {
+        guard let translation else { return }
+        let id = WorkspaceID.make(term: studied.code, translation: translation.code)
+        let stored = storedWorkspaces.filter { $0.id == id }
+        let existing = stored.filter(\.isActive).first ?? stored.first
+        topics = CatalogPlanner.topics(from: existing?.catalogTopicIDs ?? [])
+        path.append(.topics)
+    }
+
     /// Sets the preselected goal before the daily-load step appears (no haptic without a tap): the pair's
     /// existing goal (also from a deleted row that will return), else the default.
     private func showDailyLoad() {
@@ -206,7 +254,8 @@ struct WorkspaceWizardView: View {
     private func start() {
         guard let translation else { return }
         do {
-            try workspaces.create(term: studied.code, translation: translation.code, dailyMinutes: minutes)
+            try workspaces.create(term: studied.code, translation: translation.code, dailyMinutes: minutes,
+                                  catalogTopics: hasCatalog ? topics : nil)
             // First launch: the gate sees the active workspace and closes the cover.
             if presentation == .sheet { dismiss() }
         } catch {

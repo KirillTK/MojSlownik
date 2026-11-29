@@ -21,29 +21,41 @@ struct FlashcardsView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(DailyStudyStore.self) private var dailyStudy
     @Environment(AchievementStore.self) private var achievements
+    @Environment(CatalogStore.self) private var catalog
+    @Environment(VocabularyStore.self) private var vocabulary
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var storedAllWords: [Word]
     @Query private var storedMemberships: [FolderMembership]
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
 
-    @State private var sessionWords: [Word] = []
-    @State private var currentIndex = 0
+    @State private var queue = FlashcardQueue(words: [])
+    /// Bumped on every card change (grade, Learn, Known, Undo): the card's identity for the transition.
+    @State private var step = 0
+    @State private var undoController: CatalogUndoController?
     @State private var isFlipped = false
     @State private var reviewedCount = 0
+    /// Only grade buttons increment it, so Learn, Known and Undo make no selection haptic.
+    @State private var gradedCount = 0
     @State private var sessionStarted = false
     @State private var reviewError: String?
     @State private var frontSide: WordSide = Bool.random() ? .translation : .term
     @ScaledMetric(relativeTo: .largeTitle) private var cardWordSize: CGFloat = 38
     @ScaledMetric(relativeTo: .largeTitle) private var completedIconSize: CGFloat = 40
 
-    private var currentWord: Word? {
-        sessionWords.indices.contains(currentIndex) ? sessionWords[currentIndex] : nil
+    /// A queue word, looked up in the view's own context (not in `allWords`, which lags behind a
+    /// word `CatalogWordStore` just saved through another context). Soft-deleted or foreign words
+    /// do not resolve and are skipped.
+    private func resolveWord(_ id: PersistentIdentifier) -> Word? {
+        guard let word = modelContext.model(for: id) as? Word, word.isActive,
+              word.effectiveWorkspaceID == workspaces.activeID else { return nil }
+        return word
     }
 
     var body: some View {
         Group {
-            if let word = currentWord {
-                sessionView(word: word)
+            if let current = queue.resolveCurrent(using: resolveWord) {
+                sessionView(card: current.card)
             } else if sessionStarted {
                 completedView
             } else {
@@ -57,50 +69,133 @@ struct FlashcardsView: View {
         .navigationTitle(session == .hardWords ? LocalizedStringKey("Hard words") : LocalizedStringKey("Flashcards"))
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert(title: "Couldn’t save the answer", error: $reviewError)
+        // On the whole body, so the banner also shows over the completed screen after the last card.
+        .safeAreaInset(edge: .bottom) { undoBanner }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: undoController?.bannerEntry?.id)
+        .onChange(of: undoController?.bannerEntry?.id) { announceBanner() }
         .onAppear(perform: startSession)
+        .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord) }
+        // Every way out of the undo window commits the pending "already known" word.
+        .onDisappear { undoController?.commitPending() }
+        .onChange(of: scenePhase) {
+            if scenePhase != .active { undoController?.commitPending() }
+        }
+        .onChange(of: undoController?.lastError) {
+            if let message = undoController?.lastError {
+                reviewError = message
+                undoController?.clearError()
+            }
+        }
     }
 
     private func startSession() {
+        guard queue.isEmpty else { return }
         let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
-        guard sessionWords.isEmpty, !words.isEmpty else { return }
         if session == .hardWords {
             let hard = StudyProgress.hardWords(words).shuffled()
             guard !hard.isEmpty else { return }
-            sessionWords = hard
+            queue = FlashcardQueue(words: hard.map(\.persistentModelID))
             sessionStarted = true
             return
         }
         dailyStudy.refresh()
-        let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes, words: allWords)
+        let goal = workspaces.active?.goalMinutes
+        let planned = dailyStudy.plannedNewWordCount(goalMinutes: goal, words: allWords)
+        // Catalog entries join the plan for the whole workspace only (no folder selected).
+        var intros: [CatalogEntry] = []
+        if folderID == nil, let active = workspaces.active {
+            var slots = dailyStudy.catalogSlots(for: words, plannedNewWords: planned)
+            if session == .keepGoing {
+                slots += dailyStudy.extraCatalogSlots(for: words, plannedNewWords: planned, goalMinutes: goal)
+            }
+            intros = catalog.entries(for: active, storedWords: storedAllWords, excluding: [], limit: slots)
+        }
+        guard !words.isEmpty || !intros.isEmpty else { return }
         let due: [Word]
         if session == .keepGoing {
-            due = dailyStudy.keepGoingWords(for: words, plannedNewWords: planned,
-                                            goalMinutes: workspaces.active?.goalMinutes).shuffled()
+            due = dailyStudy.keepGoingWords(for: words, plannedNewWords: planned, goalMinutes: goal).shuffled()
         } else {
             due = dailyStudy.reviewWords(for: words, plannedNewWords: planned).shuffled()
         }
         // Free practice stays available even after today's repetitions are complete.
-        sessionWords = due.isEmpty ? Array(words.shuffled().prefix(10)) : due
+        let plan = due.isEmpty && intros.isEmpty ? Array(words.shuffled().prefix(10)) : due
+        queue = FlashcardQueue(words: plan.map(\.persistentModelID), intros: intros)
+        if !intros.isEmpty { makeUndoController() }
         sessionStarted = true
     }
 
-    private func sessionView(word: Word) -> some View {
+    private func makeUndoController() {
+        let vocabulary = vocabulary
+        undoController = CatalogUndoController(
+            window: catalog.undoWindow,
+            isVoiceOverRunning: { UIAccessibility.isVoiceOverRunning },
+            commit: { _ = try vocabulary.addCatalogWord($0, known: true) })
+    }
+
+    /// Applies a queue change and moves to the next card with the session's card transition.
+    private func nextCard(_ change: () -> Void) {
+        if reduceMotion {
+            change()
+            step += 1
+        } else {
+            withAnimation(.snappy(duration: 0.3)) {
+                change()
+                step += 1
+            }
+        }
+    }
+
+    private func learn(_ entry: CatalogEntry) {
+        queue.skipUnresolved(using: resolveWord)
+        do {
+            let result = try vocabulary.addCatalogWord(entry, known: false)
+            reviewedCount += 1
+            nextCard { queue.learn(modelID: result.modelID) }
+        } catch {
+            reviewError = error.localizedDescription
+        }
+    }
+
+    private func markKnown(_ entry: CatalogEntry) {
+        queue.skipUnresolved(using: resolveWord)
+        let replacement = workspaces.active.flatMap {
+            catalog.entries(for: $0, storedWords: storedAllWords, excluding: queue.introEntryIDs, limit: 1).first
+        }
+        undoController?.markKnown(entry)
+        reviewedCount += 1
+        nextCard { queue.markKnown(replacement: replacement) }
+    }
+
+    /// Undo inside the window writes nothing; after a commit there is no entry and nothing happens.
+    private func undoKnown() {
+        guard let entry = undoController?.undo() else { return }
+        reviewedCount = max(0, reviewedCount - 1)
+        nextCard { queue.undoKnown(entry) }
+    }
+
+    private func sessionView(card current: FlashcardQueue.Resolved) -> some View {
         ScrollView {
             VStack(spacing: AppSpacing.xl) {
-                SessionProgress(completed: reviewedCount, total: sessionWords.count)
+                SessionProgress(completed: reviewedCount, total: queue.total)
                 VStack(spacing: AppSpacing.xl) {
-                    card(word: word)
+                    switch current {
+                    case .intro(let entry):
+                        CatalogIntroCard(entry: entry, pair: workspaces.pair,
+                                         learn: { learn(entry) }, known: { markKnown(entry) })
+                    case .word(let word):
+                        card(word: word)
 
-                    if isFlipped {
-                        gradeButtons(word: word)
-                    } else {
-                        Text("Recall the translation, then reveal the answer.")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.subtleText)
-                            .multilineTextAlignment(.center)
+                        if isFlipped {
+                            gradeButtons(word: word)
+                        } else {
+                            Text("Recall the translation, then reveal the answer.")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.subtleText)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                 }
-                .id(currentIndex)
+                .id(step)
                 .transition(reduceMotion
                             ? .opacity
                             : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -108,7 +203,27 @@ struct FlashcardsView: View {
             }
             .padding(AppSpacing.l)
         }
-        .sensoryFeedback(.selection, trigger: reviewedCount)
+        .sensoryFeedback(.selection, trigger: gradedCount)
+    }
+
+    @ViewBuilder
+    private var undoBanner: some View {
+        if let entry = undoController?.bannerEntry {
+            UndoBanner(term: entry.term, undo: undoKnown)
+                .padding(.horizontal, AppSpacing.s)
+                .padding(.bottom, AppSpacing.m)
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .gesture(DragGesture().onEnded { value in
+                    if value.translation.height > 24 { undoController?.dismissBanner() }
+                })
+        }
+    }
+
+    /// Every new banner is announced, also a second one in a row (the id changes, the view stays).
+    private func announceBanner() {
+        guard let entry = undoController?.bannerEntry else { return }
+        let text = "\(String(localized: "“\(entry.term)” — already known")). \(String(localized: "Undo is available"))"
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private func card(word: Word) -> some View {
@@ -287,17 +402,15 @@ struct FlashcardsView: View {
             return
         }
         achievements.record(.answer(mode: .flashcards, isCorrect: grade != .again))
+        queue.skipUnresolved(using: resolveWord)
         if grade == .again {
-            sessionWords.append(word)
+            queue.appendAgain(.word(word.persistentModelID))
         }
         reviewedCount += 1
+        gradedCount += 1
         // Change the word without a flip that could obscure the next prompt.
         isFlipped = false
-        if reduceMotion {
-            currentIndex += 1
-        } else {
-            withAnimation(.snappy(duration: 0.3)) { currentIndex += 1 }
-        }
+        nextCard { queue.advance() }
         frontSide = Bool.random() ? .translation : .term
     }
 
@@ -315,7 +428,7 @@ struct FlashcardsView: View {
                     .font(.title.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("flashcardsCompleted")
-                Text("Words reviewed: \(Set(sessionWords.map(\.persistentModelID)).count)")
+                Text("Words reviewed: \(queue.distinctWordCount)")
                     .font(.title3.weight(.medium))
                 Label("Total answers: \(reviewedCount)", systemImage: "checklist")
                     .font(.subheadline.weight(.medium))
@@ -338,56 +451,6 @@ struct FlashcardsView: View {
             Label("No words", systemImage: "rectangle.on.rectangle.slash")
         } description: {
             Text("Add words to the dictionary first.")
-        }
-    }
-}
-
-/// Card word that never breaks mid-word: the first scale at which the longest word fits on one
-/// line wins, so phrases still wrap between words. Keep it out of lists (up to five candidates).
-private struct WholeWordText: View {
-    let text: String
-    let baseSize: CGFloat
-
-    private static let scales: [CGFloat] = [1.0, 0.85, 0.7, 0.55, 0.4]
-
-    private var words: [String] { text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty } }
-
-    /// The widest word at the base size (measured with the same font weight, not by character count).
-    private var longestWord: String {
-        let font = UIFont.systemFont(ofSize: baseSize, weight: .heavy)
-        func width(_ word: String) -> CGFloat { (word as NSString).size(withAttributes: [.font: font]).width }
-        return words.max { width($0) < width($1) } ?? text
-    }
-
-    var body: some View {
-        let longest = longestWord
-        ViewThatFits(in: .horizontal) {
-            ForEach(Self.scales.dropLast(), id: \.self) { scale in
-                VStack(spacing: 0) {
-                    // Sets the ideal width to the longest word, so a candidate only fits when no word breaks.
-                    Text(longest)
-                        .font(.system(size: baseSize * scale, weight: .heavy))
-                        .fixedSize()
-                        .frame(height: 0)
-                        .hidden()
-                        .accessibilityHidden(true)
-                    Text(text)
-                        .font(.system(size: baseSize * scale, weight: .heavy))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Color.appInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
-                }
-            }
-            // Last resort: no hidden sizing text, so the card width wins and every word may shrink.
-            Text(text)
-                .font(.system(size: baseSize * (Self.scales.last ?? 0.4), weight: .heavy))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Color.appInk)
-                .lineLimit(max(1, words.count))
-                .minimumScaleFactor(0.3)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
         }
     }
 }
@@ -432,6 +495,7 @@ private struct FaceVisibility: ViewModifier, Animatable {
     .environment(resources.workspaces)
     .environment(resources.folders)
     .environment(resources.vocabulary)
+    .environment(resources.catalog)
     .environment(resources.dailyStudy)
     .environment(resources.achievements)
 }

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наборы слов</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--soft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--inverseEdge:#1C1B17;--edge:#E7E2D5;--mastery:#25704C;
+  --learning:#B8860B;--track:#CDC5B0;--page:#E9E5DA;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--learning:#FFD43B;--track:#46423A;--page:#0B0B09;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+header.top h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:16px}
+section.group{margin:8px 0 44px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--subtle);margin:0 0 16px;max-width:860px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px}
+figcaption b{color:var(--ink)}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600}
+.nav{padding:4px 20px 6px;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--accentText);font-weight:500;font-size:15px}
+.nav b{color:var(--ink)}
+.content{flex:1;overflow:hidden;padding:0 20px;display:flex;flex-direction:column}
+.tabbar{height:62px;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:var(--bg);font-size:10px;color:var(--subtle)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar .on{color:var(--accentStrong);font-weight:600}
+.tabbar .ti{font-size:20px}
+.h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.btn{display:block;text-align:center;border-radius:16px;padding:15px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.btn.inv{background:var(--inverse);color:var(--accent);padding:12px}
+.link{color:var(--accentText);font-weight:600;text-align:center;padding:12px;font-size:15px}
+.info{display:flex;gap:8px;font-size:12px;color:var(--subtle);margin:10px 2px}
+.sess{height:6px;border-radius:3px;background:var(--surface2);margin:2px 0 14px}
+.sess i{display:block;height:100%;border-radius:3px;background:var(--accentStrong)}
+.sesslbl{display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);font-weight:600;margin-top:2px}
+.fc{background:var(--card);border:1px solid var(--edge);border-radius:28px;padding:14px 16px 16px;position:relative;display:flex;flex-direction:column}
+.fc .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:46px;min-height:36px}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.pill.new{background:var(--soft);color:var(--ink)}
+.pill.topic{background:var(--surface2);color:var(--ink)}
+.lang{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle)}
+.spk{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:16px}
+.word{font-size:36px;font-weight:900;text-align:center;margin:28px 0 4px}
+.tr{font-size:20px;font-weight:600;text-align:center;color:var(--ink)}
+.pos{font-size:12px;text-align:center;color:var(--subtle);margin-top:4px}
+.ex{border-top:1px solid var(--border);margin-top:22px;padding-top:12px;font-size:14px}
+.ex small{display:block;color:var(--subtle);font-size:13px;margin-top:2px}
+.ring{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid var(--track)}
+.toast{position:absolute;left:12px;right:12px;bottom:84px;background:var(--inverse);color:var(--onInverse);border:1px solid var(--inverseEdge);border-radius:20px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;box-shadow:0 6px 15px rgba(0,0,0,.25)}
+.toast b{color:var(--accent);font-weight:800}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rate div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;font-weight:600;font-size:14px}
+.rate div small{display:block;color:var(--subtle);font-size:11px;font-weight:500}
+.rate .bad{color:#B3261E}
+:root[data-theme="dark"] .rate .bad{color:#FF8A80}
+.rate .easy{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.rate .easy small{color:var(--onAccent);opacity:.75}
+.tri{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);min-height:52px}
+.tri:last-child{border-bottom:0}
+.tri .w{flex:1;font-weight:700}
+.tri .w small{display:block;color:var(--subtle);font-weight:400;font-size:12px}
+.tri.known .w{color:var(--subtle)}
+.chip{border-radius:999px;padding:6px 11px;background:var(--surface2);font-size:12px;font-weight:600;white-space:nowrap}
+.chip.sel{background:var(--accent);color:var(--onAccent);font-weight:800}
+.lrow{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--border);min-height:52px;font-size:15px}
+.lrow:last-child{border-bottom:0}
+.lrow .t{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:15px;flex:none}
+.lrow .t.g{background:var(--surface2)}
+.lrow .n{flex:1;font-weight:600}
+.lrow .n small{display:block;color:var(--subtle);font-size:12px;font-weight:400}
+.lrow .c{color:var(--accentStrong);font-weight:800}
+.lrow .chev{color:var(--subtle);font-size:13px}
+.mini{height:4px;border-radius:2px;background:var(--track);margin-top:5px;display:flex;overflow:hidden;gap:1px}
+.mini i{display:block;height:100%}
+.mini .l{background:var(--mastery)}.mini .g{background:var(--learning)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:46px;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);z-index:4;display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--border);margin:6px auto}
+.sheetnav{display:flex;justify-content:space-between;padding:4px 18px 10px;font-weight:700}
+.sheetnav span{color:var(--accentText);font-weight:600}
+.sheet .body{padding:0 16px;overflow:hidden;flex:1}
+.hero{background:var(--accent);color:var(--onAccent);border-radius:24px;padding:16px;margin:4px 0 14px}
+.hero .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75;display:flex;justify-content:space-between}
+.hero .k span{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.hero .n{font-size:36px;font-weight:900}
+.hero .n span{font-size:18px;opacity:.75}
+.split{display:flex;gap:6px;margin:4px 0 8px}
+.split i{font-style:normal;font-size:12px;font-weight:700;background:rgba(28,27,23,.12);border-radius:999px;padding:3px 9px}
+.bar{height:8px;border-radius:4px;background:rgba(28,27,23,.14);margin:6px 0 12px}
+.bar i{display:block;height:100%;width:0;background:var(--onAccent);border-radius:4px}
+.action{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.action .t{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:18px;flex:none}
+.action b{display:block;font-size:15px}
+.action small{display:block;color:var(--subtle);font-size:12px}
+.title{font-size:28px;font-weight:800;margin:2px 0 8px}
+.fab{position:absolute;right:20px;bottom:78px;display:flex;gap:10px}
+.fab div{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.fab .s{background:var(--card);border:1px solid var(--edge)}
+.fab .a{background:var(--accent);color:var(--onAccent);font-weight:700}
+.flow{font-size:13px;color:var(--subtle);background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;max-width:860px;margin-bottom:16px}
+.flow b{color:var(--ink)}
+.flow ul{margin:6px 0 0;padding-left:18px}
+.rec{outline:3px solid var(--accentText);outline-offset:4px;border-radius:46px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:8px;vertical-align:2px}
+@media (max-width:680px){.row{justify-content:center}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Фаза 4 · Наборы слов — направления</h1><button class="toggle" id="t">Тёмная тема</button></header>
+<main>
+
+<div class="flow"><b>Как это работает (для всех направлений).</b> В приложении лежит готовый список слов для пары (сейчас 🇵🇱 → 🇷🇺, уровень A1, ~400 слов по темам). Новые слова дня берутся из него по порядку частотности; уже добавленные вручную или сканером слова тоже считаются. Слово становится настоящим словом словаря, только когда пользователь его встретил на карточке.
+<ul><li><b>Учить</b> — слово появляется в словаре в папке темы («A1 · Еда и напитки») и попадает в повторения.</li>
+<li><b>Я уже знаю это</b> — слово тоже сохраняется (в папке темы), но сразу как выученное с длинным интервалом; новым больше не покажется и не займёт место в плане дня.</li></ul></div>
+
+<section class="group">
+<h2>1. Карточка нового слова</h2>
+<p>Где пользователь впервые видит слово из набора и решает: учить или «уже знаю». Три варианта. Рекомендую <b>A</b>.</p>
+<div class="row">
+
+<figure>
+<div class="phone rec">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>✕</span><b>Карточки</b><span></span></div>
+ <div class="content">
+  <div class="sesslbl"><span>3 из 20</span><span></span></div>
+  <div class="sess"><i style="width:15%"></i></div>
+  <div class="fc">
+   <div class="top"><span class="pill new">✦ Новое слово</span><span class="pill topic">A1 · Еда и напитки</span></div>
+   <div class="spk">🔊</div>
+   <div class="word">jabłko</div>
+   <div class="tr">яблоко</div>
+   <div class="pos">существительное</div>
+   <div class="ex">Jem jabłko na śniadanie.<small>Я ем яблоко на завтрак.</small></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn">Учить</div>
+  <div class="link">Я уже знаю это</div>
+ </div>
+</div>
+<figcaption><b>A. Знакомство внутри сессии</b> <span class="tag">реком.</span><br>Новое слово из набора приходит в «Начать» как открытая карточка: слово, перевод, пример, тема. Без проверки — нечего вспоминать. «Учить» — слово вернётся карточкой на вспоминание в конце этой же сессии. Одна жёлтая кнопка.</figcaption>
+</figure>
+
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>✕</span><b>Карточки</b><span></span></div>
+ <div class="content">
+  <div class="sesslbl"><span>4 из 19</span><span></span></div>
+  <div class="sess"><i style="width:21%"></i></div>
+  <div class="fc">
+   <div class="top"><span class="pill new">✦ Новое слово</span><span class="pill topic">A1 · Еда и напитки</span></div>
+   <div class="spk">🔊</div>
+   <div class="word">chleb</div>
+   <div class="tr">хлеб</div>
+   <div class="pos">существительное</div>
+   <div class="ex">Kupuję chleb w piekarni.<small>Я покупаю хлеб в пекарне.</small></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn">Учить</div>
+  <div class="link">Я уже знаю это</div>
+ </div>
+ <div class="toast"><span>«jabłko» — уже знаете</span><b>Отменить</b></div>
+</div>
+<figcaption><b>A · после «Я уже знаю это»</b><br>Сразу следующая карточка; баннер «Отменить» на 4 с (тот же тёмный баннер, что у достижений). Вместо знакомого слова в план дня встаёт следующее из набора, поэтому цель «10 новых» не уменьшается.</figcaption>
+</figure>
+
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="sheet" style="top:20px">
+  <div class="grab"></div>
+  <div class="sheetnav"><span>Отмена</span><b>Новые слова · 10</b><span></span></div>
+  <div class="body">
+   <div class="info" style="margin-top:0">ⓘ Отметьте слова, которые уже знаете, — их не будет среди новых.</div>
+   <div class="card">
+    <div class="tri"><div class="w">jabłko<small>яблоко · Еда</small></div><span class="chip">Знаю</span></div>
+    <div class="tri known"><div class="w">chleb<small>хлеб · Еда</small></div><span class="chip sel">✓ Знаю</span></div>
+    <div class="tri"><div class="w">woda<small>вода · Еда</small></div><span class="chip">Знаю</span></div>
+    <div class="tri known"><div class="w">dom<small>дом · Дом</small></div><span class="chip sel">✓ Знаю</span></div>
+    <div class="tri"><div class="w">kuchnia<small>кухня · Дом</small></div><span class="chip">Знаю</span></div>
+    <div class="tri"><div class="w">okno<small>окно · Дом</small></div><span class="chip">Знаю</span></div>
+    <div class="tri"><div class="w">pociąg<small>поезд · Путешествия</small></div><span class="chip">Знаю</span></div>
+   </div>
+  </div>
+  <div style="padding:10px 16px 22px"><div class="btn">Начать · 10 новых + 12 повт.</div></div>
+ </div>
+</div>
+<figcaption><b>B. Разбор перед сессией</b><br>«Начать» на «Сегодня» открывает лист новых слов дня; знакомые отмечаются чипом, на их место встают следующие. Быстро для тех, кто многое знает, но слова видны сразу все вместе с переводом, без примеров и произношения — знакомство поверхностное. Лишний шаг каждый день.</figcaption>
+</figure>
+
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>✕</span><b>Карточки</b><span></span></div>
+ <div class="content">
+  <div class="sesslbl"><span>3 из 20</span><span></span></div>
+  <div class="sess"><i style="width:15%"></i></div>
+  <div class="fc" style="min-height:300px">
+   <div class="top"><span class="lang">Polski</span><span class="ring"></span><span class="pill new">✦ Новое</span></div>
+   <div class="spk">🔊</div>
+   <div class="word" style="margin-top:70px">jabłko</div>
+  </div>
+  <div class="info" style="justify-content:center">Вспомните перевод и откройте ответ.</div>
+  <div style="flex:1"></div>
+  <div class="link">Я уже знаю это</div>
+ </div>
+</div>
+<figcaption><b>C. Обычная карточка + «Я уже знаю это»</b><br>Минимум нового UI: та же карточка вспоминания с плашкой «Новое» и ссылкой под ней. Но незнакомое слово приходится «вспоминать» — честный ответ почти всегда «Не помню», и первый показ сразу портит интервал.</figcaption>
+</figure>
+
+</div>
+</section>
+
+<section class="group">
+<h2>2. Папки тем</h2>
+<p>Слова из набора автоматически ложатся в папку своей темы. Удаление такой папки слов не удаляет. Как показать их рядом с папками пользователя — лист выбора папки (на «Сегодня» и в «Словаре»). Рекомендую <b>A</b>.</p>
+<div class="row">
+
+<figure>
+<div class="phone rec">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="sheetnav"><span>Править</span><b>Папки</b><span>Готово</span></div>
+  <div class="body">
+   <div class="card">
+    <div class="lrow"><div class="t g">▦</div><div class="n">Все папки<small>выучено 24 из 61</small><div class="mini"><i class="l" style="width:39%"></i><i class="g" style="width:20%"></i></div></div><span class="c">✓</span></div>
+   </div>
+   <div class="h">Мои папки</div>
+   <div class="card">
+    <div class="lrow"><div class="t g">📁</div><div class="n">Из книги<small>выучено 9 из 14</small><div class="mini"><i class="l" style="width:64%"></i><i class="g" style="width:14%"></i></div></div></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">Работа<small>выучено 3 из 7</small><div class="mini"><i class="l" style="width:43%"></i><i class="g" style="width:28%"></i></div></div></div>
+   </div>
+   <div class="h">Наборы · A1</div>
+   <div class="card">
+    <div class="lrow"><div class="t">🍴</div><div class="n">Еда и напитки<small>выучено 8 из 22</small><div class="mini"><i class="l" style="width:36%"></i><i class="g" style="width:30%"></i></div></div></div>
+    <div class="lrow"><div class="t">🏠</div><div class="n">Дом<small>выучено 4 из 12</small><div class="mini"><i class="l" style="width:33%"></i><i class="g" style="width:25%"></i></div></div></div>
+    <div class="lrow"><div class="t">👥</div><div class="n">Люди<small>выучено 0 из 6</small><div class="mini"><i class="g" style="width:30%"></i></div></div></div>
+   </div>
+   <div class="link" style="text-align:left;padding-left:2px">＋ Новая папка</div>
+  </div>
+ </div>
+</div>
+<figcaption><b>A. Отдельная секция «Наборы · A1»</b> <span class="tag">реком.</span><br>Свои папки сверху, папки тем — отдельной секцией с жёлтой плиткой и иконкой темы (SF Symbols: <code>fork.knife</code>, <code>house</code>, <code>person.2</code>…). Папка темы появляется, когда в ней первое слово. Переименовать нельзя (название — тема), удалить можно: слова остаются.</figcaption>
+</figure>
+
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="sheetnav"><span>Править</span><b>Папки</b><span>Готово</span></div>
+  <div class="body">
+   <div class="card">
+    <div class="lrow"><div class="t g">▦</div><div class="n">Все папки<small>выучено 24 из 61</small></div><span class="c">✓</span></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">A1 · Дом<small>выучено 4 из 12</small></div></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">A1 · Еда и напитки<small>выучено 8 из 22</small></div></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">A1 · Люди<small>выучено 0 из 6</small></div></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">Из книги<small>выучено 9 из 14</small></div></div>
+    <div class="lrow"><div class="t g">📁</div><div class="n">Работа<small>выучено 3 из 7</small></div></div>
+   </div>
+   <div class="link" style="text-align:left;padding-left:2px">＋ Новая папка</div>
+  </div>
+ </div>
+</div>
+<figcaption><b>B. Обычные папки с префиксом «A1 ·»</b><br>Ничего нового в UI: папки тем — просто папки, созданные автоматически, по алфавиту вперемешку со своими. Проще, но при 8 темах свои папки теряются, а пользователь может переименовать «A1 · Дом» и потерять связь с темой.</figcaption>
+</figure>
+
+</div>
+</section>
+
+<section class="group">
+<h2>3. Выбор тем</h2>
+<p>Темы только меняют порядок новых слов (D8): выбранные идут первыми, потом остальные. Экран один; вопрос — откуда на него попадать. Рекомендую <b>A</b>.</p>
+<div class="row">
+
+<figure>
+<div class="phone rec">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>‹ Аккаунт</span><b>Темы</b><span></span></div>
+ <div class="content">
+  <div class="info" style="margin-top:2px">Новые слова сначала берутся из выбранных тем, потом из остальных.</div>
+  <div class="card">
+   <div class="lrow"><div class="t g">▦</div><div class="n">Все темы<small>по частотности</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">🍴</div><div class="n">Еда и напитки<small>22 из 64 в словаре</small></div><span class="c">✓</span></div>
+   <div class="lrow"><div class="t">🏠</div><div class="n">Дом<small>12 из 48 в словаре</small></div><span class="c">✓</span></div>
+   <div class="lrow"><div class="t">✈️</div><div class="n">Путешествия<small>0 из 52</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">🌿</div><div class="n">Природа<small>0 из 40</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">👥</div><div class="n">Люди<small>6 из 56 в словаре</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">💼</div><div class="n">Работа и учёба<small>0 из 44</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">🩺</div><div class="n">Здоровье<small>0 из 30</small></div><span class="c"></span></div>
+  </div>
+ </div>
+</div>
+<figcaption><b>Экран «Темы»</b> (общий для A и B)<br>Мультивыбор с галочками; ничего не выбрано = «Все темы». Под темой — сколько её слов уже в словаре. Сохраняется сразу, у каждой пары свой выбор (как «В день»). «Другое» не показываем как тему — эти слова идут в общем порядке.</figcaption>
+</figure>
+
+<figure>
+<div class="phone rec">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="sheet">
+  <div class="grab"></div>
+  <div class="sheetnav"><span></span><b>Аккаунт</b><span>Готово</span></div>
+  <div class="body">
+   <div class="h" style="margin-top:4px">Учебный план · 🇵🇱 ← 🇷🇺</div>
+   <div class="card">
+    <div class="lrow"><div class="n">В день</div><span style="color:var(--subtle);font-size:14px">10 мин · 10 слов</span><span class="chev">›</span></div>
+    <div class="lrow"><div class="n">Темы</div><span style="color:var(--subtle);font-size:14px">Еда, Дом</span><span class="chev">›</span></div>
+   </div>
+   <div class="info">ⓘ План у каждой языковой пары свой.</div>
+  </div>
+ </div>
+</div>
+<figcaption><b>A. Только в Аккаунте</b> <span class="tag">реком.</span><br>Вторая строка в «Учебном плане» под «В день». «Сегодня» не меняется — одна главная кнопка остаётся одной. Пара без набора строку не показывает.</figcaption>
+</figure>
+
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="content" style="padding-top:6px">
+  <div class="title">Сегодня</div>
+  <div class="hero">
+   <div class="k">План на сегодня <span>Осталось: 22</span></div>
+   <div class="n">0 <span>из 22</span></div>
+   <div class="split"><i>12 повторений</i><i>10 новых</i></div>
+   <div class="bar"><i></i></div>
+   <div class="btn inv">Начать</div>
+  </div>
+  <div class="card action"><div class="t" style="background:var(--surface2)">🍴</div><div style="flex:1"><b>Новые слова: Еда, Дом</b><small>Набор A1 · сменить темы</small></div><span style="color:var(--subtle)">›</span></div>
+  <div class="card action" style="margin-top:10px"><div class="t">⌗</div><div style="flex:1"><b>Наведите камеру на текст</b><small>Слова со страницы — в словарь</small></div><span style="color:var(--subtle)">›</span></div>
+ </div>
+ <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>B. Ещё и строка на «Сегодня»</b><br>Строка под карточкой дня показывает, откуда берутся новые слова, и открывает «Темы». Заметнее, но «Сегодня» снова становится длиннее и отодвигает камеру.</figcaption>
+</figure>
+
+</div>
+</section>
+
+<section class="group">
+<h2>3b. Темы в визарде (решение 2026-11-29, отменяет D8)</h2>
+<p>Шаг «Темы» между переводом и нагрузкой; тот же список, что в Аккаунте. Шаг виден только парам с набором (иначе визард остаётся из 4 шагов). Можно ничего не выбирать — тогда «Все темы».</p>
+<div class="row">
+<figure>
+<div class="phone rec">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>‹ Назад</span><b></b><span></span></div>
+ <div class="content">
+  <div style="display:flex;gap:6px;margin:4px 0 14px"><i style="height:4px;flex:1;border-radius:2px;background:var(--accentStrong)"></i><i style="height:4px;flex:1;border-radius:2px;background:var(--accentStrong)"></i><i style="height:4px;flex:1;border-radius:2px;background:var(--accentStrong)"></i><i style="height:4px;flex:1;border-radius:2px;background:var(--accentStrong)"></i><i style="height:4px;flex:1;border-radius:2px;background:var(--surface2)"></i></div>
+  <div class="lang">Шаг 4 из 5</div>
+  <div style="font-size:24px;font-weight:800;line-height:1.15;margin:6px 0">Какие темы интересны?</div>
+  <div style="color:var(--subtle);font-size:14px;margin-bottom:12px">С них начнём новые слова. Потом пойдут остальные.</div>
+  <div class="card">
+   <div class="lrow"><div class="t">🍴</div><div class="n">Еда и напитки<small>64 слова</small></div><span class="c">✓</span></div>
+   <div class="lrow"><div class="t">🏠</div><div class="n">Дом<small>48 слов</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">✈️</div><div class="n">Путешествия<small>52 слова</small></div><span class="c">✓</span></div>
+   <div class="lrow"><div class="t">🌿</div><div class="n">Природа<small>40 слов</small></div><span class="c"></span></div>
+   <div class="lrow"><div class="t">👥</div><div class="n">Люди<small>56 слов</small></div><span class="c"></span></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="btn" style="margin-bottom:4px">Далее</div>
+  <div class="info" style="justify-content:center;margin:6px 0 14px">ⓘ Без выбора — все темы. Изменить: Аккаунт › Темы.</div>
+ </div>
+</div>
+<figcaption><b>Шаг «Темы»</b><br>Мультивыбор, «Далее» активна всегда (пустой выбор = все темы). Без строки «Все темы» — её роль играет пустой выбор и подсказка внизу. Выбор сохраняется на пару вместе с нагрузкой.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="group">
+<h2>4. «Сегодня» в первый день (для справки, без выбора)</h2>
+<p>Главное изменение от отзыва: новый пользователь больше не видит пустой экран. Если у пары есть набор, карточка дня сразу предлагает новые слова. Пустое состояние («Начнём с первых слов» + камера) остаётся только для пар без набора (пока все, кроме 🇵🇱 → 🇷🇺) и когда набор пройден.</p>
+<div class="row">
+<figure>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span></span><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+ <div class="content">
+  <div class="title">Сегодня</div>
+  <div class="hero">
+   <div class="k">План на сегодня <span>Осталось: 10</span></div>
+   <div class="n">0 <span>из 10</span></div>
+   <div class="split"><i>10 новых</i></div>
+   <div class="bar"><i></i></div>
+   <div class="btn inv">Начать</div>
+  </div>
+  <div class="card action"><div class="t">⌗</div><div style="flex:1"><b>Наведите камеру на текст</b><small>Слова со страницы — в словарь</small></div><span style="color:var(--subtle)">›</span></div>
+  <div class="h">Ещё</div>
+  <div class="card action"><div class="t">🏆</div><div style="flex:1"><b>Достижения</b><small>0 очков</small></div><span style="color:var(--subtle)">0 из 24 ›</span></div>
+ </div>
+ <div class="fab"><div class="s">⌗</div><div class="a">＋</div></div>
+ <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>День 1, словарь пуст, набор есть</b><br>Обычная карточка дня: «0 из 10», «10 новых», «Начать» ведёт в знакомство (раздел 1). Прогресс и тренировки появятся, когда в словаре будут слова.</figcaption>
+</figure>
+</div>
+</section>
+
+</main>
+<script>
+const b=document.getElementById('t'),r=document.documentElement;
+b.onclick=()=>{const d=r.dataset.theme!=='dark';r.dataset.theme=d?'dark':'light';b.textContent=d?'Светлая тема':'Тёмная тема'};
+</script>
+</body>
+</html>

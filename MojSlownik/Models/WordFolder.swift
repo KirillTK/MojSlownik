@@ -14,6 +14,8 @@ final class WordFolder {
     var serverUpdatedAt: Date? = nil
     // nil = a row from before workspaces; reads treat it as the legacy pl ← ru workspace
     var workspaceID: UUID? = nil
+    // `<level>.<topic>` for an auto set folder (CatalogSetKey); nil = user folder
+    var catalogSetRawValue: String? = nil
 
     init(name: String) {
         self.name = name
@@ -25,6 +27,9 @@ final class WordFolder {
 extension WordFolder {
     var effectiveWorkspaceID: UUID { workspaceID ?? WorkspaceID.legacy }
     var isActive: Bool { deletedAt == nil }
+    /// The auto "Sets" folder key; nil for a user folder or a key this build cannot read.
+    var catalogSet: CatalogSetKey? { catalogSetRawValue.flatMap(CatalogSetKey.init(rawValue:)) }
+    var isUserFolder: Bool { catalogSetRawValue == nil }
     var lastModifiedAt: Date { updatedAt ?? createdAt }
     var isSyncDirty: Bool { serverUpdatedAt != lastModifiedAt }
 

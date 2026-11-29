@@ -7,6 +7,8 @@ import Foundation
 struct FolderRecord: Equatable, Hashable, Sendable {
     let id: UUID
     let name: String
+    /// Set for an auto "Sets" folder (`WordFolder.catalogSetRawValue`); nil for a user folder.
+    var catalogSet: CatalogSetKey? = nil
 }
 
 struct WorkspaceRecord: Equatable, Hashable, Sendable {
@@ -15,6 +17,7 @@ struct WorkspaceRecord: Equatable, Hashable, Sendable {
     let translationCode: String
     let sortOrder: Int
     var dailyMinutes: Int? = nil
+    var catalogTopicIDs: [String] = []
 }
 
 /// The active workspace as the stores and repositories need it.
@@ -58,9 +61,13 @@ protocol WorkspaceRepository: AnyObject {
     /// Active workspaces in display order.
     func workspaces() throws -> [WorkspaceRecord]
     /// Adds the pair, or revives it after a delete; reports which of the three happened.
-    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult
+    /// A non-nil `catalogTopicIDs` is stored like `dailyMinutes` (insert, revive or a differing active row).
+    func ensure(term: String, translation: String, dailyMinutes: Int?,
+                catalogTopicIDs: [String]?) throws -> WorkspaceEnsureResult
     /// Sets (or clears) the daily new-word goal of every active row with the id.
     func setDailyMinutes(_ minutes: Int?, id: UUID) throws
+    /// Sets the preferred catalog topics (`WordCategory.stableID`s; empty = all topics).
+    func setCatalogTopics(_ ids: [String], id: UUID) throws
     /// Soft delete; refuses the last active workspace. Never touches words or folders.
     func delete(id: UUID) throws
     func reorder(ids: [UUID]) throws
@@ -68,7 +75,11 @@ protocol WorkspaceRepository: AnyObject {
 
 extension WorkspaceRepository {
     func ensure(term: String, translation: String) throws -> WorkspaceEnsureResult {
-        try ensure(term: term, translation: translation, dailyMinutes: nil)
+        try ensure(term: term, translation: translation, dailyMinutes: nil, catalogTopicIDs: nil)
+    }
+
+    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult {
+        try ensure(term: term, translation: translation, dailyMinutes: dailyMinutes, catalogTopicIDs: nil)
     }
 }
 
@@ -90,6 +101,8 @@ protocol VocabularyRepository: AnyObject {
     func toggleScannedWord(_ entry: WordEntry, category: WordCategory, folderID: UUID?,
                            workspace: WorkspaceContext) throws -> Bool
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws
+    /// Creates (or adopts) the word of a catalog entry in its auto set folder; see `CatalogWordStore`.
+    func addCatalogWord(_ entry: CatalogEntry, known: Bool, workspace: WorkspaceContext) throws -> CatalogAddResult
     func setCategory(_ category: WordCategory, wordID: UUID) throws
     /// Soft delete.
     func deleteWord(id: UUID) throws

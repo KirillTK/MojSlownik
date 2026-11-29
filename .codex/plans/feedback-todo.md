@@ -51,7 +51,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       new-word goal (not a cap, D9) + backlog rule; Account section. Existing pairs without a stored plan use the 10-minute default (no plan card; user 2026-11-28). Migration applied to Supabase 2026-11-28 (advisors: no new issues)
 - [x] PR → CI green → merged. PR: #19
 
-## Phase 3 — Today home screen (large) · branch `feature/today-screen` · [~]
+## Phase 3 — Today home screen (large) · branch `feature/today-screen` · [x] merged
 
 - [x] Design: tabs Today · Dictionary (Practice merges into Today), one Start button, progress,
       achievements; Dictionary empty state. Approved 2026-11-29: direction A as drawn (day card, camera
@@ -61,19 +61,30 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       [today-screen/final.html](today-screen/final.html)
 - [x] Implementation + E2E (TodayFlowTests on existing fixtures; "no plan" fixture obsolete since Phase 2).
       Build clean, 839 unit tests green, affected E2E classes green locally, reviews done
-- [~] PR → CI green. PR: #21
+- [x] PR → CI green → merged. PR: #21
 
-## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
+## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog` · [~]
 
-- [ ] Design: new-word card with "I already know this", topic folders, topic picker. **User approval**
-- [ ] `/ios-feature-flow` plan:
-- [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
-      folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
-- [ ] PR → CI green. PR:
+- [x] Design: approved 2026-11-29 ([word-catalog/mockups.html](word-catalog/mockups.html)): new-word
+      card A (open intro card inside the Today session: word, translation, example, topic; accent
+      "Learn" + text "I already know this" with a 4 s undo banner; "Learn" brings the word back as a recall
+      card later in the same session); "I know it" saves the word as learned with a long interval;
+      topic folders as a separate "Sets · A1" section in the folder sheet (topic icon, not renamable,
+      deletable without deleting words); topic picker in Account › Study plan › "Topics" and as wizard
+      step 4 of 5 (between translation and daily load, only for pairs with a catalog, empty = all topics)
+- [x] `/ios-feature-flow` plan: [word-catalog.md](word-catalog.md) (approved 2026-11-29)
+- [x] Implementation: concept-based bundled catalog (27-concept sample, all pl/de/en × ru/uk/en pairs),
+      planner + intro cards + deferred-undo "I know it", `catalogEntryID` / set folders / workspace topics
+      (+ migration and DB test), system topic folders (auto-filled, not deletable), topics in Account and
+      wizard, `scripts/check-catalog.sh` in CI. Build clean, 918 unit tests green, 40 affected E2E green
+      locally, reviews done. Level step + Account row still wait for A2 content
+- [ ] Before merge: user reviews the sample ru/uk glosses and examples (Resources/Catalog)
+- [ ] After merge: apply migration `20261129120000_word_catalog` to Supabase + security advisors
+- [~] PR → CI green. PR:
 
 ## Content track (parallel, starts now)
 
-- [ ] Agree on the catalog JSON format (draft in roadmap Phase 4) before generating data
+- [ ] Agree on the catalog JSON format (concept-based, see decision log 2026-11-29) before generating data
 - [ ] pl → ru, A1 (~300–500 entries, topics, examples): generate, user reviews translations
 - [ ] pl → uk, pl → en A1 (same entries, new translations)
 - [ ] Polish A2; then English and German pairs (A1 from Goethe / Cambridge reference lists)
@@ -86,6 +97,14 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] More levels/pairs; topic picker after onboarding
 
 ## Decision log
+
+- 2026-11-29: Catalog words match across languages: one shared concept list (stable concept id, level,
+  topic, order) with per-language terms/examples and per-translation-language glosses; a pair joins
+  them by concept id, so pl/de/en learners get the same words in the same order and `catalogEntryID`
+  is the concept id. Grammar such as German articles or Polish aspect lives inside the term
+  ("der Apfel"), not as extra entries.
+- 2026-11-29: Phase 4 design approved (see Phase 4). Reverses D8: the wizard gets a topics step (only
+  for pairs with a catalog). Topics still only reorder new words (selected first, then the rest).
 
 - 2026-11-28: soft sign-in; studied pl/en/de; translation ru/uk/en; plan settings per pair; daily load
   5/10/20/30 min → 5/10/20/30 new words; no new words when due > 3× limit; Practice merges into Today;

@@ -16,6 +16,10 @@ final class WorkspaceStore {
         let translationCode: String
         let sortOrder: Int
         var dailyMinutes: Int? = nil
+        var catalogTopicIDs: [String] = []
+
+        /// The preferred catalog topics (known ids only; empty = all topics).
+        var catalogTopics: Set<WordCategory> { CatalogPlanner.topics(from: catalogTopicIDs) }
 
         /// The plan the app uses: the stored minutes when allowed, else the 10-minute default.
         var goalMinutes: Int {
@@ -78,7 +82,7 @@ final class WorkspaceStore {
     func load() throws {
         options = try repository.workspaces().map {
             Option(id: $0.id, termCode: $0.termCode, translationCode: $0.translationCode, sortOrder: $0.sortOrder,
-                   dailyMinutes: $0.dailyMinutes)
+                   dailyMinutes: $0.dailyMinutes, catalogTopicIDs: $0.catalogTopicIDs)
         }
         let persisted = activeRepository.load()
         let resolved = options.first { $0.id == persisted } ?? options.first
@@ -98,9 +102,13 @@ final class WorkspaceStore {
 
     /// Adds the pair (or revives it after a delete) and makes it active.
     @discardableResult
-    func create(term: String, translation: String, dailyMinutes: Int? = nil) throws -> UUID {
-        let previous = options.first { $0.id == WorkspaceID.make(term: term, translation: translation) }?.dailyMinutes
-        let result = try repository.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes)
+    func create(term: String, translation: String, dailyMinutes: Int? = nil,
+                catalogTopics: Set<WordCategory>? = nil) throws -> UUID {
+        let existing = options.first { $0.id == WorkspaceID.make(term: term, translation: translation) }
+        let previous = existing?.dailyMinutes
+        let topicIDs = catalogTopics.map(CatalogPlanner.normalizedIDs)
+        let result = try repository.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes,
+                                           catalogTopicIDs: topicIDs)
         changeSignal?.notify()
         let languages: [LogKey: LogValue] = [.termLanguage: .name(term), .targetLanguage: .name(translation)]
         switch result.outcome {
@@ -110,6 +118,10 @@ final class WorkspaceStore {
         }
         if let dailyMinutes, dailyMinutes != previous {
             logger.log(.studyPlanChanged, [.minutes: .int(dailyMinutes), .source: .name(StudyPlanSource.wizard.rawValue)])
+        }
+        if let topicIDs, topicIDs != (existing?.catalogTopicIDs ?? []) {
+            logger.log(.studyPlanTopicsChanged, [.count: .int(topicIDs.count),
+                                                 .source: .name(StudyPlanSource.wizard.rawValue)])
         }
         try load()
         select(id: result.id)
@@ -126,6 +138,19 @@ final class WorkspaceStore {
         try repository.setDailyMinutes(minutes, id: id)
         changeSignal?.notify()
         logger.log(.studyPlanChanged, [.minutes: .int(minutes), .source: .name(source.rawValue)])
+        try load()
+    }
+
+    /// Sets the preferred catalog topics of a workspace (empty = all topics). No-op when unchanged.
+    func setCatalogTopics(_ topics: Set<WordCategory>, for id: UUID, source: StudyPlanSource) throws {
+        guard let option = options.first(where: { $0.id == id }) else {
+            throw WorkspaceCatalog.StoreError.missingWorkspace
+        }
+        let ids = CatalogPlanner.normalizedIDs(topics)
+        guard option.catalogTopicIDs != ids else { return }
+        try repository.setCatalogTopics(ids, id: id)
+        changeSignal?.notify()
+        logger.log(.studyPlanTopicsChanged, [.count: .int(ids.count), .source: .name(source.rawValue)])
         try load()
     }
 

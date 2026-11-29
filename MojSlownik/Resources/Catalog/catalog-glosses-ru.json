@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "language": "ru",
+  "entries": [
+    {
+      "id": "good.adjective",
+      "gloss": "хороший",
+      "example": "Это хороший фильм."
+    },
+    {
+      "id": "thanks.phrase",
+      "gloss": "спасибо",
+      "example": "Спасибо за помощь."
+    },
+    {
+      "id": "water.noun",
+      "gloss": "вода",
+      "example": "Я пью воду."
+    },
+    {
+      "id": "house.noun",
+      "gloss": "дом",
+      "example": "Это наш дом."
+    },
+    {
+      "id": "mother.noun",
+      "gloss": "мама",
+      "example": "Моя мама дома."
+    },
+    {
+      "id": "eat.verb",
+      "gloss": "есть, кушать",
+      "example": "Мы любим есть вместе."
+    },
+    {
+      "id": "work.noun",
+      "gloss": "работа",
+      "example": "У меня много работы."
+    },
+    {
+      "id": "child.noun",
+      "gloss": "ребёнок",
+      "example": "Ребёнок спит."
+    },
+    {
+      "id": "city.noun",
+      "gloss": "город",
+      "example": "Это большой город."
+    },
+    {
+      "id": "bread.noun",
+      "gloss": "хлеб",
+      "example": "Я покупаю хлеб."
+    },
+    {
+      "id": "friend.noun",
+      "gloss": "друг",
+      "example": "Это мой друг."
+    },
+    {
+      "id": "book.noun",
+      "gloss": "книга",
+      "example": "Я читаю книгу."
+    },
+    {
+      "id": "street.noun",
+      "gloss": "улица",
+      "example": "Эта улица длинная."
+    },
+    {
+      "id": "father.noun",
+      "gloss": "папа",
+      "example": "Мой папа работает."
+    },
+    {
+      "id": "room.noun",
+      "gloss": "комната",
+      "example": "Эта комната маленькая."
+    },
+    {
+      "id": "dog.noun",
+      "gloss": "собака",
+      "example": "Собака бежит домой."
+    },
+    {
+      "id": "cat.noun",
+      "gloss": "кот",
+      "example": "Кот сидит у окна."
+    },
+    {
+      "id": "sun.noun",
+      "gloss": "солнце",
+      "example": "Солнце светит."
+    },
+    {
+      "id": "table.noun",
+      "gloss": "стол",
+      "example": "Книга лежит на столе."
+    },
+    {
+      "id": "window.noun",
+      "gloss": "окно",
+      "example": "Открой окно, пожалуйста."
+    },
+    {
+      "id": "train.noun",
+      "gloss": "поезд",
+      "example": "Поезд едет быстро."
+    },
+    {
+      "id": "coffee.noun",
+      "gloss": "кофе",
+      "example": "Утром я пью кофе."
+    },
+    {
+      "id": "milk.noun",
+      "gloss": "молоко",
+      "example": "Ребёнок пьёт молоко."
+    },
+    {
+      "id": "apple.noun",
+      "gloss": "яблоко",
+      "example": "Я ем красное яблоко."
+    },
+    {
+      "id": "kitchen.noun",
+      "gloss": "кухня",
+      "example": "Мама на кухне."
+    },
+    {
+      "id": "ticket.noun",
+      "gloss": "билет",
+      "example": "Мне нужен билет."
+    },
+    {
+      "id": "doctor.noun",
+      "gloss": "врач",
+      "example": "Врач работает в больнице."
+    }
+  ]
+}

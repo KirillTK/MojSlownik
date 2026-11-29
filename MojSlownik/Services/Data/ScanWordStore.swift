@@ -15,7 +15,7 @@ enum ScanWordStore {
         var undo = FolderStore.MembershipUndo()
         let isIncluded: Bool
         if let folderID {
-            try FolderStore.requireFolder(folderID, in: context, workspaceID: workspace.id)
+            try FolderStore.requireUserFolder(folderID, in: context, workspaceID: workspace.id)
             if existing.isEmpty {
                 let word = makeWord(entry, category: category, workspace: workspace, now: now)
                 context.insert(word)
@@ -81,7 +81,7 @@ enum ScanWordStore {
                     workspace: WorkspaceContext, container: ModelContainer, now: Date = .now) throws {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        if let folderID { try FolderStore.requireFolder(folderID, in: context, workspaceID: workspace.id) }
+        if let folderID { try FolderStore.requireUserFolder(folderID, in: context, workspaceID: workspace.id) }
         let words = WorkspaceScope.words(try context.fetch(FetchDescriptor<Word>()), workspaceID: workspace.id)
         let word: Word
         if let existing = words.first(where: { $0.matches(entry) }) {

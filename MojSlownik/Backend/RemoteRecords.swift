@@ -38,6 +38,9 @@ struct RemoteWorkspaceRecord: Decodable, Equatable, Sendable {
     let deletedAt: Date?
     /// Daily new-word goal in minutes; a missing key or null = no plan.
     var dailyMinutes: Int? = nil
+    /// Preferred catalog topics. Decoded as optional elements so one bad row (a NULL element) never
+    /// fails the decode of the whole page; a missing key or null = no preference. Validated later.
+    var catalogTopics: [String?]? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -49,6 +52,7 @@ struct RemoteWorkspaceRecord: Decodable, Equatable, Sendable {
         case updatedAt = "updated_at"
         case deletedAt = "deleted_at"
         case dailyMinutes = "daily_minutes"
+        case catalogTopics = "catalog_topics"
     }
 }
 
@@ -81,6 +85,8 @@ struct RemoteWordRecord: Decodable, Equatable, Sendable {
     var fsrsDifficulty: Double? = nil
     var fsrsLearningStep: Int? = nil
     var fsrsLastReview: Date? = nil
+    /// Concept id of the catalog entry the word came from; null = a user word.
+    var catalogEntryID: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, term, translation, category, repetitions
@@ -102,6 +108,7 @@ struct RemoteWordRecord: Decodable, Equatable, Sendable {
         case fsrsDifficulty = "fsrs_difficulty"
         case fsrsLearningStep = "fsrs_learning_step"
         case fsrsLastReview = "fsrs_last_review"
+        case catalogEntryID = "catalog_entry_id"
     }
 }
 
@@ -135,6 +142,8 @@ struct RemoteFolderRecord: Decodable, Equatable, Sendable {
     let createdAt: Date
     let updatedAt: Date
     let deletedAt: Date?
+    /// `<level>.<topic>` of an auto set folder; null = a user folder.
+    var catalogSet: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, name
@@ -144,6 +153,7 @@ struct RemoteFolderRecord: Decodable, Equatable, Sendable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case deletedAt = "deleted_at"
+        case catalogSet = "catalog_set"
     }
 }
 
@@ -157,6 +167,8 @@ struct ValidatedRemoteWorkspace: Equatable, Sendable {
     let updatedAt: Date
     let deletedAt: Date?
     let dailyMinutes: Int?
+    /// Valid, deduplicated topic ids in server order (unknown well-formed ids kept verbatim).
+    var catalogTopicIDs: [String] = []
 }
 
 /// A word that passed validation; only this type may feed a merge into SwiftData.
@@ -180,6 +192,7 @@ struct ValidatedRemoteWord: Equatable, Sendable {
     var lapseCount: Int = 0
     /// The FSRS memory when the row carries a complete, valid block; nil = derive from SM-2.
     var fsrs: FSRSMemory? = nil
+    var catalogEntryID: String? = nil
 }
 
 struct ValidatedRemoteFolder: Equatable, Sendable {
@@ -190,6 +203,8 @@ struct ValidatedRemoteFolder: Equatable, Sendable {
     let createdAt: Date
     let updatedAt: Date
     let deletedAt: Date?
+    /// Raw `<level>.<topic>` of an auto set folder; nil for a user folder.
+    var catalogSet: String? = nil
 }
 
 struct ValidatedRemoteMembership: Equatable, Sendable {
@@ -237,6 +252,8 @@ enum RemoteRecordError: Error, Equatable {
     case unknownReference
     case invalidDate
     case invalidSchedule
+    /// `catalog_entry_id` is not a concept id shape.
+    case invalidCatalogEntry
 }
 
 /// Validates untrusted server rows. Mirrors the server CHECK constraints and adds the checks
@@ -275,7 +292,24 @@ enum RemoteRecordValidator {
                                         translationLanguage: record.translationLanguage,
                                         sortOrder: record.sortOrder, createdAt: record.createdAt,
                                         updatedAt: record.updatedAt, deletedAt: record.deletedAt,
-                                        dailyMinutes: record.dailyMinutes)
+                                        dailyMinutes: record.dailyMinutes,
+                                        catalogTopicIDs: try validTopicIDs(record.catalogTopics))
+    }
+
+    static let maxCatalogTopics = 16
+
+    /// Missing or null = none. A NULL element, more than 16 items or a malformed id rejects the row
+    /// (`.invalidPlan`: skipped, kept locally). Well-formed ids this build does not know are kept
+    /// verbatim: mapping them away would write the loss back over a newer client's choice.
+    static func validTopicIDs(_ topics: [String?]?) throws -> [String] {
+        guard let topics else { return [] }
+        guard topics.count <= maxCatalogTopics else { throw RemoteRecordError.invalidPlan }
+        var result: [String] = []
+        for topic in topics {
+            guard let topic, isCategoryID(topic) else { throw RemoteRecordError.invalidPlan }
+            if !result.contains(topic) { result.append(topic) }
+        }
+        return result
     }
 
     static func validate(_ record: RemoteWordRecord, ownerID: UUID, known: KnownRemoteIDs,
@@ -313,6 +347,10 @@ enum RemoteRecordValidator {
         guard let category = WordCategory(stableID: record.category) else {
             throw RemoteRecordError.unsupportedCategory
         }
+        // An id this build does not know is accepted: the catalog may be newer than the app.
+        if let catalogEntryID = record.catalogEntryID, !CatalogLoader.isValidID(catalogEntryID) {
+            throw RemoteRecordError.invalidCatalogEntry
+        }
 
         return ValidatedRemoteWord(
             id: record.id, workspaceID: record.workspaceID, term: term, translation: translation,
@@ -321,7 +359,8 @@ enum RemoteRecordValidator {
             easeFactor: record.easeFactor, intervalDays: record.intervalDays,
             repetitions: record.repetitions, dueDate: record.dueDate, lastReviewGrade: grade,
             knowledgeTier: record.knowledgeTier, consecutiveSoftMisses: record.consecutiveSoftMisses,
-            lapseCount: record.lapseCount ?? 0, fsrs: validFSRS(record, now: now))
+            lapseCount: record.lapseCount ?? 0, fsrs: validFSRS(record, now: now),
+            catalogEntryID: record.catalogEntryID)
     }
 
     /// The FSRS block of a word row, or nil when it is absent, incomplete or out of range (the row
@@ -371,9 +410,17 @@ enum RemoteRecordValidator {
         guard known.workspaceIDs.contains(record.workspaceID) else { throw RemoteRecordError.unknownWorkspace }
         try validateTimestamps(createdAt: record.createdAt, updatedAt: record.updatedAt,
                                deletedAt: record.deletedAt, now: now)
+        if let catalogSet = record.catalogSet {
+            guard matches(catalogSetPattern, catalogSet) else { throw RemoteRecordError.invalidText }
+            // A set folder's id is derived, so two devices converge on one row.
+            guard record.id == CatalogFolderID.make(workspaceID: record.workspaceID, setRawValue: catalogSet) else {
+                throw RemoteRecordError.invalidID
+            }
+        }
         return ValidatedRemoteFolder(id: record.id, workspaceID: record.workspaceID, name: name,
                                      sortOrder: record.sortOrder, createdAt: record.createdAt,
-                                     updatedAt: record.updatedAt, deletedAt: record.deletedAt)
+                                     updatedAt: record.updatedAt, deletedAt: record.deletedAt,
+                                     catalogSet: record.catalogSet)
     }
 
     /// The word and the folder must be known on this device, both in the membership's workspace.
@@ -407,6 +454,9 @@ enum RemoteRecordValidator {
     // Compiled once: a sync validates three codes per row.
     private static let languageCodePattern = try! NSRegularExpression(pattern: #"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}\z"#)
     private static let categoryIDPattern = try! NSRegularExpression(pattern: #"^[a-z][a-z0-9_]{0,31}\z"#)
+    /// Same shape as the server CHECK on folders.catalog_set.
+    private static let catalogSetPattern = try! NSRegularExpression(
+        pattern: #"^[a-z][a-z0-9]{0,3}\.[a-z][a-z0-9_]{0,31}\z"#)
 
     private static func matches(_ pattern: NSRegularExpression, _ value: String) -> Bool {
         pattern.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)) != nil
@@ -463,9 +513,10 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
     let createdAt: Date
     let deletedAt: Date?
     let dailyMinutes: Int?
+    var catalogTopics: [String] = []
 
     static let selectColumns = "id,user_id,term_language,translation_language,sort_order,created_at,"
-        + "updated_at,deleted_at,daily_minutes"
+        + "updated_at,deleted_at,daily_minutes,catalog_topics"
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -476,6 +527,7 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
         case createdAt = "created_at"
         case deletedAt = "deleted_at"
         case dailyMinutes = "daily_minutes"
+        case catalogTopics = "catalog_topics"
     }
 
     func encode(to encoder: Encoder) throws {
@@ -488,6 +540,7 @@ struct RemoteWorkspaceUpsert: Encodable, Equatable, Sendable {
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(deletedAt, forKey: .deletedAt)
         try container.encode(dailyMinutes, forKey: .dailyMinutes)
+        try container.encode(catalogTopics, forKey: .catalogTopics)
     }
 }
 
@@ -515,11 +568,12 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
     var fsrsDifficulty: Double? = nil
     var fsrsLearningStep: Int = 0
     var fsrsLastReview: Date? = nil
+    var catalogEntryID: String? = nil
 
     static let selectColumns = "id,user_id,workspace_id,term,translation,entered_side,category,created_at,"
         + "updated_at,deleted_at,ease_factor,interval_days,repetitions,due_date,last_review_grade,"
         + "knowledge_tier,consecutive_soft_misses,lapse_count,fsrs_state,fsrs_stability,fsrs_difficulty,"
-        + "fsrs_learning_step,fsrs_last_review"
+        + "fsrs_learning_step,fsrs_last_review,catalog_entry_id"
 
     enum CodingKeys: String, CodingKey {
         case id, term, translation, category, repetitions
@@ -540,6 +594,7 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
         case fsrsDifficulty = "fsrs_difficulty"
         case fsrsLearningStep = "fsrs_learning_step"
         case fsrsLastReview = "fsrs_last_review"
+        case catalogEntryID = "catalog_entry_id"
     }
 
     func encode(to encoder: Encoder) throws {
@@ -566,6 +621,7 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
         try container.encode(fsrsDifficulty, forKey: .fsrsDifficulty)
         try container.encode(fsrsLearningStep, forKey: .fsrsLearningStep)
         try container.encode(fsrsLastReview, forKey: .fsrsLastReview)
+        try container.encode(catalogEntryID, forKey: .catalogEntryID)
     }
 }
 
@@ -648,8 +704,9 @@ struct RemoteFolderUpsert: Encodable, Equatable, Sendable {
     let sortOrder: Int
     let createdAt: Date
     let deletedAt: Date?
+    var catalogSet: String? = nil
 
-    static let selectColumns = "id,user_id,workspace_id,name,sort_order,created_at,updated_at,deleted_at"
+    static let selectColumns = "id,user_id,workspace_id,name,sort_order,created_at,updated_at,deleted_at,catalog_set"
 
     enum CodingKeys: String, CodingKey {
         case id, name
@@ -658,6 +715,7 @@ struct RemoteFolderUpsert: Encodable, Equatable, Sendable {
         case sortOrder = "sort_order"
         case createdAt = "created_at"
         case deletedAt = "deleted_at"
+        case catalogSet = "catalog_set"
     }
 
     func encode(to encoder: Encoder) throws {
@@ -669,6 +727,7 @@ struct RemoteFolderUpsert: Encodable, Equatable, Sendable {
         try container.encode(sortOrder, forKey: .sortOrder)
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(deletedAt, forKey: .deletedAt)
+        try container.encode(catalogSet, forKey: .catalogSet)
     }
 }
 

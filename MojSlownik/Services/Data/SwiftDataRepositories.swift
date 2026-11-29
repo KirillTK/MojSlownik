@@ -18,17 +18,23 @@ final class SwiftDataWorkspaceRepository: WorkspaceRepository {
         try WorkspaceCatalog.workspaces(in: container.mainContext).map {
             WorkspaceRecord(id: $0.id, termCode: $0.termLanguageCode,
                             translationCode: $0.translationLanguageCode, sortOrder: $0.sortOrder,
-                            dailyMinutes: $0.dailyMinutes)
+                            dailyMinutes: $0.dailyMinutes, catalogTopicIDs: $0.catalogTopicIDs)
         }
     }
 
-    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult {
+    func ensure(term: String, translation: String, dailyMinutes: Int?,
+                catalogTopicIDs: [String]?) throws -> WorkspaceEnsureResult {
         try WorkspaceCatalog.ensureReportingOutcome(term: term, translation: translation,
-                                                    dailyMinutes: dailyMinutes, container: container, now: now())
+                                                    dailyMinutes: dailyMinutes, catalogTopicIDs: catalogTopicIDs,
+                                                    container: container, now: now())
     }
 
     func setDailyMinutes(_ minutes: Int?, id: UUID) throws {
         try WorkspaceCatalog.setDailyMinutes(minutes, id: id, container: container, now: now())
+    }
+
+    func setCatalogTopics(_ ids: [String], id: UUID) throws {
+        try WorkspaceCatalog.setCatalogTopics(ids, id: id, container: container, now: now())
     }
 
     func delete(id: UUID) throws {
@@ -52,7 +58,7 @@ final class SwiftDataFolderRepository: FolderRepository {
 
     func folders(in workspaceID: UUID) throws -> [FolderRecord] {
         try FolderStore.folders(in: container.mainContext, workspaceID: workspaceID)
-            .map { FolderRecord(id: $0.id, name: $0.name) }
+            .map { FolderRecord(id: $0.id, name: $0.name, catalogSet: $0.catalogSet) }
     }
 
     func createFolder(name: String, workspaceID: UUID) throws -> UUID {
@@ -97,6 +103,11 @@ final class SwiftDataVocabularyRepository: VocabularyRepository {
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws {
         try ScanWordStore.changeCategory(category, entry: entry, workspace: workspace,
                                          container: container, now: now())
+    }
+
+    func addCatalogWord(_ entry: CatalogEntry, known: Bool,
+                        workspace: WorkspaceContext) throws -> CatalogAddResult {
+        try CatalogWordStore.add(entry, known: known, workspace: workspace, container: container, now: now())
     }
 
     func setCategory(_ category: WordCategory, wordID: UUID) throws {

@@ -11,12 +11,11 @@ struct AchievementTracker: View {
     @Query private var storedWords: [Word]
     @Query private var storedFolders: [WordFolder]
     private var words: [Word] { storedWords.filter(\.isActive) }
-    private var folders: [WordFolder] { storedFolders.filter(\.isActive) }
     @Environment(AchievementStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        let vocabulary = AchievementMetrics.vocabulary(words: words, folderCount: folders.count)
+        let vocabulary = AchievementMetrics.vocabulary(words: words, folderCount: AchievementMetrics.userFolderCount(storedFolders))
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)

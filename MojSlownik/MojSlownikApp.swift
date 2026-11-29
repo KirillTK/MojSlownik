@@ -8,6 +8,7 @@ struct MojSlownikApp: App {
     @State private var workspaces: WorkspaceStore
     @State private var folders: FolderLibraryStore
     @State private var vocabulary: VocabularyStore
+    @State private var catalog: CatalogStore
     @State private var dailyStudy: DailyStudyStore
     @State private var achievements: AchievementStore
     @State private var auth: AuthStore
@@ -39,6 +40,7 @@ struct MojSlownikApp: App {
             _workspaces = State(initialValue: resources.workspaces)
             _folders = State(initialValue: resources.folders)
             _vocabulary = State(initialValue: resources.vocabulary)
+            _catalog = State(initialValue: resources.catalog)
             _dailyStudy = State(initialValue: resources.dailyStudy)
             _achievements = State(initialValue: resources.achievements)
             _auth = State(initialValue: resources.auth)
@@ -60,6 +62,7 @@ struct MojSlownikApp: App {
                 .environment(workspaces)
                 .environment(folders)
                 .environment(vocabulary)
+                .environment(catalog)
                 .environment(dailyStudy)
                 .environment(achievements)
                 .environment(auth)
@@ -89,6 +92,7 @@ struct AppResources {
     let workspaces: WorkspaceStore
     let folders: FolderLibraryStore
     let vocabulary: VocabularyStore
+    let catalog: CatalogStore
     let dailyStudy: DailyStudyStore
     let achievements: AchievementStore
     let auth: AuthStore
@@ -100,7 +104,8 @@ struct AppResources {
     init(configuration: ModelConfiguration? = nil, defaults: UserDefaults = .standard,
          calendar: Calendar = .autoupdatingCurrent, now: Date = .now,
          supabase: SupabaseClientProvider? = nil, logger: (any AppLogging)? = nil,
-         authBackend: (any AuthBackend)? = nil, syncRemote: (any SyncRemote)? = nil) throws {
+         authBackend: (any AuthBackend)? = nil, syncRemote: (any SyncRemote)? = nil,
+         catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4)) throws {
         let supabase = supabase ?? SupabaseClientProvider()
         let logger = logger ?? NoopAppLogger()
         if let configuration {
@@ -122,6 +127,11 @@ struct AppResources {
                                      changeSignal: changeSignal)
         vocabulary = VocabularyStore(repository: SwiftDataVocabularyRepository(container: container), logger: logger,
                                      changeSignal: changeSignal)
+        catalog = CatalogStore(source: catalogSource ?? BundleCatalogSource(), logger: logger,
+                               undoWindow: undoWindow)
+        // A catalog word may create or attach a set folder; the folder list reloads only on its own
+        // changes, a workspace switch and sync, so it is told here.
+        vocabulary.onFoldersChanged = { [folders] in try? folders.load() }
         let workspaces = WorkspaceStore(repository: SwiftDataWorkspaceRepository(container: container),
                                         activeRepository: UserDefaultsActiveWorkspaceRepository(defaults: defaults),
                                         inputSides: UserDefaultsInputSideRepository(defaults: defaults),
@@ -179,7 +189,9 @@ struct AppResources {
         let remote = configuration.sync.makeRemote(now: now)
         let resources = try AppResources(configuration: ModelConfiguration(isStoredInMemoryOnly: true),
                                          defaults: defaults, now: now,
-                                         authBackend: configuration.auth.makeBackend(), syncRemote: remote)
+                                         authBackend: configuration.auth.makeBackend(), syncRemote: remote,
+                                         catalogSource: configuration.catalog.makeSource(),
+                                         undoWindow: .seconds(configuration.undoSeconds ?? 4))
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
         try configuration.fixture.seed(into: resources.container.mainContext, now: now)
         try resources.workspaces.load()

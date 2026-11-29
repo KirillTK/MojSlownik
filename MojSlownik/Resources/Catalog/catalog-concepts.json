@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "concepts": [
+    {
+      "id": "good.adjective",
+      "level": "A1",
+      "topic": "other",
+      "pos": "adjective",
+      "rank": 10
+    },
+    {
+      "id": "thanks.phrase",
+      "level": "A1",
+      "topic": "other",
+      "pos": "phrase",
+      "rank": 15
+    },
+    {
+      "id": "water.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 20
+    },
+    {
+      "id": "house.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 30
+    },
+    {
+      "id": "mother.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 40
+    },
+    {
+      "id": "eat.verb",
+      "level": "A1",
+      "topic": "food",
+      "pos": "verb",
+      "rank": 50
+    },
+    {
+      "id": "work.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 60
+    },
+    {
+      "id": "child.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 70
+    },
+    {
+      "id": "city.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 80
+    },
+    {
+      "id": "bread.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 90
+    },
+    {
+      "id": "friend.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 100
+    },
+    {
+      "id": "book.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 110
+    },
+    {
+      "id": "street.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 120
+    },
+    {
+      "id": "father.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 130
+    },
+    {
+      "id": "room.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 140
+    },
+    {
+      "id": "dog.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 150
+    },
+    {
+      "id": "cat.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 160
+    },
+    {
+      "id": "sun.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 170
+    },
+    {
+      "id": "table.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 180
+    },
+    {
+      "id": "window.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 190
+    },
+    {
+      "id": "train.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 200
+    },
+    {
+      "id": "coffee.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 210
+    },
+    {
+      "id": "milk.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 220
+    },
+    {
+      "id": "apple.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 230
+    },
+    {
+      "id": "kitchen.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 240
+    },
+    {
+      "id": "ticket.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 250
+    },
+    {
+      "id": "doctor.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 260
+    }
+  ]
+}

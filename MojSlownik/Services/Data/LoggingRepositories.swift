@@ -35,6 +35,13 @@ final class LoggingVocabularyRepository: VocabularyRepository {
         }
     }
 
+    func addCatalogWord(_ entry: CatalogEntry, known: Bool,
+                        workspace: WorkspaceContext) throws -> CatalogAddResult {
+        try logger.logged("vocabulary.add_catalog_word") {
+            try base.addCatalogWord(entry, known: known, workspace: workspace)
+        }
+    }
+
     func setCategory(_ category: WordCategory, wordID: UUID) throws {
         try logger.logged("vocabulary.set_category") { try base.setCategory(category, wordID: wordID) }
     }
@@ -72,10 +79,16 @@ final class LoggingWorkspaceRepository: WorkspaceRepository {
         try logger.logged("workspaces.load") { try base.workspaces() }
     }
 
-    func ensure(term: String, translation: String, dailyMinutes: Int?) throws -> WorkspaceEnsureResult {
+    func ensure(term: String, translation: String, dailyMinutes: Int?,
+                catalogTopicIDs: [String]?) throws -> WorkspaceEnsureResult {
         try logger.logged("workspaces.ensure") {
-            try base.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes)
+            try base.ensure(term: term, translation: translation, dailyMinutes: dailyMinutes,
+                            catalogTopicIDs: catalogTopicIDs)
         }
+    }
+
+    func setCatalogTopics(_ ids: [String], id: UUID) throws {
+        try logger.logged("workspaces.set_catalog_topics") { try base.setCatalogTopics(ids, id: id) }
     }
 
     func setDailyMinutes(_ minutes: Int?, id: UUID) throws {
