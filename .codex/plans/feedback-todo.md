@@ -69,7 +69,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] `/ios-feature-flow` plan:
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
       folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
-- [~] PR → CI green. PR: #21
+- [ ] PR → CI green. PR:
 
 ## Content track (parallel, starts now)
 
