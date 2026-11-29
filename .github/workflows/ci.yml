@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# brew install took up to 3 min on E2E shards; skip Homebrew's self-update and cleanup.
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -313,6 +318,24 @@ jobs:
           [ "$(cat "$RUNNER_TEMP/simboot.status" 2>/dev/null)" = "0" ] \
             || { echo "::error::Simulator did not boot"; exit 1; }
           echo "wait end $(date -u +%T)"
+
+      # Tests now start right after boot, and the first app launch on a cold simulator missed
+      # a 20 s wait (FlashcardsFlowTests on the first PR run). Launch the app once in UI-test
+      # mode (in-memory fixture, no on-disk store) so the first test gets a warm simulator.
+      - name: Warm up the app
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          SIMCTL_CHILD_UITEST_FIXTURE: empty
+        run: |
+          set -euo pipefail
+          echo "warm-up start $(date -u +%T)"
+          APP=DerivedData/Build/Products/Debug-iphonesimulator/MojSlownik.app
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          sleep 10
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          echo "warm-up end $(date -u +%T)"
 
       - name: Run E2E shard
         run: |
