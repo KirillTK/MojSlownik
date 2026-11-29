@@ -566,8 +566,9 @@ Network translation and physical-camera behavior are not exercised by these test
 
 Follow-up (not implemented): an on-device FSRS optimizer over the review log (with a log pull), a per-user retention target, interval fuzz and log retention.
 
-E2E: `MojSlownikUITests/` holds XCUITest classes (AddWordFlow, EditTranslationFlow,
-FlashcardsFlow, QuizFlow, FoldersFlow, AccountFlow, SyncFlow, LocalizationFlow) on the shared `E2ETestCase`, each launching a
+E2E: `MojSlownikUITests/` holds XCUITest classes (AccountFlow, AddWordFlow, EditTranslationFlow,
+FlashcardsFlow, FoldersFlow, LocalizationFlow, QuizFlow, ScanAccessFlow, StudyPlanFlow,
+StudyProgressFlow, SyncFlow, WorkspaceFlow) on the shared `E2ETestCase`, each launching a
 named fixture. Rule: when a user-facing flow changes, add or update E2E scenarios; reuse
 fixtures or add new ones (with unit tests in `UITestSupportTests`) and never seed data
 through UI steps. Typed E2E input must be ASCII; Cyrillic sources arrive via
@@ -575,12 +576,32 @@ through UI steps. Typed E2E input must be ASCII; Cyrillic sources arrive via
 clones). Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
 
 CI (`.github/workflows/ci.yml`, PRs to `main`, pushes to `main`, manual dispatch):
-`Build & unit tests`, E2E shards `practice` (Flashcards, Quiz) and `dictionary` and
-`Branch freshness` (PR only; fails when the PR is more than 10 commits behind `main`).
-The `dictionary` shard is the catch-all (`-only-testing:MojSlownikUITests` minus the
-`-skip-testing` classes); a new class goes to `practice` only by adding it to both the
-`practice` `-only-testing` and the `dictionary` `-skip-testing` lists. `ci-passed` is the
-single aggregate check. `.github/rulesets/main.json` defines the `main` ruleset (PR
+`Change scope`, `Build & unit tests`, `E2E build`, E2E shards and `Branch freshness`
+(PR only; fails when the PR is more than 10 commits behind `main`).
+
+**Runner image.** macOS jobs pin `macos-26` (not `macos-latest`). Bump the image
+deliberately in all three jobs at once and confirm a green run.
+
+**Shared build.** `E2E build` runs `build-for-testing` for `MojSlownikE2E` once and uploads
+the products directory (app, UI-test runner and the `.xctestrun`). The shards `practice`
+(Flashcards, Quiz), `workspace` (Workspace, Account, ScanAccess), `study` (StudyProgress,
+StudyPlan) and `dictionary` run them with `test-without-building` on the same Xcode version.
+Each shard boots its simulator in the background and fails if it executed 0 tests.
+
+**Catch-all.** `dictionary` runs `-only-testing:MojSlownikUITests` minus the
+`-skip-testing` classes. A class moves to a named shard only by adding it to that shard's
+`-only-testing` list and to `dictionary`'s `-skip-testing` list.
+`.github/scripts/check-e2e-shards.sh` enforces this in `Change scope`. Rebalance using the
+per-class times in the shard logs.
+
+**Skipping E2E.** On PRs, E2E is skipped when the PR currently has the `skip-e2e` label
+(read from the API) or when every changed path is documentation (`*.md` at any depth,
+`docs/**`, `.codex/plans/**`; see `.github/scripts/e2e-needed.sh`). Pushes to `main` and
+manual runs always run E2E. Toggling the label re-runs CI. The CI scripts have self-tests
+(`.github/scripts/test-*.sh`) that run in `Change scope`.
+
+`ci-passed` is the single aggregate check; it accepts skipped E2E jobs only when `Change scope`
+decided to skip them. `.github/rulesets/main.json` defines the `main` ruleset (PR
 required, `ci-passed` required, no bypass, no force-push or deletion); apply it with
 `gh api -X POST repos/KirillTK/MojSlownik/rulesets --input .github/rulesets/main.json`.
 `.github/scripts/pick-simulator.sh` prints a destination for the newest iPhone simulator.
