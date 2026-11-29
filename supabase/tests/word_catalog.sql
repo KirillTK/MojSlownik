@@ -26,7 +26,7 @@ values ('00000000-0000-4000-8000-0000000000f1', '0db61f29-e285-5e06-84f5-d85acfa
 do $$
 declare
     ws constant uuid := '0db61f29-e285-5e06-84f5-d85acfa1b5cc';
-    bad text[];
+    bad text;
     bad_id text;
 begin
     assert (select catalog_topics from public.workspaces where id = ws) = '{}', 'catalog_topics defaults to {}';
@@ -54,7 +54,7 @@ begin
            'set kept';
 
     -- topics violations
-    foreach bad slice 0 in array array[
+    foreach bad in array array[
         '{food,home,travel,nature,people,work,health,other,food,home,travel,nature,people,work,health,other,food}',
         '{Food}', '{"a,b"}', '{NULL}', '{food,NULL}', '{sport}'] loop
         begin
