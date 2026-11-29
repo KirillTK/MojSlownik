@@ -30,6 +30,7 @@ final class EditTranslationFlowTests: E2ETestCase {
         waitForHittable(done)
         done.tap()
 
+        waitForDictionary()
         XCTAssertTrue(app.staticTexts["собака"].waitForExistence(timeout: 10), "Word missing in list")
         XCTAssertTrue(app.staticTexts["piesek"].waitForExistence(timeout: 10), "Edited translation missing in list")
     }
@@ -37,6 +38,7 @@ final class EditTranslationFlowTests: E2ETestCase {
     @MainActor
     func testAlternativeChipReplacesTranslation() throws {
         launch(.empty)
+        waitForDictionary()
 
         let add = element("addWordButton")
         waitForHittable(add)

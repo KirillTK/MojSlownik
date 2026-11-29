@@ -20,32 +20,35 @@ final class QuickActionTests: XCTestCase {
         XCTAssertEqual(item.type, QuickAction.scanText.shortcutType)
         XCTAssertEqual(item.localizedTitle, String(localized: "Scan text"))
         XCTAssertFalse(item.localizedTitle.isEmpty)
+        XCTAssertEqual(QuickAction.scanText.symbolName, "text.viewfinder")
     }
 
-    func testScanRequestOpensTheScannerOnceFromTheSelectedTab() {
+    func testScanRequestOpensTheScannerOnceFromAnyTab() {
         let store = QuickActionStore()
         XCTAssertTrue(store.handle(shortcutType: QuickAction.scanText.shortcutType))
         XCTAssertEqual(store.pending, .scanText)
 
-        XCTAssertTrue(store.takeScanRequest(dictionaryIsSelected: true, isPresenting: false))
+        XCTAssertTrue(store.takeScanRequest(isPresenting: false))
         XCTAssertNil(store.pending)
-        XCTAssertFalse(store.takeScanRequest(dictionaryIsSelected: true, isPresenting: false))
+        XCTAssertFalse(store.takeScanRequest(isPresenting: false))
     }
 
-    func testScanRequestWaitsUntilTheDictionaryTabIsSelected() {
+    func testScanRequestIsKeptUntilTaken() {
         let store = QuickActionStore()
         store.handle(shortcutType: QuickAction.scanText.shortcutType)
+        store.handle(shortcutType: QuickAction.scanText.shortcutType)
 
-        XCTAssertFalse(store.takeScanRequest(dictionaryIsSelected: false, isPresenting: false))
-        XCTAssertEqual(store.pending, .scanText, "kept for the tab switch")
-        XCTAssertTrue(store.takeScanRequest(dictionaryIsSelected: true, isPresenting: false))
+        XCTAssertEqual(store.pending, .scanText, "kept until the root scan host takes it")
+        XCTAssertTrue(store.takeScanRequest(isPresenting: false))
+        XCTAssertNil(store.pending)
+        XCTAssertFalse(store.takeScanRequest(isPresenting: false))
     }
 
     func testScanRequestIsDroppedWhileSomethingIsPresented() {
         let store = QuickActionStore()
         store.handle(shortcutType: QuickAction.scanText.shortcutType)
 
-        XCTAssertFalse(store.takeScanRequest(dictionaryIsSelected: true, isPresenting: true))
+        XCTAssertFalse(store.takeScanRequest(isPresenting: true))
         XCTAssertNil(store.pending, "an open sheet is not interrupted and the action does not fire later")
     }
 
@@ -53,6 +56,6 @@ final class QuickActionTests: XCTestCase {
         let store = QuickActionStore()
         XCTAssertFalse(store.handle(shortcutType: "MojSlownik.quickAction.unknown"))
         XCTAssertNil(store.pending)
-        XCTAssertFalse(store.takeScanRequest(dictionaryIsSelected: true, isPresenting: false))
+        XCTAssertFalse(store.takeScanRequest(isPresenting: false))
     }
 }

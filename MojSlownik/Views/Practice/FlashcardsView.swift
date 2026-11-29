@@ -324,7 +324,7 @@ struct FlashcardsView: View {
                     .padding(.vertical, 10)
                     .background(Color.cardBackground, in: Capsule())
                     .overlay { Capsule().strokeBorder(Color.appCardEdge, lineWidth: 1) }
-                Button("Back to Practice") { dismiss() }
+                Button("Back to Today") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("backToPracticeButton")
                     .padding(.top, AppSpacing.xs)

@@ -315,6 +315,59 @@
       },
       "comment" : "Daily load row title"
     },
+    "%lld new" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новое"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld новых"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Today split capsule: new words in today's plan"
+    },
     "%lld new words a day" : {
       "localizations" : {
         "en" : {
@@ -488,6 +541,59 @@
         }
       },
       "comment" : "Achievement points"
+    },
+    "%lld reviews" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld review"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reviews"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторение"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторения"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторений"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторения"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment" : "Today split capsule: reviews in today's plan"
     },
     "%lld words" : {
       "comment" : "Word count",
@@ -719,6 +825,23 @@
         }
       }
     },
+    "Add a word manually" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a word manually"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить слово вручную"
+          }
+        }
+      },
+      "comment" : "Today row that opens the add-word sheet"
+    },
     "Add language" : {
       "localizations" : {
         "en" : {
@@ -815,22 +938,6 @@
         }
       }
     },
-    "Add your first word with the plus button or scan it with the camera." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add your first word with the plus button or scan it with the camera."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавьте первое слово кнопкой «плюс» или отсканируйте его камерой."
-          }
-        }
-      }
-    },
     "Again" : {
       "localizations" : {
         "en" : {
@@ -875,22 +982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все папки"
-          }
-        }
-      }
-    },
-    "All reviewed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All reviewed"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё повторено"
           }
         }
       }
@@ -974,23 +1065,6 @@
           }
         }
       }
-    },
-    "Answers: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answers: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответов: %lld"
-          }
-        }
-      },
-      "comment" : "Total number of answers given today"
     },
     "Answers: %lld of %lld" : {
       "localizations" : {
@@ -1091,21 +1165,22 @@
         }
       }
     },
-    "Back to Practice" : {
+    "Back to Today" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back to Practice"
+            "value" : "Back to Today"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "К практике"
+            "value" : "Назад к «Сегодня»"
           }
         }
-      }
+      },
+      "comment" : "Flashcards completion button"
     },
     "Cancel" : {
       "localizations" : {
@@ -1346,6 +1421,23 @@
           }
         }
       }
+    },
+    "Completed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнен"
+          }
+        }
+      },
+      "comment" : "Today day card status: the plan is done"
     },
     "Connoisseur" : {
       "localizations" : {
@@ -2561,22 +2653,6 @@
         }
       }
     },
-    "Free practice is available" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free practice is available"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступна свободная практика"
-          }
-        }
-      }
-    },
     "Freeze" : {
       "localizations" : {
         "en" : {
@@ -2999,6 +3075,23 @@
       },
       "comment" : "Hint of the Learn more button"
     },
+    "Let’s start with the first words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s start with the first words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начнём с первых слов"
+          }
+        }
+      },
+      "comment" : "Today empty day card title"
+    },
     "Librarian" : {
       "localizations" : {
         "en" : {
@@ -3220,22 +3313,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Объединить словари?"
-          }
-        }
-      }
-    },
-    "Modes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Режимы"
           }
         }
       }
@@ -3618,6 +3695,23 @@
         }
       }
     },
+    "Open Today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Сегодня»"
+          }
+        }
+      },
+      "comment" : "Dictionary empty state action: selects the Today tab"
+    },
     "Open flashcards for review" : {
       "localizations" : {
         "en" : {
@@ -3682,6 +3776,23 @@
         }
       }
     },
+    "Other practice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other practice"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие тренировки"
+          }
+        }
+      },
+      "comment" : "Today section header above the practice modes"
+    },
     "People" : {
       "localizations" : {
         "en" : {
@@ -3745,6 +3856,40 @@
           }
         }
       }
+    },
+    "Plan for today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan for today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План на сегодня"
+          }
+        }
+      },
+      "comment" : "Kicker of the Today day card"
+    },
+    "Point the camera at text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point the camera at text"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведите камеру на текст"
+          }
+        }
+      },
+      "comment" : "Today camera card title"
     },
     "Polish speech recognition is unavailable right now. Try again later." : {
       "localizations" : {
@@ -4036,6 +4181,23 @@
         }
       }
     },
+    "Remaining: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось: %lld"
+          }
+        }
+      },
+      "comment" : "Today day card status: items left"
+    },
     "Remove from all folders" : {
       "localizations" : {
         "en" : {
@@ -4294,21 +4456,39 @@
       },
       "comment" : "Wizard step 1 title"
     },
-    "Scan" : {
+    "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan"
+            "value" : "Scan a text with the camera button or add a word with “+”. You learn them on the Today tab."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сканировать"
+            "value" : "Сфотографируйте текст кнопкой камеры или добавьте слово кнопкой «+». Учить их — на вкладке «Сегодня»."
           }
         }
-      }
+      },
+      "comment" : "Dictionary empty state message"
+    },
+    "Scan any text %@ or add a word manually — the words will appear in your plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan any text %@ or add a word manually — the words will appear in your plan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сфотографируйте любой текст %@ или добавьте слово вручную — и слова появятся в плане."
+          }
+        }
+      },
+      "comment" : "%@ is the adverb form of the studied language"
     },
     "Scan text" : {
       "localizations" : {
@@ -4584,6 +4764,23 @@
         }
       }
     },
+    "Sign, menu, book page — words straight into the dictionary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign, menu, book page — words straight into the dictionary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вывеска, меню, страница книги — слова сразу в словарь"
+          }
+        }
+      },
+      "comment" : "Today camera card subtitle"
+    },
     "Speak %@…" : {
       "localizations" : {
         "en" : {
@@ -4665,22 +4862,6 @@
         }
       },
       "comment" : "Practice button: number of words left"
-    },
-    "Start with the dictionary" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start with the dictionary"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начните со словаря"
-          }
-        }
-      }
     },
     "Start — %@ ← %@" : {
       "localizations" : {
@@ -4997,22 +5178,6 @@
         }
       }
     },
-    "The dictionary is empty" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The dictionary is empty"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Словарь пуст"
-          }
-        }
-      }
-    },
     "The dictionary on this iPhone is linked to a different account. Sync is turned off." : {
       "localizations" : {
         "en" : {
@@ -5092,6 +5257,23 @@
           }
         }
       }
+    },
+    "The translation fills in by itself" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The translation fills in by itself"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод подставится сам"
+          }
+        }
+      },
+      "comment" : "Subtitle of the add-manually row"
     },
     "The translation service is unavailable" : {
       "localizations" : {
@@ -5660,40 +5842,6 @@
         }
       }
     },
-    "Words in the selected set: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Words in the selected set: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Слов в выбранном наборе: %lld"
-          }
-        }
-      },
-      "comment" : "Footer of Practice: number of words in the selected folder"
-    },
-    "Words left: %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Words left: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Осталось слов: %lld"
-          }
-        }
-      },
-      "comment" : "Daily practice status"
-    },
     "Words reviewed: %lld" : {
       "localizations" : {
         "en" : {
@@ -5791,6 +5939,23 @@
         }
       },
       "comment" : "Listening feedback: what the user typed"
+    },
+    "Your words will be here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your words will be here"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь будут ваши слова"
+          }
+        }
+      },
+      "comment" : "Dictionary empty state title"
     },
     "already chosen as the language you’re learning" : {
       "localizations" : {

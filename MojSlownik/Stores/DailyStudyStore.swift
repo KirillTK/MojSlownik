@@ -12,6 +12,16 @@ final class DailyStudyStore {
 
         var total: Int { completed + remaining }
         var fraction: Double { total == 0 ? 0 : Double(completed) / Double(total) }
+        /// The plan was worked through today: something was completed and nothing is left.
+        var isDone: Bool { remaining == 0 && completed > 0 }
+    }
+
+    /// Today's plan set split into reviews and new words. It adds up to `Summary.total`.
+    struct PlanSplit: Equatable {
+        let reviews: Int
+        let newWords: Int
+
+        var total: Int { reviews + newWords }
     }
 
     struct AnswerTotals: Equatable {
@@ -60,14 +70,33 @@ final class DailyStudyStore {
     /// not-due word the schedule is left alone.
     func progress(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> Summary {
         let words = words.filter(\.isActive)
+        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now).count
+        return Summary(completed: completedWords(in: words, now: now).count, remaining: remaining)
+    }
+
+    /// The same set as `progress(...)` (completed today plus remaining) split into reviews and new words.
+    /// "New" means introduced today (`DailyActivity.introducedIDs`) or still never reviewed
+    /// (`DailyPlan.isNew`), so a new word that got "Again" stays new for the rest of the day.
+    /// Every other word counts as a review, and `reviews + newWords == progress(...).total`.
+    func planSplit(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> PlanSplit {
+        let words = words.filter(\.isActive)
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        let planSet = completedWords(in: words, now: now) + remaining
+        let newCount = planSet.filter { introducedIDs.contains($0.persistentModelID) || DailyPlan.isNew($0) }.count
+        return PlanSplit(reviews: planSet.count - newCount, newWords: newCount)
+    }
+
+    /// Words answered correctly today and not pending again. Shared by `progress` and `planSplit`.
+    private func completedWords(in words: [Word], now: Date) -> [Word] {
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let completedIDs = isToday ? activity.completedIDs : []
         let pendingIDs = isToday ? activity.pendingIDs : []
-        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now).count
-        let completed = words.filter {
+        return words.filter {
             completedIDs.contains($0.persistentModelID) && !pendingIDs.contains($0.persistentModelID)
-        }.count
-        return Summary(completed: completed, remaining: remaining)
+        }
     }
 
     /// Pending words (kept visible during their ten-minute FSRS (re)learning step) plus due words

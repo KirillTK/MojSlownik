@@ -23,7 +23,7 @@ camera-overlay colours in ScannerView and shadow colours of floating elements).
 | `appOnAccent` | on-accent: text/icons on appAccent | #1C1B17 | #1C1B17 |
 | `appAccentText` | accent foreground: accent-coloured text/icons on paper/card | #8A6A00 | #FFD43B |
 | `appAccentStrong` | control tint: TabView, progress fill, checkmarks | #1C1B17 | #FFD43B |
-| `appAccentSoft` | soft yellow surface: mode-icon tiles, saved scan chips, replay button, language pill | #FFF3BF | #3A3318 |
+| `appAccentSoft` | soft yellow surface: mode-icon tiles, camera/action card tiles, saved scan chips, replay button, language pill | #FFF3BF | #3A3318 |
 | `appInverseSurface` | ink surface: CTA inside Today hero, Achievements hero, banner | #1C1B17 | #1C1B17 |
 | `appOnInverse` | text on appInverseSurface (appAccent also allowed) | #F4F1E8 | #F4F1E8 |
 | `appCardEdge` | 1 pt card edge stroke (not a shadow) | #E7E2D5 | #2E2C26 |
@@ -78,7 +78,7 @@ SF Pro, text styles only. Custom sizes use `@ScaledMetric`. No fixed text point 
 
 | Use | Spec |
 |---|---|
-| Root screen titles | system large title; pushed screens inline; the workspace screens (Словарь) use an inline title because the large-title menu shows no chevron on iOS 26 |
+| Root screen titles | system large title; pushed screens inline; the workspace screens (Сегодня, Словарь) use an inline title (the workspace menu) because the large-title menu shows no chevron on iOS 26. Сегодня adds an in-content heading «Сегодня» (`.largeTitle.weight(.bold)`, `.isHeader`, id `todayTitle`) as its first scroll item |
 | Hero number | `@ScaledMetric(relativeTo: .largeTitle)` 40, heavy, `.monospacedDigit()`, `.contentTransition(.numericText())` |
 | Hero "из N" suffix | `.title3.weight(.semibold)`, opacity 0.75 |
 | Flashcard word | `@ScaledMetric(relativeTo: .largeTitle)` 38, heavy, centered, wraps |
@@ -106,33 +106,33 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 - `cardStyle` = `cardBackground` + 1 pt `appCardEdge` stroke, no shadow. Shadows only for floating elements (FAB, banner).
 - Open lists (Словарь) keep hairline `appBorder` separators; cards are for groups and hero blocks.
 - Touch targets are at least 44x44 pt.
-- At accessibility sizes: hero badges stack, mode grid and rating grid become one column, WordRow actions go under the word, chip rows scroll horizontally.
+- At accessibility sizes: the hero status and split stack, mode rows and action cards stack the tile above the text, the rating grid becomes one column, WordRow actions go under the word, chip rows scroll horizontally.
 
 ## 5. Components
 
 | Component | Spec |
 |---|---|
 | Primary button | `PrimaryButtonStyle(kind:)`: full width, min height 50, radius button, `.body.bold`. `.accent`: yellow + `appOnAccent`; `.inverse` (inside the yellow hero only): ink + yellow; `.ink` (Apple sign-in): `appInverseSurface` + `appOnInverse` + 1 pt `appInverseEdge`; `.card` (Google sign-in): `cardBackground` + `appInk` + 1 pt `appCardEdge`; `.ink`/`.card` disabled: opacity 0.5. Disabled `.accent`: `appSecondarySurface` + `subtleText`. Pressed: scale 0.97 + opacity 0.9 (opacity only with Reduce Motion) |
-| Dictionary FABs | Bottom trailing, spacing `AppSpacing.s`, radius button, floating shadow. Add: `fabSize` square (`@ScaledMetric` 56, max 72), yellow + `appOnAccent` `plus`. Scan: `cardBackground`, ink `camera.viewfinder` (`.title2.medium`) + visible «Сканировать» label (`.body.semibold`, one line, scales down to 0.7), horizontal padding `AppSpacing.m`, height `fabSize - 4`; VoiceOver label «Сканировать текст» |
+| Floating buttons | `FloatingActionButtons` (Views/Components), overlaid bottom trailing on both tabs (Сегодня and Словарь), always visible; spacing `AppSpacing.s`, radius button, floating shadow, trailing `l`, bottom `m`. Add: `fabSize` square (`@ScaledMetric` 56, max 72), yellow + `appOnAccent` `plus`, VoiceOver «Добавить слово». Scan: icon only (no text), `fabSize - 4` square, `cardBackground` with a 1 pt `appCardEdge` stroke, ink `text.viewfinder` (`.title2.medium`), VoiceOver «Сканировать текст». Ids: `scanButton` / `addWordButton` on Словарь, `todayScanButton` / `todayAddWordButton` on Сегодня. Scroll content gets `.floatingActionsBottomMargin()` (applied directly to the scroll view) so the last row clears them |
 | Secondary actions | No custom secondary button; text actions are system `Button` with `appAccentText` tint |
 | Chip | `chipStyle(isSelected:)`: padding 14, visible capsule min height 36, 44 pt hit frame. Selected yellow + `appOnAccent`, else `appSecondarySurface` + `appInk`. Callers set no colours on the label |
 | Progress bar | `MarkerProgressBar(value:track:fill:height:)`: capsule, value clamped 0…1, `.snappy` change (none with Reduce Motion), hidden from accessibility; callers supply label/value |
 | Card | `cardStyle()` |
 | Segmented progress bar | `ProgressSegmentsBar(segments:track:height:spacing:)`: non-zero segments in an `HStack` (spacing 2), width proportional to value, clipped to a capsule over an `appSecondarySurface` track; `.snappy(0.3)` change (none with Reduce Motion), hidden from accessibility; callers supply label/value |
-| Progress card | Practice, between Modes and Achievements; section header «ПРОГРЕСС», then one `cardStyle()` card (padding `AppSpacing.m`). Segmented bar (12 pt `@ScaledMetric`: learned `appMastery`, learning `appLearning`, new `appRingTrack`), legend of three columns (count `.title2.heavy` monospaced `numericText`, 8 pt dot, `.footnote` `subtleText` label «выучено / учу / новые»; stacks as rows at AX), 1 pt `appBorder` hairlines, forecast row (32 pt `appAccentSoft` tile with ink `calendar`, «Завтра N · за неделю M» `.body`, «Повторения по расписанию» `.footnote`; not interactive) and, when N > 0, a hard-words row (`appWarningSurface` tile with `appWarning` `exclamationmark.triangle`, «Трудные слова», «Забыты 6 раз и больше», trailing N and `chevron.right`; `NavigationLink` with `TileButtonStyle`, min height 44). Bar + legend are one VoiceOver element; hidden when the scope has no words |
-| Folder progress row | Practice folder sheet only: name `.body`, «выучено 18 из 40» (`.footnote` `subtleText`, monospaced) and a 4 pt `ProgressSegmentsBar` (learned `appMastery`, learning `appLearning`, track = new); section footer explains «Выучено»; `.accessibilityValue` carries the count |
+| Progress card | Сегодня, between the camera card and «Другие тренировки»; section header «ПРОГРЕСС», then one `cardStyle()` card (padding `AppSpacing.m`). Segmented bar (12 pt `@ScaledMetric`: learned `appMastery`, learning `appLearning`, new `appRingTrack`), legend of three columns (count `.title2.heavy` monospaced `numericText`, 8 pt dot, `.footnote` `subtleText` label «выучено / учу / новые»; stacks as rows at AX), 1 pt `appBorder` hairlines, forecast row (32 pt `appAccentSoft` tile with ink `calendar`, «Завтра N · за неделю M» `.body`, «Повторения по расписанию» `.footnote`; not interactive) and, when N > 0, a hard-words row (`appWarningSurface` tile with `appWarning` `exclamationmark.triangle`, «Трудные слова», «Забыты 6 раз и больше», trailing N and `chevron.right`; `NavigationLink` with `TileButtonStyle`, min height 44). Bar + legend are one VoiceOver element; hidden when the scope has no words |
+| Folder progress row | Сегодня folder sheet only: name `.body`, «выучено 18 из 40» (`.footnote` `subtleText`, monospaced) and a 4 pt `ProgressSegmentsBar` (learned `appMastery`, learning `appLearning`, track = new); section footer explains «Выучено»; `.accessibilityValue` carries the count |
 | Hard-word pill | Flashcard face header, after the knowledge ring: `Label` «Трудное слово» with `exclamationmark.triangle`, `.caption.semibold`, `appWarning` on an `appWarningSurface` capsule (padding 8 / 4); hidden from VoiceOver (the card value says «трудное слово») |
 | Flashcard word | `WholeWordText`: picks the first of five scales (1.0 … 0.4) at which the longest word fits on one line, so a word is never split mid-word and phrases wrap between words; the smallest scale adds `minimumScaleFactor(0.8)` |
-| Today hero | yellow fill, radius hero, content `appOnAccent`: kicker, big "N из M", status line (`appOnAccent` 0.75), progress, inverse CTA, ✓/✕ badges, "Ответов" caption. With a plan, "N из M" measures today's plan (reviews + new words up to the goal). Once it is done and new words remain, the CTA reads «Учить ещё» |
-| Mode tile | `cardStyle()`, min height 96, 36 pt `appAccentSoft` icon tile with ink glyph; disabled dims only icon tile and title |
-| Achievements entry row | card, 40 pt soft tile with ink `trophy`, points and streak subtitle, "N из M", chevron |
+| Today hero | yellow fill, radius hero, content `appOnAccent`, `VStack(spacing: s)`: kicker «План на сегодня» above the big "N из M"; trailing status (`.subheadline`, 0.75): «Осталось: N», or a `Label` «Выполнен» with `checkmark` (`.subheadline.semibold`, full `appOnAccent`) when the plan is done; id `todayStatus`; then the split line (capsules «N повторений» / «K новых», `.footnote.semibold` monospaced on `appOnAccent` 0.12 capsules, a zero count is hidden, stacked at AX, ids `todaySplitReviews` / `todaySplitNew`); progress; inverse CTA. No ✓/✕ badges and no answer count. With a plan, "N из M" measures today's plan (reviews + new words up to the goal), and reviews + new = M. Once it is done and new words remain, the CTA reads «Учить ещё». Empty variant (no words in the workspace): kicker, title «Начнём с первых слов» (`.title2.bold`), body (`.subheadline`, 0.75) and the inverse CTA «Сканировать текст» with `text.viewfinder`; no status, split or bar |
+| Mode list | Section header «ДРУГИЕ ТРЕНИРОВКИ», one `cardStyle()` with three `NavigationLink` rows (Карточки, Тест, Слушание), min height 48: 32 pt `@ScaledMetric` `appAccentSoft` tile with ink glyph, `.headline` title, `.footnote` `subtleText` subtitle, `chevron.right`; 1 pt `appBorder` hairlines inset `AppSpacing.m + 32 + AppSpacing.s` (none at AX); disabled rows dim only the tile and the title; ids `flashcardsModeRow` / `quizModeRow` / `listeningModeRow` |
+| Action card | Camera card «Наведите камеру на текст» (`text.viewfinder`, id `todayCameraCard`) and «Добавить слово вручную» (`plus`, id `todayAddManuallyRow`): one `Button`, `cardStyle()`, padding `AppSpacing.m`, min height 44; 48 pt `@ScaledMetric` `appAccentSoft` tile with an ink `.title2.medium` glyph, `.headline` title, `.subheadline` `subtleText` subtitle, trailing `chevron.right`; the tile stacks above the text at AX; one combined VoiceOver element |
+| Achievements entry row | card, 40 pt soft tile with ink `trophy`, points and streak subtitle, "N из M", chevron; id `achievementsRow` |
 | List row | line 1: Polish word (`.title3.bold`, at least 160 pt), ring, pronounce; line 2: translation, category capsule, folder menu |
 | Knowledge ring | `@ScaledMetric` 22, line width 0.2x size, `appRingTrack` track, arc filled 25/50/75/100 % for tiers 0–3 in error / `appCaution` / `appLearning` / `appMastery`; labels unchanged |
 | Achievement tile | unlocked: yellow + `appOnAccent` filled glyph; locked: `appSecondarySurface` + `subtleText` outline glyph + `lock`; radius 0.32x size, default 40 |
 | Banner | always `appInverseSurface` in both themes, radius 20, 1 pt `appInverseEdge`, `appOnInverse` text, yellow badge and "+N" pill, shadow black 0.25 r15 y6 |
 | Rating buttons | `cardBackground` + `appBorder`, radius control, min height 50; two-line label: title `.body.semibold`, next-interval caption (`.footnote.medium`, monospaced, `subtleText`, `appOnAccent` 0.75 on Легко: «10 мин / 1 дн. / 3 дн. / 4 дн.»), VoiceOver value «Следующий показ через 3 дня»; only Не помню is red text and Легко a yellow fill; 2x2 grid, one column at AX |
 | Search field | native `.searchable` |
-| Floating add/scan | bottom-trailing pair; add = yellow, scan = card; size scaled, capped at 72 |
 | Pronounce button | 44 pt circle, `appSecondarySurface`, ink `speaker.wave.2` |
 | Flip card | one `Button` with two faces; the pronounce button is a sibling overlay |
 | Workspace title menu | `.workspaceTitleMenu(words:)`: inline title «🇵🇱 Польский» (flag + studied language; «🇩🇪 Немецкий ← 🇷🇺» when two workspaces study the same language) with the system `toolbarTitleMenu` chevron. Menu: inline `Picker` «Язык» (each option «🇵🇱 Польский ← 🇷🇺» and the word count on a second line of the same `Text`; the system checkmark marks the active one), `Divider`, «Новый язык…» (`plus`), «Управлять языками» (`gearshape`). Switching dismisses sheets built for the previous pair |
@@ -140,7 +140,7 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 | Sign-in buttons | `SignInButtons` (Views/Components): Apple `PrimaryButtonStyle(kind: .ink)` with `apple.logo`, Google `.card` with `GoogleLogo` at body size; a `ProgressView` replaces the icon while that provider is pending; both disabled while `auth.isBusy`; ids `signIn.apple` / `signIn.google`. Used by the Account sheet and the wizard |
 | Auth error line | `AuthErrorLine`: the calm `info.circle` footnote (`subtleText`) showing `auth.errorMessage`, id `accountError`. Used by Account (signed out and signed in) and the wizard |
 | Daily load list | `DailyLoadPicker`: one `cardStyle(cornerRadius: AppRadius.card)` card of four rows (5/10/20/30), 1 pt `appBorder` hairlines inset `AppSpacing.m + 40`. Row (min 56): `@ScaledMetric` 40×32 minutes badge (radius control, `.subheadline.heavy` monospaced; selected `appAccent` + `appOnAccent`, else `appSecondarySurface` + `appInk`), «10 минут» `.body.semibold` (row 10 adds a «обычно» capsule, `appInk` on `appAccentSoft`), `.footnote` `subtleText` «N новых слов в день · спокойно/серьёзно/интенсивно», trailing `checkmark` `appAccentStrong`; one combined element with `.isSelected`, id `dailyLoad-<minutes>`; the badge stacks above the texts at AX. Selection haptic only, callers set the initial value before display. Footnote: the goal is not a limit. Used by wizard step 4, the plan sheet and Account › «В день» |
-| Account button | `.accountToolbarButton()` (Views/Components): trailing toolbar `person.crop.circle`, `appAccentText`, VoiceOver «Аккаунт», id `accountButton`; opens the Account sheet. Shown on Словарь and Практика (Phase 3 moves it with Today) |
+| Account button | `.accountToolbarButton()` (Views/Components): trailing toolbar `person.crop.circle`, `appAccentText`, VoiceOver «Аккаунт», id `accountButton`; opens the Account sheet. Shown on Сегодня and Словарь |
 | Loading gate | `appBackground`, centred `ProgressView` and «Загружаем словарь…» (`.subheadline` `subtleText`), no tab bar; shown while the session is restored or the first pull runs (10 s limit) |
 | Languages sheet | `.sheet` + inline «Языки»; leading «Править» (reads «Готово» `.bold` while editing), trailing «Готово» (`appAccentText`, hidden while editing). Inset-grouped `List` on `appBackground`, rows on `cardBackground`: flag `.title2`, «Польский ← Русский» `.body.semibold`, «248 слов · 4 папки» `.footnote` `subtleText` `.monospacedDigit()`, `checkmark` `appAccentStrong` on the active row. Delete through `.onDelete` + `confirmationDialog` (`.deleteDisabled` for the only workspace), reorder through `.onMove`. «Добавить язык» (`plus`, `appAccentText`, min 44 pt) opens the wizard sheet; calm `info.circle` footnote below |
 | Input-side control | Same-script pairs only, above the Add Word card: section header «Ввожу на» and a segmented `Picker` («🇺🇦 Украинском» / «🇷🇺 Русском»), plus a calm `info.circle` footnote under the card; remembered per workspace |
@@ -151,7 +151,9 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 - **Copy:** copy quoted in this file is the Russian localization; the English source strings live in `Localizable.xcstrings`. English uses “…” quotes and Russian «…». Every new string gets both languages in the same change.
 - **Recoverable service errors (e.g. auto-translation failed):** a calm `subtleText` `.footnote` line with `info.circle` under the field ("Автоперевод недоступен — впишите перевод вручную"). No red: the user can continue manually. The raw service message goes only into the accessibility label. Red `appError` is reserved for failed saves/destructive problems (system alert via `errorAlert`).
 - **Secondary actions on chips/cards (e.g. scan word chips):** tap does the primary action; long press opens a native `.contextMenu` (edit, add/remove, topic submenu). Every context-menu action is also exposed as a named `accessibilityAction`, and the screen hint mentions the long press ("Удерживайте слово, чтобы исправить или выбрать тему").
-- **Empty states:** 64 pt `appAccentSoft` tile with an ink outline symbol, `.title3.bold` title, `subtleText` body, optional `appAccentText` text action. Root-screen empty states fill the available height and stay clear of floating buttons.
+- **Empty states:** 64 pt `appAccentSoft` tile with an ink outline symbol, `.title3.bold` title, `subtleText` body, optional `appAccentText` text action. Root-screen empty states fill the available height (a `ScrollView` with `containerRelativeFrame(.vertical)`, so they scroll instead of clipping at AX sizes) and stay clear of floating buttons.
+- **Today empty (no words):** the yellow day card in its empty variant (title «Начнём с первых слов», CTA «Сканировать текст»), then the «Добавить слово вручную» action card and the Achievements row. No folder picker, camera card, progress card or modes.
+- **Dictionary empty:** the standard empty state (`character.book.closed`, «Здесь будут ваши слова», text pointing to the camera button, «+» and the Сегодня tab) with the text action «Открыть «Сегодня»» (id `openTodayButton`) that selects the Сегодня tab; both floating buttons stay visible.
 
 ## 6. Iconography
 
@@ -163,9 +165,11 @@ Mode and achievements icons sit on `appAccentSoft` tiles with an ink glyph.
 
 | Purpose | Symbol |
 |---|---|
-| Tab Словарь / Практика | `character.book.closed` / `rectangle.stack` |
-| Add word / Scan text (FAB, Home Screen quick action) | `plus` / `camera.viewfinder` |
-| Scanner: translate all text | `text.viewfinder` |
+| Tab Сегодня / Словарь | `sun.max` / `character.book.closed` |
+| Add word / Scan text (floating buttons, camera card, empty-state CTA, Home Screen quick action) | `plus` / `text.viewfinder` |
+| Scanner: translate all text | `translate` |
+| Scan result «Оригинал» label (the scanned text) | `text.viewfinder` |
+| Add a word manually (Today row) | `plus` |
 | Scan chip add / remove (chip + menu) | `plus.circle` / `minus.circle` |
 | Switch camera | `camera.rotate` |
 | Recoverable service error hint | `info.circle` |
@@ -185,7 +189,7 @@ Mode and achievements icons sit on `appAccentSoft` tiles with an ink glyph.
 | Session result | `flag.checkered` (perfect: `trophy`) |
 | Navigation / menu affordance | `chevron.right` / `chevron.down` |
 | Close camera / retry / edit / delete | `xmark` / `arrow.clockwise` / `pencil` / `trash` |
-| Account (toolbar on Словарь and Практика) / Sign in with Apple | `person.crop.circle` / `apple.logo` |
+| Account (toolbar on Сегодня and Словарь) / Sign in with Apple | `person.crop.circle` / `apple.logo` |
 | Network error / inline error | `wifi.exclamationmark` / `exclamationmark.circle` |
 | Manage languages / new language / selected language row | `gearshape` / `plus` / `checkmark` |
 | Search empty / camera unavailable / translate selection | `magnifyingglass` / `camera` / `text.magnifyingglass` |
@@ -213,7 +217,7 @@ No animation under the finger in lists.
 | Choosing a category chip / translation alternative | `.selection` |
 | Flashcard rating | `.selection` |
 | Quiz / listening answer | `.success` / `.error` |
-| Word saved (single source: WordListView `words.count`) | light impact |
+| Word saved (single source: `WordSavedHaptic`, mounted once at the root; the active workspace's word count, not on a workspace switch) | light impact |
 | Achievement banner (in `AchievementTracker`, mounted once) | light impact |
 
 No haptics on scroll, flip, navigation or generic taps.

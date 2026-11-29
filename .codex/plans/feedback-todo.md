@@ -41,7 +41,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] Unit tests + E2E picker check (CI) → /code-review (done, fixes applied) → PR → CI green → merged
 - PR: #18 (base: feature/camera-access)
 
-## Phase 2 — Onboarding wizard and study plan (large) · branch `feature/onboarding-plan` · [~]
+## Phase 2 — Onboarding wizard and study plan (large) · branch `feature/onboarding-plan` · [x] merged
 
 - [x] Design (`/mobile-ios-design`): wizard sign-in (skippable) → studied → translation → daily load;
       Account "Study plan" (one row "Per day"). Approved 2026-11-28 (direction A):
@@ -49,20 +49,24 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
 - [x] Implementation: `dailyMinutes` on Workspace + migration/RLS/DB test; gate with sign-in step; daily
       new-word goal (not a cap, D9) + backlog rule; Account section. Existing pairs without a stored plan use the 10-minute default (no plan card; user 2026-11-28). Migration applied to Supabase 2026-11-28 (advisors: no new issues)
-- [x] PR → CI green (awaiting merge). PR: #19
+- [x] PR → CI green → merged. PR: #19
 
-## Phase 3 — Today home screen (large) · branch `feature/today-screen`
+## Phase 3 — Today home screen (large) · branch `feature/today-screen` · [~]
 
-- [ ] Design: tabs Today · Dictionary (Practice merges into Today), one Start button, progress, camera
-      card, achievements; Dictionary empty state. **User approval**
-- [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
-- [ ] Implementation + E2E fixtures (empty, due words, no plan)
-- [ ] PR → CI green. PR:
+- [x] Design: tabs Today · Dictionary (Practice merges into Today), one Start button, progress,
+      achievements; Dictionary empty state. Approved 2026-11-29: direction A as drawn (day card, camera
+      card under it, modes as a compact list, empty and done states; ✓/✕ badges leave the hero) plus
+      floating + and icon-only scan (`text.viewfinder`) on both tabs, always visible. [today-screen/mockups.html](today-screen/mockups.html)
+- [x] `/ios-feature-flow` plan: [today-screen.md](today-screen.md) (approved 2026-11-29); final design
+      [today-screen/final.html](today-screen/final.html)
+- [x] Implementation + E2E (TodayFlowTests on existing fixtures; "no plan" fixture obsolete since Phase 2).
+      Build clean, 839 unit tests green, affected E2E classes green locally, reviews done
+- [~] PR → CI green. PR: #21
 
 ## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog`
 
 - [ ] Design: new-word card with "I already know this", topic folders, topic picker. **User approval**
-- [x] `/ios-feature-flow` plan: [onboarding-plan.md](onboarding-plan.md) (approved 2026-11-28)
+- [ ] `/ios-feature-flow` plan:
 - [ ] Implementation: bundled JSON per pair, planner service, `catalogEntryID` (+ migration), topic
       folders (topics = `WordCategory`), `scripts/check-catalog.sh` in CI; level step + Account row once A2 exists
 - [ ] PR → CI green. PR:
@@ -86,6 +90,10 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - 2026-11-28: soft sign-in; studied pl/en/de; translation ru/uk/en; plan settings per pair; daily load
   5/10/20/30 min → 5/10/20/30 new words; no new words when due > 3× limit; Practice merges into Today;
   large tasks need design approval first; small tasks skip local E2E.
+- 2026-11-29: Phase 3 design A approved with floating buttons: Today keeps the camera card under the
+  day card, and + / scan float on both tabs. The scan FAB drops its text label (reverses Phase 0's
+  visible label; VoiceOver label stays) and uses `text.viewfinder`.
+  Ready-made word sets per pair stay Phase 4 + content track.
 - 2026-11-28: Phase 2 design A approved; wizard has no level and no topics step (level comes in Phase 4
   with A2 content; catalog topics reuse `WordCategory`). Plan on Workspace = `dailyMinutes` only for now.
 - 2026-11-28: D9 daily load is a goal, not a cap: unlimited learning, the plan drives the day's progress

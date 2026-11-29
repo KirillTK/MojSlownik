@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The trailing "Account" toolbar button and the Account sheet it opens (Dictionary and Practice).
+/// The trailing "Account" toolbar button and the Account sheet it opens (Today and Dictionary).
 private struct AccountToolbarButton: ViewModifier {
     @State private var showAccount = false
 

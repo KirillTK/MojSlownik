@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Practice "Progress" card: learned / learning / new for the selected scope, the review forecast
+/// Today "Progress" card: learned / learning / new for the selected scope, the review forecast
 /// and the hard-words entry point. Counts come from `StudyProgress` (pure, already scoped).
 struct StudyProgressCard: View {
     let breakdown: StudyProgress.Breakdown

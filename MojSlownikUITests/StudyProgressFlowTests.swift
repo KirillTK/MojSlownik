@@ -10,15 +10,6 @@ final class StudyProgressFlowTests: E2ETestCase {
     ]
 
     @MainActor
-    private func scrollTo(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: E2ETestCase.defaultTimeout), "\(element) did not appear")
-        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty && element.isHittable) {
-            app.swipeUp()
-        }
-        waitForHittable(element)
-    }
-
-    @MainActor
     private func selectFolder(_ name: String) {
         let picker = element("folderPickerButton")
         waitForHittable(picker)
@@ -32,7 +23,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testProgressCardShowsBucketsForecastAndHardWords() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         waitForValue(element("studyProgressSummary"), equals: "выучено 3, учу 3, новые 4 из 10")
         waitForValue(element("studyForecast"), equals: "Завтра: 1, за неделю: 2")
         waitForValue(element("hardWordsRow"), equals: "1 слово")
@@ -41,7 +32,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testFolderSheetShowsLearnedCounts() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         let picker = element("folderPickerButton")
         waitForHittable(picker)
         picker.tap()
@@ -58,7 +49,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testHardWordsSessionShowsPillAndCaptions() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         let row = element("hardWordsRow")
         scrollTo(row)
         row.tap()
@@ -79,7 +70,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testNewWordCaptionsFollowFSRSSteps() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         selectFolder("Урок 2")
         let start = element("practiceStartButton")
         waitForHittable(start)
@@ -100,7 +91,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testHardOnNewWordsKeepsTodayCompleted() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         selectFolder("Урок 2")
         let start = element("practiceStartButton")
         waitForHittable(start)
@@ -133,12 +124,12 @@ final class StudyProgressFlowTests: E2ETestCase {
     @MainActor
     func testCorrectQuizAnswerMovesNewWordToLearning() {
         launch(.studyProgress)
-        openTab("Практика")
+        openTab("Сегодня")
         selectFolder("Урок 2")
         waitForValue(element("studyProgressSummary"), equals: "выучено 0, учу 0, новые 4 из 4")
 
-        let tile = element("quizModeTile")
-        waitForHittable(tile)
+        let tile = element("quizModeRow")
+        scrollTo(tile)
         tile.tap()
 
         let prompt = element("quizPrompt")

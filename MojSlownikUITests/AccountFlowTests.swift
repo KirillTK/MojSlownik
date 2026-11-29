@@ -93,6 +93,7 @@ final class AccountFlowTests: E2ETestCase {
     @MainActor
     func testSignOutKeepsWords() {
         launch(.basicVocabulary, auth: .signedIn)
+        waitForDictionary()
         // Review finding: count only after the seeded list has rendered (not 0 == 0).
         XCTAssertTrue(app.staticTexts["кот"].waitForExistence(timeout: 10), "Seeded word missing")
         let wordCountBefore = app.cells.count

@@ -1,19 +1,29 @@
 import XCTest
 
-/// Ways into the scanner: the labelled Dictionary button and the Home Screen quick action.
+/// Ways into the scanner: the icon-only buttons on both tabs and the Home Screen quick action.
 /// The camera itself is not available in the simulator; these only check that the scanner opens.
 final class ScanAccessFlowTests: E2ETestCase {
     @MainActor
-    func testScanButtonOpensScanner() throws {
+    func testScanButtonsOpenScannerOnBothTabs() throws {
         launch(.basicVocabulary)
+        waitForToday()
 
+        let todayScan = element("todayScanButton")
+        waitForHittable(todayScan)
+        XCTAssertEqual(todayScan.label, "Сканировать текст")
+        todayScan.tap()
+        let close = element("closeScannerButton")
+        XCTAssertTrue(close.waitForExistence(timeout: Self.defaultTimeout),
+                      "Scanner did not open from the Today scan button")
+        close.tap()
+
+        waitForDictionary()
         let scan = element("scanButton")
         waitForHittable(scan)
         XCTAssertEqual(scan.label, "Сканировать текст")
         scan.tap()
-
         XCTAssertTrue(element("closeScannerButton").waitForExistence(timeout: Self.defaultTimeout),
-                      "Scanner did not open from the scan button")
+                      "Scanner did not open from the Dictionary scan button")
     }
 
     @MainActor

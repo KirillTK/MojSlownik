@@ -1,0 +1,441 @@
+import SwiftUI
+import SwiftData
+
+/// The Today tab: the day card with the next action, the camera card, progress, practice modes and achievements.
+struct TodayView: View {
+    let openScanner: () -> Void
+
+    @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(DailyStudyStore.self) private var dailyStudy
+    @Environment(AchievementStore.self) private var achievements
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Query private var storedAllWords: [Word]
+    @Query private var storedMemberships: [FolderMembership]
+    private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
+    private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
+    @State private var selectedFolderID: UUID?
+    @State private var showAddSheet = false
+    @State private var refreshDate = Date.now
+    @ScaledMetric(relativeTo: .largeTitle) private var heroNumber: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var modeTile: CGFloat = 32
+    @ScaledMetric(relativeTo: .body) private var achievementTile: CGFloat = 40
+
+    private var words: [Word] { FolderStore.words(allWords, in: selectedFolderID, memberships: memberships) }
+
+    var body: some View {
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 60)) { timeline in
+                let now = max(timeline.date, refreshDate)
+                let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes,
+                                                             words: allWords, now: now)
+                let progress = dailyStudy.progress(for: words, plannedNewWords: planned, now: now)
+                let hasExtraNewWords = planned != nil && progress.remaining == 0
+                    && dailyStudy.hasExtraNewWords(for: words, plannedNewWords: planned, now: now)
+                let split = dailyStudy.planSplit(for: words, plannedNewWords: planned, now: now)
+                let breakdown = StudyProgress.breakdown(words)
+                let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
+                let hardWordCount = StudyProgress.hardWords(words).count
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppSpacing.l) {
+                        Text("Today")
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundStyle(Color.appInk)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("todayTitle")
+                        if allWords.isEmpty {
+                            emptyDayCard
+                            TodayActionRow(icon: "plus", title: "Add a word manually",
+                                           subtitle: "The translation fills in by itself",
+                                           identifier: "todayAddManuallyRow") { showAddSheet = true }
+                        } else {
+                            FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
+                                         progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) })
+                            todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords)
+                            TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
+                                           subtitle: "Sign, menu, book page — words straight into the dictionary",
+                                           identifier: "todayCameraCard") { openScanner() }
+                            if !words.isEmpty {
+                                StudyProgressCard(breakdown: breakdown, forecast: forecast,
+                                                  hardWordCount: hardWordCount, folderID: selectedFolderID)
+                            }
+                            modeList
+                        }
+                        achievementsRow(now: now)
+                    }
+                    .padding(.horizontal, AppSpacing.l)
+                    .padding(.top, AppSpacing.xs)
+                }
+                .floatingActionsBottomMargin()
+            }
+            .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
+            .background(Color.appBackground)
+            // The ScrollView sits inside a TimelineView, so the classic tab bar does not track it and
+            // would stay transparent over the content; keep the system bar material visible.
+            .toolbarBackground(.visible, for: .tabBar)
+            .foregroundStyle(Color.appInk)
+            .workspaceTitleMenu(words: storedAllWords)
+            .accountToolbarButton()
+            .sheet(isPresented: $showAddSheet) {
+                AddWordView(initialFolderID: selectedFolderID, pair: workspaces.pair,
+                            inputSide: workspaces.activeInputSide)
+            }
+            .onChange(of: workspaces.activeID) {
+                selectedFolderID = nil
+                showAddSheet = false
+            }
+            .onAppear { refreshClock() }
+            .onChange(of: scenePhase) {
+                if scenePhase == .active { refreshClock() }
+            }
+        }
+        .tint(.appAccentText)
+    }
+
+    private func refreshClock() {
+        refreshDate = .now
+        dailyStudy.refresh(now: refreshDate)
+    }
+
+    // MARK: Today hero
+
+    private func sectionHeader(_ title: LocalizedStringKey, color: Color = .subtleText) -> some View {
+        Text(title)
+            .font(.footnote.weight(.bold))
+            .textCase(.uppercase)
+            .tracking(0.6)
+            .foregroundStyle(color)
+    }
+
+    private func todayHero(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
+                           keepGoing: Bool) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
+        let secondary = Color.appOnAccent.opacity(0.75)
+        return VStack(alignment: .leading, spacing: AppSpacing.s) {
+            layout {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    sectionHeader("Plan for today", color: secondary)
+                    heroLine(progress: progress)
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                statusView(progress: progress, secondary: secondary)
+            }
+            if split.total > 0 {
+                splitLine(split)
+            }
+            MarkerProgressBar(value: progress.fraction, track: Color.appOnAccent.opacity(0.12), fill: .appOnAccent)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Reviewed today")
+                .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
+                .accessibilityIdentifier("todayProgress")
+            practiceButton(progress: progress, keepGoing: keepGoing)
+        }
+        .foregroundStyle(Color.appOnAccent)
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.appAccent, in: RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
+        .animation(reduceMotion ? nil : .snappy, value: progress.completed)
+    }
+
+    @ViewBuilder
+    private func statusView(progress: DailyStudyStore.Summary, secondary: Color) -> some View {
+        if progress.remaining > 0 {
+            Text("Remaining: \(progress.remaining)")
+                .font(.subheadline)
+                .foregroundStyle(secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("todayStatus")
+        } else if progress.isDone {
+            Label("Completed", systemImage: "checkmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.appOnAccent)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("todayStatus")
+        }
+    }
+
+    private func splitLine(_ split: DailyStudyStore.PlanSplit) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.xs))
+        return layout {
+            if split.reviews > 0 {
+                splitCapsule(Text("\(split.reviews) reviews"), identifier: "todaySplitReviews")
+            }
+            if split.newWords > 0 {
+                splitCapsule(Text("\(split.newWords) new"), identifier: "todaySplitNew")
+            }
+        }
+    }
+
+    private func splitCapsule(_ text: Text, identifier: String) -> some View {
+        text
+            .font(.footnote.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(Color.appOnAccent)
+            .padding(.horizontal, AppSpacing.s)
+            .padding(.vertical, AppSpacing.xxs)
+            .background(Color.appOnAccent.opacity(0.12), in: Capsule())
+            .accessibilityIdentifier(identifier)
+    }
+
+    private var emptyDayCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.s) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                sectionHeader("Plan for today", color: Color.appOnAccent.opacity(0.75))
+                Text("Let’s start with the first words")
+                    .font(.title2.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("todayEmptyTitle")
+            }
+            Text("Scan any text \(workspaces.pair.term.names.adverb) or add a word manually — the words will appear in your plan.")
+                .font(.subheadline)
+                .foregroundStyle(Color.appOnAccent.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+            Button { openScanner() } label: {
+                Label("Scan text", systemImage: "text.viewfinder")
+            }
+            .buttonStyle(PrimaryButtonStyle(kind: .inverse))
+            .accessibilityIdentifier("todayEmptyScanButton")
+        }
+        .foregroundStyle(Color.appOnAccent)
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.appAccent, in: RoundedRectangle(cornerRadius: AppRadius.hero, style: .continuous))
+    }
+
+    private func heroLine(progress: DailyStudyStore.Summary) -> some View {
+        Group {
+            if progress.total > 0 {
+                Text("\(progress.completed)")
+                    .font(.system(size: heroNumber, weight: .heavy))
+                    .monospacedDigit()
+                + Text(" of \(progress.total)")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.appOnAccent.opacity(0.75))
+            } else {
+                Text("No reviews")
+                    .font(.title2.weight(.bold))
+            }
+        }
+        .monospacedDigit()
+        .contentTransition(.numericText())
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func practiceButton(progress: DailyStudyStore.Summary, keepGoing: Bool) -> some View {
+        NavigationLink {
+            FlashcardsView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .review)
+        } label: {
+            Text(progress.remaining > 0
+                 ? progress.completed == 0 ? "Start review · \(progress.remaining)" : "Continue · \(progress.remaining)"
+                 : keepGoing ? "Learn more" : "Free practice")
+        }
+        .buttonStyle(PrimaryButtonStyle(kind: .inverse))
+        .disabled(words.isEmpty)
+        .accessibilityHint(progress.remaining > 0 ? "Open flashcards for review"
+                           : keepGoing ? "Learn more new words" : "Practice up to ten random words")
+        .accessibilityIdentifier("practiceStartButton")
+    }
+
+    // MARK: Modes
+
+    private var modeList: some View {
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            sectionHeader("Other practice")
+            VStack(spacing: 0) {
+                NavigationLink {
+                    FlashcardsView(folderID: selectedFolderID)
+                } label: {
+                    ModeRow(title: "Flashcards", subtitle: "Recall the translation", icon: "rectangle.on.rectangle")
+                }
+                .disabled(words.isEmpty)
+                .accessibilityIdentifier("flashcardsModeRow")
+                modeDivider(isAX: isAX)
+                NavigationLink {
+                    QuizView(folderID: selectedFolderID)
+                } label: {
+                    ModeRow(title: "Quiz", subtitle: words.count >= 4 ? "Choose the correct answer" : "At least 4 words needed",
+                            icon: "checklist")
+                }
+                .disabled(words.count < 4)
+                .accessibilityIdentifier("quizModeRow")
+                modeDivider(isAX: isAX)
+                NavigationLink {
+                    ListeningPracticeView(folderID: selectedFolderID)
+                } label: {
+                    ModeRow(title: "Listening", subtitle: "Listen and write \(workspaces.pair.term.names.adverb)", icon: "ear")
+                }
+                .disabled(words.isEmpty)
+                .accessibilityIdentifier("listeningModeRow")
+            }
+            .buttonStyle(TileButtonStyle())
+            .cardStyle()
+        }
+    }
+
+    private func modeDivider(isAX: Bool) -> some View {
+        Rectangle()
+            .fill(Color.appBorder)
+            .frame(height: 1)
+            .padding(.leading, isAX ? 0 : AppSpacing.m + modeTile + AppSpacing.s)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Achievements row
+
+    private func achievementsRow(now: Date) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
+        return NavigationLink {
+            AchievementsView()
+        } label: {
+            layout {
+                Image(systemName: "trophy")
+                    .font(.title3)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color.appInk)
+                    .frame(width: achievementTile, height: achievementTile)
+                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text("Achievements").font(.headline).foregroundStyle(Color.appInk)
+                    Text(verbatim: "\(String(localized: "\(achievements.totalPoints) points")) · \(String(localized: "Streak: \(achievements.currentStreak(now: now)) days"))")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.subtleText)
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                HStack(spacing: AppSpacing.xs) {
+                    Text("\(achievements.unlockedCount) of \(achievements.catalog.count)")
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.subtleText)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.subtleText)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(AppSpacing.s)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .cardStyle()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(TileButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("achievementsRow")
+    }
+}
+
+/// Camera card and "Add a word manually": one button with a glyph tile, title, subtitle and chevron.
+private struct TodayActionRow: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let identifier: String
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 48
+
+    var body: some View {
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        let layout = isAX
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
+        Button(action: action) {
+            layout {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color.appInk)
+                    .frame(width: tile, height: tile)
+                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text(title).font(.headline).foregroundStyle(Color.appInk)
+                    Text(subtitle).font(.subheadline).foregroundStyle(Color.subtleText)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                if !isAX { Spacer(minLength: 0) }
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.subtleText)
+                    .accessibilityHidden(true)
+            }
+            .padding(AppSpacing.m)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .cardStyle()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(TileButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// One row of the "Other practice" list. Disabled rows dim only the tile and the title.
+private struct ModeRow: View {
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    let icon: String
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 32
+
+    var body: some View {
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        let layout = isAX
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
+        layout {
+            Image(systemName: icon)
+                .font(.body)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.appInk)
+                .frame(width: tile, height: tile)
+                .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                .opacity(isEnabled ? 1 : 0.45)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(Color.appInk)
+                    .opacity(isEnabled ? 1 : 0.45)
+                Text(subtitle)
+                    .font(.footnote)
+                    .foregroundStyle(Color.subtleText)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            if !isAX { Spacer(minLength: 0) }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.subtleText)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, AppSpacing.s)
+        .padding(.horizontal, AppSpacing.m)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+#Preview {
+    let resources = AppResources.preview
+    TodayView(openScanner: {})
+        .modelContainer(resources.container)
+        .environment(resources.workspaces)
+        .environment(resources.folders)
+        .environment(resources.vocabulary)
+        .environment(resources.dailyStudy)
+        .environment(resources.achievements)
+}

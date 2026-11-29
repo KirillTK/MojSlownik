@@ -221,7 +221,7 @@ jobs:
   # list; .github/scripts/check-e2e-shards.sh (Change scope) enforces this.
   # Balanced by class run time (CI run 46194632806, Nov 2026; rebalance from the shard logs):
   # workspace = Workspace + Account + ScanAccess; study = StudyProgress + StudyPlan;
-  # dictionary = Sync + Localization + AddWord + EditTranslation + Folders; practice = Flashcards + Quiz.
+  # dictionary = Sync + Localization + AddWord + EditTranslation + Folders; practice = Flashcards + Quiz + Today.
   e2e:
     name: E2E (${{ matrix.shard.name }})
     needs: [changes, e2e-build]
@@ -236,6 +236,7 @@ jobs:
             selector: >-
               -only-testing:MojSlownikUITests/FlashcardsFlowTests
               -only-testing:MojSlownikUITests/QuizFlowTests
+              -only-testing:MojSlownikUITests/TodayFlowTests
           - name: workspace
             selector: >-
               -only-testing:MojSlownikUITests/WorkspaceFlowTests
@@ -250,6 +251,7 @@ jobs:
               -only-testing:MojSlownikUITests
               -skip-testing:MojSlownikUITests/FlashcardsFlowTests
               -skip-testing:MojSlownikUITests/QuizFlowTests
+              -skip-testing:MojSlownikUITests/TodayFlowTests
               -skip-testing:MojSlownikUITests/WorkspaceFlowTests
               -skip-testing:MojSlownikUITests/AccountFlowTests
               -skip-testing:MojSlownikUITests/ScanAccessFlowTests

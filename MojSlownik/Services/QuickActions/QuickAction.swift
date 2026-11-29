@@ -22,7 +22,7 @@ enum QuickAction: String, CaseIterable {
 
     var symbolName: String {
         switch self {
-        case .scanText: return "camera.viewfinder"
+        case .scanText: return "text.viewfinder"
         }
     }
 

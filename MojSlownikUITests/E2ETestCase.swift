@@ -98,9 +98,14 @@ class E2ETestCase: XCTestCase {
         // Ask `isHittable` only once the element has a laid-out frame: on an element that
         // exists but is still mid-layout (a toolbar button right after launch), XCTest records
         // "Failed to determine hittability … Activation point invalid" as a test failure
-        // instead of returning false (seen on CI).
+        // instead of returning false (seen on CI). A frame alone is not enough: a toolbar button can
+        // have one while its bar is still off screen (after the loading gate), so also wait for its
+        // centre to be inside the app window.
+        let app: XCUIApplication = app
         let hittable = NSPredicate { object, _ in
-            guard let element = object as? XCUIElement, element.exists, !element.frame.isEmpty else {
+            guard let element = object as? XCUIElement, element.exists else { return false }
+            let frame = element.frame
+            guard !frame.isEmpty, app.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else {
                 return false
             }
             return element.isHittable
@@ -148,11 +153,33 @@ class E2ETestCase: XCTestCase {
                        file: file, line: line)
     }
 
-    /// The dictionary is on screen (its title is the workspace name, so wait for the add button).
+    /// The app opens on Today. Selects the Dictionary tab (the second tab, whatever its language) and
+    /// waits for its add button (its title is the workspace name).
     @MainActor
     func waitForDictionary(timeout: TimeInterval = E2ETestCase.defaultTimeout,
                            file: StaticString = #filePath, line: UInt = #line) {
+        let tab = app.tabBars.buttons.element(boundBy: 1)
+        waitForHittable(tab, timeout: timeout, file: file, line: line)
+        tab.tap()
         waitForHittable(element("addWordButton"), timeout: timeout, file: file, line: line)
+    }
+
+    /// Today is on screen (its heading carries a stable id).
+    @MainActor
+    func waitForToday(timeout: TimeInterval = E2ETestCase.defaultTimeout,
+                      file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element("todayTitle").waitForExistence(timeout: timeout),
+                      "Today did not appear", file: file, line: line)
+    }
+
+    /// Swipes up until the element is hittable.
+    @MainActor
+    func scrollTo(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: E2ETestCase.defaultTimeout), "\(element) did not appear")
+        for _ in 0..<6 where !(element.exists && !element.frame.isEmpty && element.isHittable) {
+            app.swipeUp()
+        }
+        waitForHittable(element)
     }
 
     @MainActor

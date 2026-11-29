@@ -6,7 +6,7 @@ struct FolderPicker: View {
     var allowsAll = false
     var compact = false
     /// Learned/learning/new counts per folder (nil = all folders). Set only where the sheet should
-    /// show progress (Practice).
+    /// show progress (Today).
     var progress: ((UUID?) -> StudyProgress.Breakdown)? = nil
     /// Grows with Dynamic Type so the title is not truncated at accessibility sizes.
     @ScaledMetric(relativeTo: .subheadline) private var compactMaxWidth: CGFloat = 220

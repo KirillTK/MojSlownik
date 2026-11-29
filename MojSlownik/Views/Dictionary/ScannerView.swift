@@ -157,7 +157,7 @@ struct ScannerScreen: View {
                 compactControl(
                     title: "All",
                     accessibilityTitle: "Translate all text",
-                    symbol: "text.viewfinder",
+                    symbol: "translate",
                     enabled: !ScannedTextSelection.text(from: activeLines).isEmpty
                 ) {
                     let text = ScannedTextSelection.text(from: activeLines)
