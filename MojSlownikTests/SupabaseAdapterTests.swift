@@ -116,13 +116,13 @@ final class SupabaseAdapterTests: XCTestCase {
                         "created_at", "deleted_at", "ease_factor", "interval_days", "repetitions", "due_date",
                         "last_review_grade", "knowledge_tier", "consecutive_soft_misses", "lapse_count",
                         "fsrs_state", "fsrs_stability", "fsrs_difficulty", "fsrs_learning_step",
-                        "fsrs_last_review"])
+                        "fsrs_last_review", "catalog_entry_id"])
         for legacy in ["term_language", "translation_language", "entered_language", "folder_ids"] {
             XCTAssertFalse(object.keys.contains(legacy), "\(legacy) no longer exists on the server")
         }
         XCTAssertFalse(object.keys.contains("updated_at"), "the server assigns updated_at")
         for key in ["deleted_at", "last_review_grade", "knowledge_tier", "fsrs_state", "fsrs_stability",
-                    "fsrs_difficulty", "fsrs_last_review"] {
+                    "fsrs_difficulty", "fsrs_last_review", "catalog_entry_id"] {
             XCTAssertTrue(object[key] is NSNull, "\(key) must be an explicit null")
         }
         // The select list names exactly the decoded columns.
@@ -134,8 +134,10 @@ final class SupabaseAdapterTests: XCTestCase {
         let folder = RemoteFolderUpsert(id: UUID(), userID: UUID(), workspaceID: WorkspaceID.legacy, name: "Еда", sortOrder: 2,
                                         createdAt: Date(timeIntervalSince1970: 1_800_000_000), deletedAt: nil)
         let object = try jsonObject(folder)
-        XCTAssertEqual(Set(object.keys), ["id", "user_id", "workspace_id", "name", "sort_order", "created_at", "deleted_at"])
+        XCTAssertEqual(Set(object.keys), ["id", "user_id", "workspace_id", "name", "sort_order", "created_at", "deleted_at",
+                                          "catalog_set"])
         XCTAssertTrue(object["deleted_at"] is NSNull)
+        XCTAssertTrue(object["catalog_set"] is NSNull, "a user folder sends an explicit null")
         XCTAssertEqual(Set(RemoteFolderUpsert.selectColumns.split(separator: ",").map(String.init)),
                        Set(object.keys).union(["updated_at"]))
     }
@@ -186,7 +188,8 @@ final class SupabaseAdapterTests: XCTestCase {
                                               dailyMinutes: nil)
         let workspaceObject = try jsonObject(workspace)
         XCTAssertEqual(Set(workspaceObject.keys), ["id", "user_id", "term_language", "translation_language",
-                                                   "sort_order", "created_at", "deleted_at", "daily_minutes"])
+                                                   "sort_order", "created_at", "deleted_at", "daily_minutes",
+                                                   "catalog_topics"])
         XCTAssertTrue(workspaceObject["daily_minutes"] is NSNull)
         let withPlan = try jsonObject(RemoteWorkspaceUpsert(
             id: WorkspaceID.legacy, userID: UUID(), termLanguage: "pl", translationLanguage: "ru", sortOrder: 0,

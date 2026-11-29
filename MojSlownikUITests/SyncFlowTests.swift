@@ -4,14 +4,6 @@ import XCTest
 /// real sign-in are manual device checks.
 final class SyncFlowTests: E2ETestCase {
     @MainActor
-    private func openAccount() {
-        let button = app.navigationBars.buttons["accountButton"]
-        waitForHittable(button)
-        button.tap()
-        XCTAssertTrue(app.navigationBars["Аккаунт"].waitForExistence(timeout: 10))
-    }
-
-    @MainActor
     private func closeAccount() {
         app.navigationBars["Аккаунт"].buttons["Готово"].tap()
         waitForDictionary()

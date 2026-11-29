@@ -115,8 +115,10 @@ Approved design: [onboarding-plan/mockups.html](onboarding-plan/mockups.html) (d
 
 ### Phase 4 — Word-set catalog engine (large) `feature/word-catalog`
 
-- Format: bundled JSON per pair, e.g. `Resources/Catalog/pl-ru.json`; entry = stable `id`, `term`,
-  `translation`, optional `example`, `level`, `topic`, `partOfSpeech`, `rank`. Domain data, not localized
+- Format (revised 2026-11-29): words match across languages. One shared concept list (stable `id`,
+  `level`, `topic`, `partOfSpeech`, `rank`) plus per-language data keyed by concept id: studied-language
+  `term` and optional `example` (pl, de, en) and translation-language glosses (ru, uk, en). A pair
+  (e.g. pl → ru) joins them; a concept missing in either language is skipped for that pair. Domain data, not localized
   (`// l10n:data` rules apply to any Swift fixtures).
 - The catalog is **not** copied into SwiftData. A planner service (Services/Catalog/) picks the next
   entries by level → topic preference → rank, up to the daily limit, and creates real `Word`s through

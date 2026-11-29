@@ -20,7 +20,8 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
   value types; `Services/Workspaces/`, `Services/Language/`, `Services/Translation/`,
   `Services/Speech/`, `Services/Scanning/` (OCR), `Services/Practice/` (SRS, confidence,
   listening), `Services/Achievements/`, `Services/Sync/`, `Services/Account/`,
-  `Services/Logging/`, `Services/UITestSupport/` (DEBUG UI-test mode).
+  `Services/Logging/`, `Services/Catalog/` (word catalog), `Services/UITestSupport/` (DEBUG UI-test mode).
+- `Resources/Catalog/` the bundled word catalog (JSON, domain data, never localized).
 - `Views/RootTabView.swift` plus `Views/Today/`, `Views/Dictionary/`, `Views/Practice/`, `Views/Workspaces/`,
   `Views/Account/`; shared views in `Views/Components/`.
 - Tests stay flat in `MojSlownikTests/` and `MojSlownikUITests/` (several tests locate the repo
@@ -184,6 +185,34 @@ ten random scoped words remains available when none are due or pending.
 Session progress counts answers (including retry attempts); the completion screen
 separately reports unique words and total answers.
 
+### Word catalog
+
+- **Format.** `Resources/Catalog/catalog-concepts.json` (concept id, level, topic = `WordCategory`, part of
+  speech, rank), `catalog-terms-<pl|de|en>.json` (term, optional example) and
+  `catalog-glosses-<ru|uk|en>.json` (gloss, example translation). Strict, version 1: unknown keys, levels, topics,
+  parts of speech and duplicate ids are errors (`CatalogLoader`; `scripts/check-catalog.sh` mirrors the rules in
+  CI). A pair joins by concept id (`CatalogLoader.join`); a concept missing on either side is skipped. Concept ids
+  never change. Loading sits behind `CatalogSource` (`BundleCatalogSource`; a server catalog could be another source).
+  `CatalogStore` (Stores/, root environment, read-only) loads once in `init` and caches the join per pair.
+- **Planner.** `CatalogPlanner` (pure) orders by level, selected topics first, then rank. An entry is never offered when
+  any word row of the workspace (active or soft-deleted) carries its `catalogEntryID`, or when an active word has
+  the same normalized term (German: article-insensitive). Only words the user met become `Word`s.
+- **Plan math.** `DailyStudyStore.catalogSlots` = planned new words minus never-reviewed words already in the plan
+  (0 under the backlog rule); catalog entries count as remaining new words in `progress`/`planSplit`. `extraCatalogSlots`
+  and `offersKeepGoing` serve "Keep going". Catalog entries join the plan for the whole workspace only (no folder).
+- **Session.** `FlashcardQueue` (pure) holds intro cards first, then the plan words; items are keyed by
+  `PersistentIdentifier` (sync adoption rekeys the uuid). "Learn" creates the word through
+  `VocabularyStore.addCatalogWord` (`CatalogWordStore`, own context) and appends its recall card at the end; resolving
+  goes through the view's `modelContext.model(for:)` because the `@Query` lags behind that separate context.
+  `total` = items + one reserved recall slot per open intro.
+- **Known path.** `SRSEngine.knownState`: learned, interval 21 d (`StudyProgress.learnedThresholdDays`), FSRS memory
+  derived by `FSRSMigration`, no review log. It is a deferred commit: `CatalogUndoController` writes the word when
+  the undo window ends (4 s, 10 s with VoiceOver, `UITEST_UNDO_SECONDS` in tests), another known word replaces it,
+  the session disappears or the scene leaves `.active`. Undo inside the window writes nothing, so no tombstone
+  exists. `WordSavedHaptic` for a known word therefore fires when the commit lands.
+- **Folder reload.** `FolderLibraryStore` reloads only on its own CRUD, a workspace switch and sync, so
+  `VocabularyStore.onFoldersChanged` (wired in `AppResources`) reloads it when a catalog word created or attached a set folder.
+
 ## Achievements
 
 Data flows one way: sources -> `AchievementMetrics` -> `AchievementEvaluator` ->
@@ -215,7 +244,10 @@ kind needs an `AchievementCriterion` case, an evaluator branch and a test.
 A workspace is a language pair (studied `term` ← `translation`); its id is the uuid v5 of the pair
 (`WorkspaceID`), so one pair is one workspace on every device. Words, folders, memberships, the daily ring
 and practice are scoped to the active workspace (`WorkspaceScope`, in memory, `effectiveWorkspaceID`).
-Achievements stay global.
+Achievements stay global. `Workspace.catalogTopicIDs` (synced as `workspaces.catalog_topics`) holds the preferred
+catalog topics (`WordCategory.stableID`s in `allCases` order, never `other`; empty = all topics). It is set in
+Account › Study plan › Topics (`StudyPlanTopicsView`, hidden for pairs without a catalog) and in wizard step
+"Topics" (only for pairs with a catalog, so 5/4 steps); `WorkspaceStore.setCatalogTopics` logs `study_plan.topics_changed`.
 
 - **Store.** `WorkspaceStore` is the single write entry point (create/restore, select, reorder, soft delete,
   input side of same-script pairs). `create` logs `workspace.created`, or `workspace.restored` when the pair
@@ -242,6 +274,15 @@ Achievements stay global.
 - **Fixtures.** `freshInstall`, `multiWorkspace`, `sameScriptWorkspace`, `dailyPlan` (goal 5, 6 new words, 1 review); sync state `remoteWorkspaces` (the German workspace has goal 20).
 
 ## Sync
+
+`public.workspaces.catalog_topics` (text[], allowlist CHECK: containment in the known topic ids, at most 16, no NULL
+element), `public.words.catalog_entry_id` (concept id pattern) and `public.folders.catalog_set` (`<level>.<topic>`
+pattern), migration `20261129120000_word_catalog.sql`. A new topic needs a new migration that replaces the topics
+CHECK, together with the app. The client decodes topics as optional elements, rejects NULL elements, more than 16 items
+and malformed ids (`invalidPlan`), keeps unknown well-formed ids verbatim, and rejects a set folder whose id is not
+`CatalogFolderID.make` (`invalidID`). Two synced devices learning the same entry concurrently can produce two words with
+the same `catalogEntryID` when their text differs; identical text is merged by the pair-key adoption. This is the
+existing duplicate behaviour and is accepted; neither word is deleted.
 
 `public.words.lapse_count` (migration `20261122120000_words_lapse_count.sql`, defaulted, CHECK >= 0)
 syncs `Word.lapseCount`.
@@ -359,6 +400,16 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
   `-AppleLocale`.
 
 ## Study Folders
+
+**Set folders.** Catalog words go into auto "Sets" folders (`WordFolder.catalogSetRawValue` = `<level>.<topic>`,
+e.g. `a1.food`; `CatalogFolderID` = uuid v5 of workspace and set, so two devices converge on one row; display name
+"A1 · Food & drinks"; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
+with the first word (a soft-deleted one is revived), never renamed, deleted, reordered or edited by hand
+(`FolderStore.requireUserFolder`, `StoreError.setFolderManaged`), listed only in the Today and Dictionary filters
+(`FolderPicker(showsSets:)`, section "Sets · A1", hidden in edit mode) and never in Add Word, the scanner or the word-row menu.
+`removeFromAllFolders` keeps set memberships; deleting a word still tombstones all of them. A remote tombstone of a
+set folder is ignored (the row stays active and dirty so the next push undeletes it). The folder achievement counts
+user folders only (`AchievementMetrics.userFolderCount`).
 
 `Models/WordFolder.swift` stores a UUID, display name, creation date and persisted
 display order. Existing folders whose additive ordering value is equal retain a
@@ -566,14 +617,15 @@ Network translation and physical-camera behavior are not exercised by these test
 
 Follow-up (not implemented): an on-device FSRS optimizer over the review log (with a log pull), a per-user retention target, interval fuzz and log retention.
 
-E2E: `MojSlownikUITests/` holds XCUITest classes (AccountFlow, AddWordFlow, EditTranslationFlow,
+E2E: `MojSlownikUITests/` holds XCUITest classes (AccountFlow, AddWordFlow, CatalogFlow, EditTranslationFlow,
 FlashcardsFlow, FoldersFlow, LocalizationFlow, QuizFlow, ScanAccessFlow, StudyPlanFlow,
 StudyProgressFlow, SyncFlow, WorkspaceFlow) on the shared `E2ETestCase`, each launching a
 named fixture. Rule: when a user-facing flow changes, add or update E2E scenarios; reuse
 fixtures or add new ones (with unit tests in `UITestSupportTests`) and never seed data
 through UI steps. Typed E2E input must be ASCII; Cyrillic sources arrive via
 `UITEST_PREFILL`. Run with the `MojSlownikE2E` scheme (parallel classes on simulator
-clones). Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
+clones). `UITEST_CATALOG` (`none`, the default, or `sample`: seven pl ← ru concepts decoded by the real loader) selects the catalog;
+`UITEST_UNDO_SECONDS` sets the undo window; the `catalogStart` fixture is day 1 with goal 5. Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
 
 CI (`.github/workflows/ci.yml`, PRs to `main`, pushes to `main`, manual dispatch):
 `Change scope`, `Build & unit tests`, `E2E build`, E2E shards and `Branch freshness`
@@ -585,7 +637,7 @@ deliberately in all three jobs at once and confirm a green run.
 **Shared build.** `E2E build` runs `build-for-testing` for `MojSlownikE2E` once and uploads
 the products directory (app, UI-test runner and the `.xctestrun`). The shards `practice`
 (Flashcards, Quiz), `workspace` (Workspace, Account, ScanAccess), `study` (StudyProgress,
-StudyPlan) and `dictionary` run them with `test-without-building` on the same Xcode version.
+StudyPlan, Catalog) and `dictionary` run them with `test-without-building` on the same Xcode version.
 Each shard boots its simulator in the background and fails if it executed 0 tests.
 
 **Catch-all.** `dictionary` runs `-only-testing:MojSlownikUITests` minus the

@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "language": "en",
+  "entries": [
+    {
+      "id": "good.adjective",
+      "term": "good",
+      "example": "This is a good film."
+    },
+    {
+      "id": "thanks.phrase",
+      "term": "thank you",
+      "example": "Thank you for your help."
+    },
+    {
+      "id": "water.noun",
+      "term": "water",
+      "example": "I drink water."
+    },
+    {
+      "id": "house.noun",
+      "term": "house",
+      "example": "This is our house."
+    },
+    {
+      "id": "mother.noun",
+      "term": "mother",
+      "example": "My mother is at home."
+    },
+    {
+      "id": "eat.verb",
+      "term": "to eat",
+      "example": "We like to eat together."
+    },
+    {
+      "id": "work.noun",
+      "term": "work",
+      "example": "I have a lot of work."
+    },
+    {
+      "id": "child.noun",
+      "term": "child",
+      "example": "The child is sleeping."
+    },
+    {
+      "id": "city.noun",
+      "term": "city",
+      "example": "It is a big city."
+    },
+    {
+      "id": "bread.noun",
+      "term": "bread",
+      "example": "I am buying bread."
+    },
+    {
+      "id": "friend.noun",
+      "term": "friend",
+      "example": "This is my friend."
+    },
+    {
+      "id": "book.noun",
+      "term": "book",
+      "example": "I am reading a book."
+    },
+    {
+      "id": "street.noun",
+      "term": "street",
+      "example": "This street is long."
+    },
+    {
+      "id": "father.noun",
+      "term": "father",
+      "example": "My father is working."
+    },
+    {
+      "id": "room.noun",
+      "term": "room",
+      "example": "The room is small."
+    },
+    {
+      "id": "dog.noun",
+      "term": "dog",
+      "example": "The dog runs home."
+    },
+    {
+      "id": "cat.noun",
+      "term": "cat",
+      "example": "The cat sits by the window."
+    },
+    {
+      "id": "sun.noun",
+      "term": "sun",
+      "example": "The sun is shining."
+    },
+    {
+      "id": "table.noun",
+      "term": "table",
+      "example": "The book is on the table."
+    },
+    {
+      "id": "window.noun",
+      "term": "window",
+      "example": "Please open the window."
+    },
+    {
+      "id": "train.noun",
+      "term": "train",
+      "example": "The train goes fast."
+    },
+    {
+      "id": "coffee.noun",
+      "term": "coffee",
+      "example": "I drink coffee in the morning."
+    },
+    {
+      "id": "milk.noun",
+      "term": "milk",
+      "example": "The child drinks milk."
+    },
+    {
+      "id": "apple.noun",
+      "term": "apple",
+      "example": "I am eating a red apple."
+    },
+    {
+      "id": "kitchen.noun",
+      "term": "kitchen",
+      "example": "Mother is in the kitchen."
+    },
+    {
+      "id": "ticket.noun",
+      "term": "ticket",
+      "example": "I need a ticket."
+    },
+    {
+      "id": "doctor.noun",
+      "term": "doctor",
+      "example": "The doctor works in a hospital."
+    }
+  ]
+}

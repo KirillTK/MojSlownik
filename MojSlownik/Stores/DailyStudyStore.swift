@@ -68,9 +68,13 @@ final class DailyStudyStore {
     /// due again sooner, so the bar never goes backwards. An "Again" (forgot) or wrong answer keeps the
     /// word pending (remaining). A correct quiz answer on a due word also schedules like Good; on a
     /// not-due word the schedule is left alone.
-    func progress(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> Summary {
+    ///
+    /// `catalogNewWords` are catalog entries still to be introduced: each is one more remaining new word.
+    func progress(for words: [Word], plannedNewWords: Int? = nil, catalogNewWords: Int = 0,
+                  now: Date = .now) -> Summary {
         let words = words.filter(\.isActive)
         let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now).count
+            + max(0, catalogNewWords)
         return Summary(completed: completedWords(in: words, now: now).count, remaining: remaining)
     }
 
@@ -78,7 +82,9 @@ final class DailyStudyStore {
     /// "New" means introduced today (`DailyActivity.introducedIDs`) or still never reviewed
     /// (`DailyPlan.isNew`), so a new word that got "Again" stays new for the rest of the day.
     /// Every other word counts as a review, and `reviews + newWords == progress(...).total`.
-    func planSplit(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> PlanSplit {
+    /// `catalogNewWords` count as new words of the plan.
+    func planSplit(for words: [Word], plannedNewWords: Int? = nil, catalogNewWords: Int = 0,
+                   now: Date = .now) -> PlanSplit {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
@@ -86,7 +92,7 @@ final class DailyStudyStore {
         let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
         let planSet = completedWords(in: words, now: now) + remaining
         let newCount = planSet.filter { introducedIDs.contains($0.persistentModelID) || DailyPlan.isNew($0) }.count
-        return PlanSplit(reviews: planSet.count - newCount, newWords: newCount)
+        return PlanSplit(reviews: planSet.count - newCount, newWords: newCount + max(0, catalogNewWords))
     }
 
     /// Words answered correctly today and not pending again. Shared by `progress` and `planSplit`.
@@ -145,6 +151,33 @@ final class DailyStudyStore {
         let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
         let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
         return plan + extraNewWords(for: words, excluding: plan, now: now).prefix(limit)
+    }
+
+    /// How many catalog entries fill today's plan: the planned new-word slots minus the never-reviewed
+    /// words that already take one. 0 without a plan (and under the backlog rule, which plans 0).
+    func catalogSlots(for words: [Word], plannedNewWords: Int?, now: Date = .now) -> Int {
+        guard let plannedNewWords else { return 0 }
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        return max(0, plannedNewWords - plan.filter(DailyPlan.isNew).count)
+    }
+
+    /// Catalog entries "Keep going" adds after the extra never-reviewed words: the goal-sized batch
+    /// minus those words.
+    func extraCatalogSlots(for words: [Word], plannedNewWords: Int?, goalMinutes: Int?, now: Date = .now) -> Int {
+        let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        let extra = extraNewWords(for: words, excluding: plan, now: now).prefix(limit).count
+        return max(0, limit - extra)
+    }
+
+    /// "Keep going" is offered when the plan is worked through (nothing remaining, catalog entries
+    /// included) and either extra never-reviewed words or further catalog entries exist.
+    func offersKeepGoing(for words: [Word], plannedNewWords: Int?, catalogNewWords: Int = 0,
+                         catalogHasMoreBeyondPlan: Bool, now: Date = .now) -> Bool {
+        guard plannedNewWords != nil,
+              progress(for: words, plannedNewWords: plannedNewWords, catalogNewWords: catalogNewWords,
+                       now: now).remaining == 0 else { return false }
+        return catalogHasMoreBeyondPlan || hasExtraNewWords(for: words, plannedNewWords: plannedNewWords, now: now)
     }
 
     func hasExtraNewWords(for words: [Word], plannedNewWords: Int?, now: Date = .now) -> Bool {

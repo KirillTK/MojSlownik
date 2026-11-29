@@ -302,6 +302,7 @@ final class LegacySchemaMigrationTests: XCTestCase {
             XCTAssertEqual(word.category, .food)
             XCTAssertEqual(word.knowledgeTier, 2)
             XCTAssertEqual(word.lapseCount, 0, "a store from before lapseCount opens with 0")
+            XCTAssertNil(word.catalogEntryID, "an old word is a user word")
             XCTAssertEqual(word.createdAt, created.addingTimeInterval(Double(index)))
             XCTAssertNil(word.updatedAt)
             XCTAssertNil(word.deletedAt)
@@ -315,6 +316,9 @@ final class LegacySchemaMigrationTests: XCTestCase {
         XCTAssertEqual(folders.map(\.id), [folderID])
         XCTAssertNil(folders.first?.updatedAt)
         XCTAssertNil(folders.first?.deletedAt)
+        XCTAssertNil(folders.first?.catalogSetRawValue, "an old folder is a user folder")
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Workspace>()).allSatisfy { $0.catalogTopicIDs.isEmpty },
+                      "an old workspace means all topics")
         try resources.folders.load()
         XCTAssertEqual(resources.folders.options, [.init(id: folderID, name: "Урок 1")])
     }

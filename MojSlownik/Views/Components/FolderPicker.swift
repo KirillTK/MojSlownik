@@ -8,8 +8,12 @@ struct FolderPicker: View {
     /// Learned/learning/new counts per folder (nil = all folders). Set only where the sheet should
     /// show progress (Today).
     var progress: ((UUID?) -> StudyProgress.Breakdown)? = nil
+    /// Lists the auto "Sets" folders as read-only filter rows (Today and Dictionary filters). Pickers
+    /// that choose a target for words (Add Word, scanner) never show them.
+    var showsSets = false
     /// Grows with Dynamic Type so the title is not truncated at accessibility sizes.
     @ScaledMetric(relativeTo: .subheadline) private var compactMaxWidth: CGFloat = 220
+    @ScaledMetric(relativeTo: .body) private var setTile: CGFloat = 32
 
     @Environment(FolderLibraryStore.self) private var library
     @State private var showFolders = false
@@ -27,7 +31,12 @@ struct FolderPicker: View {
     private var emptyTitle: String { allowsAll ? String(localized: "All folders") : String(localized: "No folder") }
 
     private var selectionTitle: String {
-        library.options.first { $0.id == selectedFolderID }?.name ?? emptyTitle
+        selectableOptions.first { $0.id == selectedFolderID }?.name ?? emptyTitle
+    }
+
+    /// What this picker may select: user folders, plus the sets when it shows them.
+    private var selectableOptions: [FolderLibraryStore.Option] {
+        showsSets ? library.options : library.userOptions
     }
 
     var body: some View {
@@ -49,6 +58,7 @@ struct FolderPicker: View {
         .sheet(isPresented: $showFolders) { folderSheet }
         .onAppear { refresh() }
         .onChange(of: library.options.map(\.id)) { reconcileSelection() }
+        .onChange(of: showsSets) { reconcileSelection() }
         .onChange(of: showFolders) {
             if !showFolders { resetFolderManagementState() }
         }
@@ -103,7 +113,7 @@ struct FolderPicker: View {
                     if !isEditingFolders {
                         optionRow(id: nil, name: emptyTitle, identifier: "all")
                     }
-                    ForEach(library.options) { option in
+                    ForEach(library.userOptions) { option in
                         if isEditingFolders {
                             managementRow(option)
                         } else {
@@ -124,6 +134,23 @@ struct FolderPicker: View {
                         Text("“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month.")
                             .font(.footnote)
                             .foregroundStyle(Color.subtleText)
+                    }
+                }
+                // System folders are read-only: they are hidden while the sheet manages user folders.
+                if showsSets, !isEditingFolders {
+                    ForEach(library.setSections) { section in
+                        Section {
+                            ForEach(section.options) { option in
+                                optionRow(id: option.id, name: option.name,
+                                          identifier: "set-\(option.catalogSet?.rawValue ?? "")",
+                                          symbol: option.catalogSet?.topic.catalogSymbol)
+                                    .deleteDisabled(true)
+                                    .moveDisabled(true)
+                            }
+                        } header: {
+                            Text("Sets · \(section.level.rawValue)")
+                                .accessibilityIdentifier("folderSetsSection")
+                        }
                     }
                 }
                 if !isEditingFolders {
@@ -160,7 +187,7 @@ struct FolderPicker: View {
                 ToolbarItem(placement: .confirmationAction) {
                     if !isEditingFolders {
                         Button("Edit") { isEditingFolders = true }
-                            .disabled(library.options.isEmpty)
+                            .disabled(library.userOptions.isEmpty)
                     }
                 }
             }
@@ -238,13 +265,23 @@ struct FolderPicker: View {
     }
 
     @ViewBuilder
-    private func optionRow(id: UUID?, name: String, identifier: String) -> some View {
+    private func optionRow(id: UUID?, name: String, identifier: String, symbol: String? = nil) -> some View {
         let breakdown = progress?(id)
         let row = Button {
             selectedFolderID = id
             showFolders = false
         } label: {
-            HStack {
+            HStack(spacing: AppSpacing.s) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(Color.appInk)
+                        .frame(width: setTile, height: setTile)
+                        .background(Color.appAccentSoft,
+                                    in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(name).foregroundStyle(Color.appInk)
                     if let breakdown {
@@ -321,7 +358,7 @@ struct FolderPicker: View {
     }
 
     private func reconcileSelection() {
-        if let selectedFolderID, !library.options.contains(where: { $0.id == selectedFolderID }) {
+        if let selectedFolderID, !selectableOptions.contains(where: { $0.id == selectedFolderID }) {
             self.selectedFolderID = nil
         }
     }
@@ -344,7 +381,7 @@ struct FolderPicker: View {
     }
 
     private func moveFolders(from source: IndexSet, to destination: Int) {
-        var ids = library.options.map(\.id)
+        var ids = library.userOptions.map(\.id)
         ids.move(fromOffsets: source, toOffset: destination)
         do {
             try library.reorder(ids: ids)

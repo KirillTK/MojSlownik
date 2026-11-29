@@ -246,6 +246,7 @@ jobs:
             selector: >-
               -only-testing:MojSlownikUITests/StudyProgressFlowTests
               -only-testing:MojSlownikUITests/StudyPlanFlowTests
+              -only-testing:MojSlownikUITests/CatalogFlowTests
           - name: dictionary
             selector: >-
               -only-testing:MojSlownikUITests
@@ -256,6 +257,7 @@ jobs:
               -skip-testing:MojSlownikUITests/AccountFlowTests
               -skip-testing:MojSlownikUITests/ScanAccessFlowTests
               -skip-testing:MojSlownikUITests/StudyProgressFlowTests
+              -skip-testing:MojSlownikUITests/CatalogFlowTests
               -skip-testing:MojSlownikUITests/StudyPlanFlowTests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -389,6 +391,12 @@ jobs:
 
       - name: Scan for Supabase secrets
         run: scripts/check-secrets.sh
+
+      - name: Check word catalog
+        run: scripts/check-catalog.sh
+
+      - name: Self-test the catalog check
+        run: scripts/test-check-catalog.sh
 
       - name: Apply migrations and run RLS tests
         run: scripts/test-db.sh "postgresql://postgres@localhost:5432/postgres"

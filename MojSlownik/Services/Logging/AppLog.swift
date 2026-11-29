@@ -38,6 +38,7 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case workspaceDeleted = "workspace.deleted"
     case workspaceRestored = "workspace.restored"
     case studyPlanChanged = "study_plan.changed"
+    case studyPlanTopicsChanged = "study_plan.topics_changed"
 
     /// Same pattern as the CHECK constraint on public.app_logs.event.
     static let serverPattern = #"^[a-z][a-z0-9_]{0,31}(\.[a-z][a-z0-9_]{0,31}){1,2}$"#
@@ -49,6 +50,7 @@ enum LogKey: String, CaseIterable, Sendable {
     case trigger, pulled, pushed, skipped, reason, relink
     case inFolder = "in_folder"
     case included
+    case known
     case targetLanguage = "target_language"
     case termLanguage = "term_language"
     case errorDomain = "error_domain"

@@ -6,6 +6,7 @@ struct AccountView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(SyncStore.self) private var sync
     @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(CatalogStore.self) private var catalog
     @State private var confirmingMerge = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
@@ -134,35 +135,21 @@ extension AccountView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityLabel(String(localized: "Study plan: \(pair.term.names.inline) – \(pair.translation.names.inline)"))
                     .accessibilityAddTraits(.isHeader)
-                NavigationLink {
-                    StudyPlanPerDayView()
-                } label: {
-                    HStack(spacing: AppSpacing.xs) {
-                        Text("Per day")
-                            .font(.body)
-                            .foregroundStyle(Color.appInk)
-                        Spacer(minLength: AppSpacing.xs)
-                        Text(value)
-                            .font(.subheadline)
-                            .monospacedDigit()
-                            .foregroundStyle(Color.subtleText)
-                            .multilineTextAlignment(.trailing)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.subtleText)
+                VStack(spacing: 0) {
+                    studyPlanRow(destination: { StudyPlanPerDayView() }, title: "Per day", value: value,
+                                 identifier: "studyPlanPerDay")
+                    if catalog.hasCatalog(pair) {
+                        Rectangle()
+                            .fill(Color.appBorder)
+                            .frame(height: 1)
+                            .padding(.leading, AppSpacing.m)
                             .accessibilityHidden(true)
+                        studyPlanRow(destination: { StudyPlanTopicsView() }, title: "Topics",
+                                     value: WorkspaceLabels.topicsValue(active.catalogTopics),
+                                     identifier: "studyPlanTopics")
                     }
-                    .padding(AppSpacing.m)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .cardStyle()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Per day")
-                .accessibilityValue(value)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityIdentifier("studyPlanPerDay")
                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                     Image(systemName: "info.circle")
                         .accessibilityHidden(true)
@@ -173,6 +160,45 @@ extension AccountView {
                 .foregroundStyle(Color.subtleText)
             }
         }
+    }
+
+    /// One row of the Study plan card: title, value and a chevron.
+    fileprivate func studyPlanRow<Destination: View>(destination: () -> Destination, title: LocalizedStringKey,
+                                                     value: String, identifier: String) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xxs))
+                : AnyLayout(HStackLayout(spacing: AppSpacing.xs))
+            HStack(spacing: AppSpacing.xs) {
+              layout {
+                Text(title)
+                    .font(.body)
+                    .foregroundStyle(Color.appInk)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+                Text(value)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.subtleText)
+                    .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+              }
+                if dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppSpacing.xs) }
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.subtleText)
+                    .accessibilityHidden(true)
+            }
+            .padding(AppSpacing.m)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(value)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(identifier)
     }
 
     /// Sync status and manual sync; the mismatch block when this iPhone is linked to another
@@ -304,6 +330,7 @@ extension AuthProvider {
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
         .environment(AppResources.preview.workspaces)
+        .environment(AppResources.preview.catalog)
 }
 
 #Preview("Signed in") {
@@ -311,4 +338,5 @@ extension AuthProvider {
     auth.start()
     return AccountView().environment(auth).environment(AppResources.preview.sync)
         .environment(AppResources.preview.workspaces)
+        .environment(AppResources.preview.catalog)
 }

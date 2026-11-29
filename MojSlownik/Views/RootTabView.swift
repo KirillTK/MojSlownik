@@ -107,6 +107,7 @@ private enum RootTab: Hashable {
         .environment(resources.workspaces)
         .environment(resources.folders)
         .environment(resources.vocabulary)
+        .environment(resources.catalog)
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
         .environment(resources.auth)

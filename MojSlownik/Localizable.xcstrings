@@ -86,6 +86,23 @@
       },
       "comment" : "Accessibility label of a category filter chip: topic name, number of words"
     },
+    "%@: %@ — %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ — %3$@, %4$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ — %3$@, %4$@"
+          }
+        }
+      },
+      "comment" : "VoiceOver label of the new-word card: header, term, translation, part of speech"
+    },
     "%lld" : {
       "localizations" : {
         "en" : {
@@ -438,6 +455,23 @@
       },
       "comment" : "Progress: completed of total"
     },
+    "%lld of %lld in dictionary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld in dictionary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld из %2$lld в словаре"
+          }
+        }
+      },
+      "comment" : "Topic row: words met of the topic total"
+    },
     "%lld of %lld learned" : {
       "localizations" : {
         "en" : {
@@ -594,6 +628,59 @@
         }
       },
       "comment" : "Today split capsule: reviews in today's plan"
+    },
+    "%lld topics" : {
+      "comment" : "Topic count",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld topic"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld topics"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тема"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld темы"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld тем"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld темы"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld words" : {
       "comment" : "Word count",
@@ -1842,6 +1929,22 @@
         }
       }
     },
+    "Couldn’t save the topics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the topics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить темы"
+          }
+        }
+      }
+    },
     "Couldn’t save the word" : {
       "localizations" : {
         "en" : {
@@ -2910,6 +3013,22 @@
         }
       }
     },
+    "I already know this" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already know this"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я уже знаю это"
+          }
+        }
+      }
+    },
     "In the dictionary · tap to delete" : {
       "localizations" : {
         "en" : {
@@ -3037,6 +3156,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Языки"
+          }
+        }
+      }
+    },
+    "Learn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учить"
           }
         }
       }
@@ -3381,6 +3516,22 @@
         }
       }
     },
+    "New words come from the selected topics first, then from the rest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New words come from the selected topics first, then from the rest."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые слова сначала берутся из выбранных тем, потом из остальных."
+          }
+        }
+      }
+    },
     "Next" : {
       "localizations" : {
         "en" : {
@@ -3579,6 +3730,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет повторений"
+          }
+        }
+      }
+    },
+    "No selection — all topics. Change it in Account › Topics." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No selection — all topics. Change it in Account › Topics."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без выбора — все темы. Изменить: Аккаунт › Темы."
           }
         }
       }
@@ -4652,6 +4819,23 @@
         }
       }
     },
+    "Sets · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наборы · %@"
+          }
+        }
+      },
+      "comment" : "Folder sheet section header: level, e.g. A1"
+    },
     "Sharp ear" : {
       "localizations" : {
         "en" : {
@@ -5371,6 +5555,22 @@
         }
       }
     },
+    "This folder is managed automatically" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is managed automatically"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта папка ведётся автоматически"
+          }
+        }
+      }
+    },
     "This is a goal, not a limit: you can always learn more. Scheduled reviews come on top." : {
       "localizations" : {
         "en" : {
@@ -5485,6 +5685,22 @@
         }
       },
       "comment" : "Word category label: topic name"
+    },
+    "Topics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темы"
+          }
+        }
+      }
     },
     "Total answers: %lld" : {
       "localizations" : {
@@ -5664,6 +5880,39 @@
         }
       }
     },
+    "Undo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Undo is available" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo is available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно отменить"
+          }
+        }
+      },
+      "comment" : "Spoken after the already-known banner appears"
+    },
     "Unlocked %@" : {
       "localizations" : {
         "en" : {
@@ -5713,6 +5962,22 @@
         }
       }
     },
+    "We’ll start new words with them. The rest come after." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We’ll start new words with them. The rest come after."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С них начнём новые слова. Потом пойдут остальные."
+          }
+        }
+      }
+    },
     "Which language are you learning?" : {
       "localizations" : {
         "en" : {
@@ -5725,6 +5990,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Какой язык вы учите?"
+          }
+        }
+      }
+    },
+    "Which topics interest you?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which topics interest you?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какие темы интересны?"
           }
         }
       }
@@ -5957,6 +6238,40 @@
       },
       "comment" : "Dictionary empty state title"
     },
+    "adjective" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "прилагательное"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
+    "adverb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adverb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "наречие"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
     "already chosen as the language you’re learning" : {
       "localizations" : {
         "en" : {
@@ -6041,6 +6356,40 @@
         }
       },
       "comment" : "Longest streak, shown after the unlocked count"
+    },
+    "by frequency" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by frequency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по частотности"
+          }
+        }
+      },
+      "comment" : "Subtitle of the All topics row"
+    },
+    "conjunction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conjunction"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "союз"
+          }
+        }
+      },
+      "comment" : "Part of speech"
     },
     "intensive" : {
       "localizations" : {
@@ -7147,6 +7496,74 @@
       },
       "comment" : "Progress legend: words never reviewed"
     },
+    "noun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "существительное"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
+    "numeral" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "numeral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "числительное"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
+    "other" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "other"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "другое"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
+    "phrase" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "phrase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "выражение"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
     "plus %lld points" : {
       "localizations" : {
         "en" : {
@@ -7199,6 +7616,40 @@
         }
       },
       "comment" : "Accessibility: points added by the unlocked achievement"
+    },
+    "preposition" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preposition"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "предлог"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
+    "pronoun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pronoun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "местоимение"
+          }
+        }
+      },
+      "comment" : "Part of speech"
     },
     "relaxed" : {
       "localizations" : {
@@ -7268,6 +7719,23 @@
       },
       "comment" : "Badge on the typical daily load"
     },
+    "verb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "глагол"
+          }
+        }
+      },
+      "comment" : "Part of speech"
+    },
     "will return with its words" : {
       "localizations" : {
         "en" : {
@@ -7316,6 +7784,23 @@
           }
         }
       }
+    },
+    "“%@” — already known" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” — already known"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ — уже знаете"
+          }
+        }
+      },
+      "comment" : "Undo banner: the term of the word marked as known"
     },
     "“Learned”: the word is reviewed every 21 days or less often. Intervals grow to about a month, so learned words come back about once a month." : {
       "localizations" : {

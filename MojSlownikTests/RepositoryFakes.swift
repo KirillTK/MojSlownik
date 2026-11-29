@@ -88,6 +88,7 @@ final class RecordingVocabularyRepository: VocabularyRepository {
         case deleteWord(UUID)
         case setMembership(UUID, UUID, Bool)
         case removeFromAllFolders(UUID)
+        case addCatalogWord(String, Bool)
         case ensureIdentity
     }
 
@@ -95,6 +96,7 @@ final class RecordingVocabularyRepository: VocabularyRepository {
     var toggleResult = true
     var nextError: Error?
     var identityResult: Result<UUID, Error> = .success(UUID())
+    var catalogResult: Result<CatalogAddResult, Error>?
 
     private func record(_ call: Call) throws {
         calls.append(call)
@@ -117,6 +119,12 @@ final class RecordingVocabularyRepository: VocabularyRepository {
 
     func changeCategory(_ category: WordCategory, entry: WordEntry, workspace: WorkspaceContext) throws {
         try record(.changeCategory(category, entry, workspace))
+    }
+
+    func addCatalogWord(_ entry: CatalogEntry, known: Bool, workspace: WorkspaceContext) throws -> CatalogAddResult {
+        try record(.addCatalogWord(entry.id, known))
+        guard let catalogResult else { throw RepositoryFakeError.forced }
+        return try catalogResult.get()
     }
 
     func setCategory(_ category: WordCategory, wordID: UUID) throws { try record(.setCategory(category, wordID)) }

@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "language": "uk",
+  "entries": [
+    {
+      "id": "good.adjective",
+      "gloss": "добрий",
+      "example": "Це добрий фільм."
+    },
+    {
+      "id": "thanks.phrase",
+      "gloss": "дякую",
+      "example": "Дякую за допомогу."
+    },
+    {
+      "id": "water.noun",
+      "gloss": "вода",
+      "example": "Я п'ю воду."
+    },
+    {
+      "id": "house.noun",
+      "gloss": "будинок",
+      "example": "Це наш будинок."
+    },
+    {
+      "id": "mother.noun",
+      "gloss": "мама",
+      "example": "Моя мама вдома."
+    },
+    {
+      "id": "eat.verb",
+      "gloss": "їсти",
+      "example": "Ми любимо їсти разом."
+    },
+    {
+      "id": "work.noun",
+      "gloss": "робота",
+      "example": "У мене багато роботи."
+    },
+    {
+      "id": "child.noun",
+      "gloss": "дитина",
+      "example": "Дитина спить."
+    },
+    {
+      "id": "city.noun",
+      "gloss": "місто",
+      "example": "Це велике місто."
+    },
+    {
+      "id": "bread.noun",
+      "gloss": "хліб",
+      "example": "Я купую хліб."
+    },
+    {
+      "id": "friend.noun",
+      "gloss": "друг",
+      "example": "Це мій друг."
+    },
+    {
+      "id": "book.noun",
+      "gloss": "книжка",
+      "example": "Я читаю книжку."
+    },
+    {
+      "id": "street.noun",
+      "gloss": "вулиця",
+      "example": "Ця вулиця довга."
+    },
+    {
+      "id": "father.noun",
+      "gloss": "тато",
+      "example": "Мій тато працює."
+    },
+    {
+      "id": "room.noun",
+      "gloss": "кімната",
+      "example": "Ця кімната маленька."
+    },
+    {
+      "id": "dog.noun",
+      "gloss": "собака",
+      "example": "Собака біжить додому."
+    },
+    {
+      "id": "cat.noun",
+      "gloss": "кіт",
+      "example": "Кіт сидить біля вікна."
+    },
+    {
+      "id": "sun.noun",
+      "gloss": "сонце",
+      "example": "Сонце світить."
+    },
+    {
+      "id": "table.noun",
+      "gloss": "стіл",
+      "example": "Книжка лежить на столі."
+    },
+    {
+      "id": "window.noun",
+      "gloss": "вікно",
+      "example": "Відчини вікно, будь ласка."
+    },
+    {
+      "id": "train.noun",
+      "gloss": "потяг",
+      "example": "Потяг їде швидко."
+    },
+    {
+      "id": "coffee.noun",
+      "gloss": "кава",
+      "example": "Вранці я п'ю каву."
+    },
+    {
+      "id": "milk.noun",
+      "gloss": "молоко",
+      "example": "Дитина п'є молоко."
+    },
+    {
+      "id": "apple.noun",
+      "gloss": "яблуко",
+      "example": "Я їм червоне яблуко."
+    },
+    {
+      "id": "kitchen.noun",
+      "gloss": "кухня",
+      "example": "Мама на кухні."
+    },
+    {
+      "id": "ticket.noun",
+      "gloss": "квиток",
+      "example": "Мені потрібен квиток."
+    },
+    {
+      "id": "doctor.noun",
+      "gloss": "лікар",
+      "example": "Лікар працює в лікарні."
+    }
+  ]
+}

@@ -30,7 +30,7 @@ final class UITestSupportTests: XCTestCase {
         // The UI-test E2ETestCase.Fixture enum mirrors these raw values.
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
-                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan"])
+                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -140,6 +140,44 @@ final class UITestSupportTests: XCTestCase {
             let folders = try container.mainContext.fetch(FetchDescriptor<WordFolder>())
             XCTAssertTrue(folders.allSatisfy { $0.workspaceID == WorkspaceID.legacy }, "\(fixture)")
         }
+    }
+
+    func testCatalogStartSeedsPolishRussianWithGoalFiveAndNothingElse() throws {
+        let container = try seeded(.catalogStart)
+        let workspaces = try container.mainContext.fetch(FetchDescriptor<Workspace>())
+        XCTAssertEqual(workspaces.map(\.id), [WorkspaceID.legacy])
+        XCTAssertEqual(workspaces.first?.dailyMinutes, 5)
+        XCTAssertEqual(try words(container).count, 0)
+        XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<WordFolder>()).count, 0)
+    }
+
+    func testParsesCatalogAndUndoSeconds() throws {
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.catalogKey: "sample"])?.catalog,
+                       .sample)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.catalogKey: "sample"])?.fixture,
+                       .empty, "a catalog alone implies .empty")
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.catalog,
+                       UITestCatalog.none, "the default is no catalog")
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.catalogKey: "huge"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownCatalog("huge"))
+        }
+        let env = { (value: String) in [UITestLaunchConfiguration.fixtureKey: "empty",
+                                        UITestLaunchConfiguration.undoSecondsKey: value] }
+        XCTAssertEqual(try UITestLaunchConfiguration.parse(env("120"))?.undoSeconds, 120)
+        for bad in ["0", "abc", "601", "-3"] {
+            XCTAssertThrowsError(try UITestLaunchConfiguration.parse(env(bad)), bad) {
+                XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .invalidUndoSeconds(bad))
+            }
+        }
+    }
+
+    func testSampleCatalogDecodesAndJoinsOnlyPolishRussian() throws {
+        let store = CatalogStore(source: UITestCatalog.sample.makeSource())
+        let joined = try XCTUnwrap(store.catalog(term: "pl", translation: "ru"))
+        XCTAssertEqual(joined.entries.map(\.term).prefix(2), ["woda", "dom"])
+        XCTAssertEqual(joined.entries.count, 7)
+        XCTAssertNil(store.catalog(term: "de", translation: "ru"))
+        XCTAssertFalse(CatalogStore(source: UITestCatalog.none.makeSource()).hasCatalog(.polishRussian))
     }
 
     func testFreshInstallSeedsNothingNotEvenAWorkspace() throws {

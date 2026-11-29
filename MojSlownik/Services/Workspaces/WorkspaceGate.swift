@@ -15,13 +15,18 @@ enum WorkspaceGatePhase: Equatable {
 
 /// Steps of the language wizard.
 enum WizardStep: Hashable {
-    case signIn, studied, translation, dailyLoad
+    case signIn, studied, translation, topics, dailyLoad
 }
 
 enum WorkspaceWizardSteps {
-    /// All four steps on first launch while signed out; otherwise the three after sign-in.
-    static func steps(offersSignIn: Bool) -> [WizardStep] {
-        offersSignIn ? [.signIn, .studied, .translation, .dailyLoad] : [.studied, .translation, .dailyLoad]
+    /// Sign-in (first launch while signed out only), the languages, the optional topics step (only
+    /// for a pair that has a word catalog) and the daily load.
+    static func steps(offersSignIn: Bool, includesTopics: Bool = false) -> [WizardStep] {
+        var steps: [WizardStep] = offersSignIn ? [.signIn] : []
+        steps += [.studied, .translation]
+        if includesTopics { steps.append(.topics) }
+        steps.append(.dailyLoad)
+        return steps
     }
 
     /// 1-based position of the step in `steps`.

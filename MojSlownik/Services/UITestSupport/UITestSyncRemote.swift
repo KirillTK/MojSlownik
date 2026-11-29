@@ -33,7 +33,7 @@ final class InMemorySyncRemote: SyncRemote {
                 id: record.id, userID: record.userID, termLanguage: record.termLanguage,
                 translationLanguage: record.translationLanguage, sortOrder: record.sortOrder,
                 createdAt: record.createdAt, updatedAt: updatedAt, deletedAt: record.deletedAt,
-                dailyMinutes: record.dailyMinutes)
+                dailyMinutes: record.dailyMinutes, catalogTopics: record.catalogTopics)
         }
 
         mutating func put(_ record: RemoteMembershipRecord, at clock: Date) {
@@ -58,7 +58,8 @@ final class InMemorySyncRemote: SyncRemote {
             folders[key] = RemoteFolderRecord(id: record.id, userID: record.userID,
                                               workspaceID: record.workspaceID, name: record.name,
                                               sortOrder: record.sortOrder, createdAt: record.createdAt,
-                                              updatedAt: updatedAt, deletedAt: record.deletedAt)
+                                              updatedAt: updatedAt, deletedAt: record.deletedAt,
+                                              catalogSet: record.catalogSet)
         }
     }
 
@@ -190,7 +191,8 @@ final class InMemorySyncRemote: SyncRemote {
             server.put(RemoteWorkspaceRecord(id: row.id, userID: row.userID, termLanguage: row.termLanguage,
                                              translationLanguage: row.translationLanguage,
                                              sortOrder: row.sortOrder, createdAt: row.createdAt, updatedAt: at,
-                                             deletedAt: row.deletedAt, dailyMinutes: row.dailyMinutes), at: at)
+                                             deletedAt: row.deletedAt, dailyMinutes: row.dailyMinutes,
+                                             catalogTopics: row.catalogTopics), at: at)
             if let stored = workspace(id: row.id, userID: row.userID) {
                 acks.append(RemoteAck(id: stored.id, updatedAt: stored.updatedAt))
             }
@@ -237,7 +239,8 @@ final class InMemorySyncRemote: SyncRemote {
         for row in rows {
             server.put(RemoteFolderRecord(id: row.id, userID: row.userID, workspaceID: row.workspaceID,
                                           name: row.name, sortOrder: row.sortOrder, createdAt: row.createdAt,
-                                          updatedAt: at, deletedAt: row.deletedAt), at: at)
+                                          updatedAt: at, deletedAt: row.deletedAt,
+                                          catalogSet: row.catalogSet), at: at)
             if let stored = folder(id: row.id, userID: row.userID) {
                 acks.append(RemoteAck(id: stored.id, updatedAt: stored.updatedAt))
             }
@@ -263,7 +266,7 @@ final class InMemorySyncRemote: SyncRemote {
                 consecutiveSoftMisses: row.consecutiveSoftMisses, lapseCount: row.lapseCount,
                 fsrsState: row.fsrsState, fsrsStability: row.fsrsStability,
                 fsrsDifficulty: row.fsrsDifficulty, fsrsLearningStep: row.fsrsLearningStep,
-                fsrsLastReview: row.fsrsLastReview), at: at)
+                fsrsLastReview: row.fsrsLastReview, catalogEntryID: row.catalogEntryID), at: at)
             if let stored = word(id: row.id, userID: row.userID) {
                 acks.append(RemoteAck(id: stored.id, updatedAt: stored.updatedAt))
             }
@@ -349,7 +352,8 @@ extension RemoteWordRecord {
             repetitions: repetitions, dueDate: dueDate, lastReviewGrade: lastReviewGrade,
             knowledgeTier: knowledgeTier, consecutiveSoftMisses: consecutiveSoftMisses,
             lapseCount: lapseCount, fsrsState: fsrsState, fsrsStability: fsrsStability,
-            fsrsDifficulty: fsrsDifficulty, fsrsLearningStep: fsrsLearningStep, fsrsLastReview: fsrsLastReview)
+            fsrsDifficulty: fsrsDifficulty, fsrsLearningStep: fsrsLearningStep, fsrsLastReview: fsrsLastReview,
+            catalogEntryID: catalogEntryID)
     }
 }
 

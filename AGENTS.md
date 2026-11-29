@@ -58,6 +58,8 @@ English. Code, comments, file names and project instructions are English.
 - Database: `scripts/test-db.sh <URL of an empty Postgres>` (CI does this in a container).
 - Pick `<device>` from `xcrun simctl list devices available`. If CommandLineTools is
   active, set DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer.
+- After changing catalog data (`MojSlownik/Resources/Catalog`) run `scripts/check-catalog.sh` (CI runs it and
+  its self-test `scripts/test-check-catalog.sh`).
 - After building, run `scripts/check-localization.sh <DerivedData>` (extracted string keys vs the
   catalog: no missing, no dead keys; CI runs it after the build).
 - Filter output: `| grep -E 'error:|warning:|SUCCEEDED|FAILED|Executed'`.

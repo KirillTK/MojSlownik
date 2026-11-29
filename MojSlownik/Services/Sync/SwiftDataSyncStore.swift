@@ -126,7 +126,8 @@ final class SwiftDataSyncStore {
                 let workspace = Workspace(termLanguageCode: remote.termLanguage,
                                           translationLanguageCode: remote.translationLanguage,
                                           sortOrder: remote.sortOrder, createdAt: remote.createdAt,
-                                          dailyMinutes: remote.dailyMinutes)
+                                          dailyMinutes: remote.dailyMinutes,
+                                          catalogTopicIDs: remote.catalogTopicIDs)
                 workspace.deletedAt = remote.deletedAt
                 stamp(workspace, remote.updatedAt)
                 context.insert(workspace)
@@ -136,6 +137,7 @@ final class SwiftDataSyncStore {
                 guard let workspace = local else { continue }
                 workspace.sortOrder = remote.sortOrder
                 workspace.dailyMinutes = remote.dailyMinutes
+                workspace.catalogTopicIDs = remote.catalogTopicIDs
                 workspace.deletedAt = remote.deletedAt
                 stamp(workspace, remote.updatedAt)
                 result.updated += 1
@@ -161,7 +163,8 @@ final class SwiftDataSyncStore {
         for folder in folders { byID[folder.id] = folder }
         var adoptable: [String: WordFolder] = [:]
         for folder in folders where folder.isActive && Self.isUnsynced(folder.serverUpdatedAt) {
-            let key = Self.folderKey(workspaceID: folder.effectiveWorkspaceID, name: folder.name)
+            let key = Self.folderKey(workspaceID: folder.effectiveWorkspaceID, name: folder.name,
+                                     catalogSet: folder.catalogSetRawValue)
             if adoptable[key] == nil { adoptable[key] = folder }
         }
         var memberships: [FolderMembership]?
@@ -175,11 +178,13 @@ final class SwiftDataSyncStore {
             let local = byID[remote.id]
             switch RemoteMergePolicy.decide(local: local?.localRecordState(linkedAt: linkedAt), remote: remote) {
             case .insert:
-                let key = Self.folderKey(workspaceID: remote.workspaceID, name: remote.name)
+                let key = Self.folderKey(workspaceID: remote.workspaceID, name: remote.name,
+                                         catalogSet: remote.catalogSet)
                 if let adopted = adoptable.removeValue(forKey: key) {
                     let oldID = adopted.id
                     adopted.id = remote.id
                     adopted.name = remote.name
+                    adopted.catalogSetRawValue = remote.catalogSet
                     adopted.workspaceID = remote.workspaceID
                     adopted.sortOrder = remote.sortOrder
                     adopted.deletedAt = nil
@@ -192,6 +197,7 @@ final class SwiftDataSyncStore {
                     let folder = WordFolder(name: remote.name)
                     folder.id = remote.id
                     folder.workspaceID = remote.workspaceID
+                    folder.catalogSetRawValue = remote.catalogSet
                     folder.sortOrder = remote.sortOrder
                     folder.createdAt = remote.createdAt
                     folder.deletedAt = nil
@@ -202,7 +208,15 @@ final class SwiftDataSyncStore {
                 }
             case .update:
                 guard let folder = local else { continue }
+                if remote.deletedAt != nil, !folder.isUserFolder, folder.isActive {
+                    // A system folder is never deleted by a remote tombstone: the next push writes it back.
+                    keepSetFolderActive(folder)
+                    result.updated += 1
+                    continue
+                }
                 folder.name = remote.name
+                // A pull never clears the set key of a local row.
+                if let set = remote.catalogSet { folder.catalogSetRawValue = set }
                 folder.sortOrder = remote.sortOrder
                 folder.deletedAt = remote.deletedAt
                 stamp(folder, remote.updatedAt)
@@ -210,6 +224,11 @@ final class SwiftDataSyncStore {
                 result.updated += 1
             case .softDelete(let at):
                 guard let folder = local else { continue }
+                if !folder.isUserFolder, folder.isActive {
+                    keepSetFolderActive(folder)
+                    result.softDeleted += 1
+                    continue
+                }
                 folder.deletedAt = at
                 stamp(folder, remote.updatedAt)
                 tombstone(folderID: remote.id, in: try loadMemberships())
@@ -260,7 +279,7 @@ final class SwiftDataSyncStore {
                         rekeyMemberships(word: oldID, to: remote.id, in: try loadMemberships(), context: context)
                         try rekeyReviewLogs(word: oldID, to: remote.id, context: context)
                     }
-                    apply(remote, to: adopted, pair: pair)
+                    apply(remote, to: adopted, pair: pair, keepsLocalCatalogLink: true)
                     adopted.uuid = remote.id
                     adopted.workspaceID = remote.workspaceID
                     markSynced(adopted, remote.updatedAt)
@@ -344,8 +363,9 @@ final class SwiftDataSyncStore {
         serverUpdatedAt == nil || serverUpdatedAt == relinkSentinel
     }
 
-    private static func folderKey(workspaceID: UUID, name: String) -> String {
-        workspaceID.uuidString + "\u{1F}" + FolderStore.nameKey(name)
+    /// A set key is part of the key, so a user folder is never adopted as a set or the reverse.
+    private static func folderKey(workspaceID: UUID, name: String, catalogSet: String?) -> String {
+        workspaceID.uuidString + "\u{1F}" + (catalogSet ?? "") + "\u{1F}" + FolderStore.nameKey(name)
     }
 
     private static func wordKey(workspaceID: UUID, pair: String) -> String {
@@ -359,8 +379,11 @@ final class SwiftDataSyncStore {
     }
 
     /// Remote content onto a local word (text keeps the per-language case rule).
-    private func apply(_ remote: ValidatedRemoteWord, to word: Word, pair: (term: String, translation: String)) {
+    private func apply(_ remote: ValidatedRemoteWord, to word: Word, pair: (term: String, translation: String),
+                       keepsLocalCatalogLink: Bool = false) {
         let now = self.now()
+        // An adopted local word keeps its own catalog link when the server row has none.
+        if remote.catalogEntryID != nil || !keepsLocalCatalogLink { word.catalogEntryID = remote.catalogEntryID }
         word.term = LanguageCodes.storedForm(remote.term, language: pair.term)
         word.translation = LanguageCodes.storedForm(remote.translation, language: pair.translation)
         word.categoryRawValue = remote.category.rawValue
@@ -389,6 +412,13 @@ final class SwiftDataSyncStore {
     private func markSynced(_ word: Word, _ serverTime: Date) {
         word.updatedAt = serverTime
         word.serverUpdatedAt = serverTime
+    }
+
+    /// A remote tombstone of an auto set folder is ignored: the row stays active and becomes dirty
+    /// (`updatedAt = now`), so the next push writes `deleted_at = null` back. Memberships and words
+    /// are untouched.
+    private func keepSetFolderActive(_ folder: WordFolder) {
+        folder.updatedAt = now()
     }
 
     private func stamp(_ folder: WordFolder, _ serverTime: Date) {
@@ -484,7 +514,7 @@ final class SwiftDataSyncStore {
                 id: workspace.id, userID: ownerID, termLanguage: workspace.termLanguageCode,
                 translationLanguage: workspace.translationLanguageCode, sortOrder: workspace.sortOrder,
                 createdAt: workspace.createdAt, updatedAt: now, deletedAt: workspace.deletedAt,
-                dailyMinutes: workspace.dailyMinutes)
+                dailyMinutes: workspace.dailyMinutes, catalogTopics: workspace.catalogTopicIDs)
             do {
                 let valid = try RemoteRecordValidator.validate(record, ownerID: ownerID, now: now)
                 batch.rows.append(PendingRow(
@@ -493,7 +523,7 @@ final class SwiftDataSyncStore {
                         id: valid.id, userID: ownerID, termLanguage: valid.termLanguage,
                         translationLanguage: valid.translationLanguage, sortOrder: valid.sortOrder,
                         createdAt: valid.createdAt, deletedAt: valid.deletedAt,
-                        dailyMinutes: valid.dailyMinutes)))
+                        dailyMinutes: valid.dailyMinutes, catalogTopics: valid.catalogTopicIDs)))
             } catch {
                 batch.invalid[Self.reason(for: error), default: 0] += 1
             }
@@ -511,14 +541,16 @@ final class SwiftDataSyncStore {
         for folder in folders {
             let record = RemoteFolderRecord(id: folder.id, userID: ownerID, workspaceID: folder.effectiveWorkspaceID,
                                             name: folder.name, sortOrder: folder.sortOrder,
-                                            createdAt: folder.createdAt, updatedAt: now, deletedAt: folder.deletedAt)
+                                            createdAt: folder.createdAt, updatedAt: now, deletedAt: folder.deletedAt,
+                                            catalogSet: folder.catalogSetRawValue)
             do {
                 let valid = try RemoteRecordValidator.validate(record, ownerID: ownerID, known: known, now: now)
                 batch.rows.append(PendingRow(
                     id: folder.id, snapshot: folder.lastModifiedAt,
                     payload: RemoteFolderUpsert(id: valid.id, userID: ownerID, workspaceID: valid.workspaceID,
                                                 name: valid.name, sortOrder: valid.sortOrder,
-                                                createdAt: valid.createdAt, deletedAt: valid.deletedAt)))
+                                                createdAt: valid.createdAt, deletedAt: valid.deletedAt,
+                                                catalogSet: valid.catalogSet)))
             } catch {
                 batch.invalid[Self.reason(for: error), default: 0] += 1
             }
@@ -563,7 +595,8 @@ final class SwiftDataSyncStore {
                 consecutiveSoftMisses: max(0, word.consecutiveSoftMisses),
                 lapseCount: max(0, word.lapseCount),
                 fsrsState: memory.state, fsrsStability: memory.stability, fsrsDifficulty: memory.difficulty,
-                fsrsLearningStep: memory.learningStep, fsrsLastReview: memory.lastReviewedAt)
+                fsrsLearningStep: memory.learningStep, fsrsLastReview: memory.lastReviewedAt,
+                catalogEntryID: word.catalogEntryID)
             do {
                 let valid = try RemoteRecordValidator.validate(record, ownerID: ownerID, known: known, now: now)
                 batch.rows.append(PendingRow(
@@ -578,7 +611,7 @@ final class SwiftDataSyncStore {
                         consecutiveSoftMisses: valid.consecutiveSoftMisses, lapseCount: valid.lapseCount,
                         fsrsState: record.fsrsState, fsrsStability: record.fsrsStability,
                         fsrsDifficulty: record.fsrsDifficulty, fsrsLearningStep: record.fsrsLearningStep ?? 0,
-                        fsrsLastReview: record.fsrsLastReview)))
+                        fsrsLastReview: record.fsrsLastReview, catalogEntryID: valid.catalogEntryID)))
             } catch {
                 batch.invalid[Self.reason(for: error), default: 0] += 1
             }
@@ -727,6 +760,7 @@ final class SwiftDataSyncStore {
         case .unknownReference: "unknown_reference"
         case .invalidDate: "invalid_date"
         case .invalidSchedule: "invalid_schedule"
+        case .invalidCatalogEntry: "catalog_entry"
         case nil: "invalid_row"
         }
     }

@@ -8,6 +8,8 @@ struct TodayView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(DailyStudyStore.self) private var dailyStudy
     @Environment(AchievementStore.self) private var achievements
+    @Environment(FolderLibraryStore.self) private var folders
+    @Environment(CatalogStore.self) private var catalog
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,10 +32,21 @@ struct TodayView: View {
                 let now = max(timeline.date, refreshDate)
                 let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes,
                                                              words: allWords, now: now)
-                let progress = dailyStudy.progress(for: words, plannedNewWords: planned, now: now)
-                let hasExtraNewWords = planned != nil && progress.remaining == 0
-                    && dailyStudy.hasExtraNewWords(for: words, plannedNewWords: planned, now: now)
-                let split = dailyStudy.planSplit(for: words, plannedNewWords: planned, now: now)
+                // Catalog entries fill the plan's open new-word slots (whole workspace only).
+                let slots = selectedFolderID == nil
+                    ? dailyStudy.catalogSlots(for: allWords, plannedNewWords: planned, now: now) : 0
+                let candidates = selectedFolderID == nil
+                    ? workspaces.active.map {
+                        catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: slots + 1)
+                    } ?? [] : []
+                let catalogCount = min(slots, candidates.count)
+                let progress = dailyStudy.progress(for: words, plannedNewWords: planned,
+                                                   catalogNewWords: catalogCount, now: now)
+                let hasExtraNewWords = dailyStudy.offersKeepGoing(
+                    for: words, plannedNewWords: planned, catalogNewWords: catalogCount,
+                    catalogHasMoreBeyondPlan: selectedFolderID == nil && candidates.count > slots, now: now)
+                let split = dailyStudy.planSplit(for: words, plannedNewWords: planned,
+                                                 catalogNewWords: catalogCount, now: now)
                 let breakdown = StudyProgress.breakdown(words)
                 let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
                 let hardWordCount = StudyProgress.hardWords(words).count
@@ -44,23 +57,30 @@ struct TodayView: View {
                             .foregroundStyle(Color.appInk)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("todayTitle")
-                        if allWords.isEmpty {
+                        if allWords.isEmpty && catalogCount == 0 {
                             emptyDayCard
                             TodayActionRow(icon: "plus", title: "Add a word manually",
                                            subtitle: "The translation fills in by itself",
                                            identifier: "todayAddManuallyRow") { showAddSheet = true }
                         } else {
-                            FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
-                                         progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) })
-                            todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords)
+                            // Day 1 with a catalog: the plan card and the camera card only.
+                            if !allWords.isEmpty {
+                                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
+                                             progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
+                                             showsSets: true)
+                            }
+                            todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords,
+                                      catalogCount: catalogCount)
                             TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
                                            identifier: "todayCameraCard") { openScanner() }
-                            if !words.isEmpty {
-                                StudyProgressCard(breakdown: breakdown, forecast: forecast,
-                                                  hardWordCount: hardWordCount, folderID: selectedFolderID)
+                            if !allWords.isEmpty {
+                                if !words.isEmpty {
+                                    StudyProgressCard(breakdown: breakdown, forecast: forecast,
+                                                      hardWordCount: hardWordCount, folderID: selectedFolderID)
+                                }
+                                modeList
                             }
-                            modeList
                         }
                         achievementsRow(now: now)
                     }
@@ -78,7 +98,7 @@ struct TodayView: View {
             .workspaceTitleMenu(words: storedAllWords)
             .accountToolbarButton()
             .sheet(isPresented: $showAddSheet) {
-                AddWordView(initialFolderID: selectedFolderID, pair: workspaces.pair,
+                AddWordView(initialFolderID: userFolderSelection, pair: workspaces.pair,
                             inputSide: workspaces.activeInputSide)
             }
             .onChange(of: workspaces.activeID) {
@@ -91,6 +111,11 @@ struct TodayView: View {
             }
         }
         .tint(.appAccentText)
+    }
+
+    /// The selected folder when it is a user folder; a set folder is never a manual target.
+    private var userFolderSelection: UUID? {
+        folders.userOptions.contains { $0.id == selectedFolderID } ? selectedFolderID : nil
     }
 
     private func refreshClock() {
@@ -109,7 +134,7 @@ struct TodayView: View {
     }
 
     private func todayHero(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
-                           keepGoing: Bool) -> some View {
+                           keepGoing: Bool, catalogCount: Int) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
@@ -131,7 +156,7 @@ struct TodayView: View {
                 .accessibilityLabel("Reviewed today")
                 .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
                 .accessibilityIdentifier("todayProgress")
-            practiceButton(progress: progress, keepGoing: keepGoing)
+            practiceButton(progress: progress, split: split, keepGoing: keepGoing, catalogCount: catalogCount)
         }
         .foregroundStyle(Color.appOnAccent)
         .padding(AppSpacing.m)
@@ -228,16 +253,23 @@ struct TodayView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func practiceButton(progress: DailyStudyStore.Summary, keepGoing: Bool) -> some View {
-        NavigationLink {
+    private func practiceButton(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
+                                keepGoing: Bool, catalogCount: Int) -> some View {
+        // Only new words remain and nothing is done yet: "Start" without a count.
+        let startsNewWordsOnly = progress.remaining > 0 && progress.completed == 0 && split.reviews == 0
+        return NavigationLink {
             FlashcardsView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .review)
         } label: {
-            Text(progress.remaining > 0
-                 ? progress.completed == 0 ? "Start review · \(progress.remaining)" : "Continue · \(progress.remaining)"
-                 : keepGoing ? "Learn more" : "Free practice")
+            if startsNewWordsOnly {
+                Text("Start")
+            } else {
+                Text(progress.remaining > 0
+                     ? progress.completed == 0 ? "Start review · \(progress.remaining)" : "Continue · \(progress.remaining)"
+                     : keepGoing ? "Learn more" : "Free practice")
+            }
         }
         .buttonStyle(PrimaryButtonStyle(kind: .inverse))
-        .disabled(words.isEmpty)
+        .disabled(words.isEmpty && catalogCount == 0)
         .accessibilityHint(progress.remaining > 0 ? "Open flashcards for review"
                            : keepGoing ? "Learn more new words" : "Practice up to ten random words")
         .accessibilityIdentifier("practiceStartButton")
@@ -436,6 +468,7 @@ private struct ModeRow: View {
         .environment(resources.workspaces)
         .environment(resources.folders)
         .environment(resources.vocabulary)
+        .environment(resources.catalog)
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
 }

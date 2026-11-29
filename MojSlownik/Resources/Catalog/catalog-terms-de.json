@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "language": "de",
+  "entries": [
+    {
+      "id": "good.adjective",
+      "term": "gut",
+      "example": "Das ist ein guter Film."
+    },
+    {
+      "id": "thanks.phrase",
+      "term": "danke",
+      "example": "Danke für die Hilfe."
+    },
+    {
+      "id": "water.noun",
+      "term": "das Wasser",
+      "example": "Ich trinke Wasser."
+    },
+    {
+      "id": "house.noun",
+      "term": "das Haus",
+      "example": "Das ist unser Haus."
+    },
+    {
+      "id": "mother.noun",
+      "term": "die Mutter",
+      "example": "Meine Mutter ist zu Hause."
+    },
+    {
+      "id": "eat.verb",
+      "term": "essen",
+      "example": "Wir essen gern zusammen."
+    },
+    {
+      "id": "work.noun",
+      "term": "die Arbeit",
+      "example": "Ich habe viel Arbeit."
+    },
+    {
+      "id": "child.noun",
+      "term": "das Kind",
+      "example": "Das Kind schläft."
+    },
+    {
+      "id": "city.noun",
+      "term": "die Stadt",
+      "example": "Das ist eine große Stadt."
+    },
+    {
+      "id": "bread.noun",
+      "term": "das Brot",
+      "example": "Ich kaufe Brot."
+    },
+    {
+      "id": "friend.noun",
+      "term": "der Freund",
+      "example": "Das ist mein Freund."
+    },
+    {
+      "id": "book.noun",
+      "term": "das Buch",
+      "example": "Ich lese ein Buch."
+    },
+    {
+      "id": "street.noun",
+      "term": "die Straße",
+      "example": "Diese Straße ist lang."
+    },
+    {
+      "id": "father.noun",
+      "term": "der Vater",
+      "example": "Mein Vater arbeitet."
+    },
+    {
+      "id": "room.noun",
+      "term": "das Zimmer",
+      "example": "Das Zimmer ist klein."
+    },
+    {
+      "id": "dog.noun",
+      "term": "der Hund",
+      "example": "Der Hund läuft nach Hause."
+    },
+    {
+      "id": "cat.noun",
+      "term": "die Katze",
+      "example": "Die Katze sitzt am Fenster."
+    },
+    {
+      "id": "sun.noun",
+      "term": "die Sonne",
+      "example": "Die Sonne scheint."
+    },
+    {
+      "id": "table.noun",
+      "term": "der Tisch",
+      "example": "Das Buch liegt auf dem Tisch."
+    },
+    {
+      "id": "window.noun",
+      "term": "das Fenster",
+      "example": "Öffne bitte das Fenster."
+    },
+    {
+      "id": "train.noun",
+      "term": "der Zug",
+      "example": "Der Zug fährt schnell."
+    },
+    {
+      "id": "coffee.noun",
+      "term": "der Kaffee",
+      "example": "Morgens trinke ich Kaffee."
+    },
+    {
+      "id": "milk.noun",
+      "term": "die Milch",
+      "example": "Das Kind trinkt Milch."
+    },
+    {
+      "id": "apple.noun",
+      "term": "der Apfel",
+      "example": "Ich esse einen roten Apfel."
+    },
+    {
+      "id": "kitchen.noun",
+      "term": "die Küche",
+      "example": "Die Mutter ist in der Küche."
+    },
+    {
+      "id": "ticket.noun",
+      "term": "die Fahrkarte",
+      "example": "Ich brauche eine Fahrkarte."
+    },
+    {
+      "id": "doctor.noun",
+      "term": "der Arzt",
+      "example": "Der Arzt arbeitet im Krankenhaus."
+    }
+  ]
+}

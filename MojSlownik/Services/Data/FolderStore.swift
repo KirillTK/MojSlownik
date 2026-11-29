@@ -9,6 +9,8 @@ enum FolderStore {
         case missingFolder
         case missingWord
         case invalidOrder
+        /// An auto "Sets" folder: filled by the catalog only, never renamed, deleted or edited by hand.
+        case setFolderManaged
 
         var errorDescription: String? {
             switch self {
@@ -17,6 +19,7 @@ enum FolderStore {
             case .missingFolder: String(localized: "The folder no longer exists")
             case .missingWord: String(localized: "The word no longer exists")
             case .invalidOrder: String(localized: "Couldn’t change the order of folders")
+            case .setFolderManaged: String(localized: "This folder is managed automatically")
             }
         }
     }
@@ -31,7 +34,7 @@ enum FolderStore {
     static func create(name: String, workspaceID: UUID, context: ModelContext,
                        now: Date = .now) throws -> WordFolder {
         let name = try validatedName(name, excluding: nil, workspaceID: workspaceID, context: context)
-        let folders = try scoped(context, workspaceID: workspaceID)
+        let folders = try scoped(context, workspaceID: workspaceID).filter(\.isUserFolder)
         let folder = WordFolder(name: name)
         folder.workspaceID = workspaceID
         folder.createdAt = now
@@ -52,6 +55,7 @@ enum FolderStore {
         guard let folder = folders.first(where: { $0.id == id }) else {
             throw StoreError.missingFolder
         }
+        guard folder.isUserFolder else { throw StoreError.setFolderManaged }
         let normalizedName = try validatedName(name, excluding: id, workspaceID: folder.effectiveWorkspaceID,
                                                context: context)
         guard normalizedName != folder.name else { return }
@@ -70,7 +74,8 @@ enum FolderStore {
     static func reorder(ids: [UUID], workspaceID: UUID, container: ModelContainer, now: Date = .now) throws {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        let folders = try scoped(context, workspaceID: workspaceID)
+        // Auto "Sets" folders take no part in the order.
+        let folders = try scoped(context, workspaceID: workspaceID).filter(\.isUserFolder)
         let currentIDs = Set(folders.map(\.id))
         guard ids.count == folders.count, Set(ids).count == ids.count, Set(ids) == currentIDs else {
             throw StoreError.invalidOrder
@@ -98,12 +103,19 @@ enum FolderStore {
         WorkspaceScope.folders(try context.fetch(FetchDescriptor<WordFolder>()), workspaceID: workspaceID)
     }
 
+    /// User folders by `sortOrder`, then the auto "Sets" folders by level and topic order. A set
+    /// this build cannot read (a newer topic) is kept in storage but not listed.
     static func folders(in context: ModelContext, workspaceID: UUID) throws -> [WordFolder] {
-        try scoped(context, workspaceID: workspaceID).sorted { lhs, rhs in
+        let all = try scoped(context, workspaceID: workspaceID)
+        let user = all.filter(\.isUserFolder).sorted { lhs, rhs in
             if lhs.sortOrder != rhs.sortOrder { return lhs.sortOrder < rhs.sortOrder }
             if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
             return lhs.id.uuidString < rhs.id.uuidString
         }
+        let sets = all.compactMap { folder in folder.catalogSet.map { (folder, $0) } }
+            .sorted { CatalogSetKey.isOrderedBefore($0.1, $1.1) }
+            .map(\.0)
+        return user + sets
     }
 
     static func nameKey(_ name: String) -> String {
@@ -117,7 +129,7 @@ enum FolderStore {
 
     private static func validatedName(_ name: String, excluding id: UUID?, workspaceID: UUID,
                                       context: ModelContext) throws -> String {
-        let folders = try scoped(context, workspaceID: workspaceID)
+        let folders = try scoped(context, workspaceID: workspaceID).filter(\.isUserFolder)
         return try validatedName(name, excluding: id, existing: folders.map { FolderRecord(id: $0.id, name: $0.name) })
     }
 
@@ -137,6 +149,9 @@ enum FolderStore {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         let folders = try context.fetch(FetchDescriptor<WordFolder>()).filter(\.isActive)
+        guard !folders.contains(where: { $0.id == id && !$0.isUserFolder }) else {
+            throw StoreError.setFolderManaged
+        }
         for folder in folders where folder.id == id { folder.markDeleted(now: now) }
         for membership in try context.fetch(FetchDescriptor<FolderMembership>())
         where membership.folderID == id && membership.isActive {
@@ -159,7 +174,7 @@ enum FolderStore {
             throw StoreError.missingWord
         }
         guard let uuid = word.uuid else { throw RepositoryError.missingIdentity }
-        try requireFolder(folderID, in: context, workspaceID: word.effectiveWorkspaceID)
+        try requireUserFolder(folderID, in: context, workspaceID: word.effectiveWorkspaceID)
         var undo = MembershipUndo()
         let memberships = try context.fetch(FetchDescriptor<FolderMembership>())
         setMembership(wordID: uuid, folderID: folderID, workspaceID: word.effectiveWorkspaceID,
@@ -175,8 +190,12 @@ enum FolderStore {
         }
         guard let uuid = word.uuid else { throw RepositoryError.missingIdentity }
         var undo = MembershipUndo()
-        tombstoneMemberships(ofWord: uuid, among: try context.fetch(FetchDescriptor<FolderMembership>()),
-                             now: now, undo: &undo)
+        // Memberships of auto "Sets" folders stay: only the catalog changes them.
+        let setFolderIDs = Set(try context.fetch(FetchDescriptor<WordFolder>())
+            .filter { !$0.isUserFolder }.map(\.id))
+        let memberships = try context.fetch(FetchDescriptor<FolderMembership>())
+            .filter { !setFolderIDs.contains($0.folderID) }
+        tombstoneMemberships(ofWord: uuid, among: memberships, now: now, undo: &undo)
         try saveMembership(context, undo: undo)
     }
 
@@ -246,6 +265,14 @@ enum FolderStore {
         guard try scoped(context, workspaceID: workspaceID).contains(where: { $0.id == id }) else {
             throw StoreError.missingFolder
         }
+    }
+
+    /// Like `requireFolder`, and refuses an auto "Sets" folder (manual paths only).
+    static func requireUserFolder(_ id: UUID, in context: ModelContext, workspaceID: UUID) throws {
+        guard let folder = try scoped(context, workspaceID: workspaceID).first(where: { $0.id == id }) else {
+            throw StoreError.missingFolder
+        }
+        guard folder.isUserFolder else { throw StoreError.setFolderManaged }
     }
 
     private static func save(_ context: ModelContext) throws {

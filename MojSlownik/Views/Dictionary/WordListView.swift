@@ -95,7 +95,8 @@ struct WordListView: View {
             .workspaceTitleMenu(words: storedWords)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    if selectedFolderID != nil {
+                    // A set folder is a system folder: it cannot be deleted.
+                    if selectedFolderID != nil, folderLibrary.userOptions.contains(where: { $0.id == selectedFolderID }) {
                         Button("Delete folder", systemImage: "folder.badge.minus") { showDeleteFolder = true }
                     }
                 }
@@ -114,7 +115,8 @@ struct WordListView: View {
             .errorAlert(title: "Couldn’t change the folder", error: $folderError)
             .errorAlert(title: "Couldn’t delete the word", error: $deletionError)
             .sheet(isPresented: $showAddSheet) {
-                AddWordView(initialFolderID: selectedFolderID, pair: workspaces.pair,
+                AddWordView(initialFolderID: folderLibrary.userOptions.contains { $0.id == selectedFolderID }
+                                ? selectedFolderID : nil, pair: workspaces.pair,
                            inputSide: workspaces.activeInputSide)
             }
             .onChange(of: workspaces.activeID) {
@@ -131,7 +133,7 @@ struct WordListView: View {
     private var categoryFilters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppSpacing.xs) {
-                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true)
+                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true, showsSets: true)
                 Rectangle()
                     .fill(Color.appBorder)
                     .frame(width: 1, height: 24)
@@ -318,9 +320,12 @@ private struct WordRow: View {
 
     @ViewBuilder
     private var folderMenu: some View {
-        if !folderLibrary.options.isEmpty {
+        // Only user folders: set folders are filled by the catalog and never edited by hand.
+        let userFolders = folderLibrary.userOptions
+        let userFolderIDs = folderIDs.intersection(userFolders.map(\.id))
+        if !userFolders.isEmpty {
             Menu {
-                if !folderIDs.isEmpty {
+                if !userFolderIDs.isEmpty {
                     Button(role: .destructive) {
                         do {
                             try vocabulary.removeFromAllFolders(word)
@@ -329,8 +334,8 @@ private struct WordRow: View {
                         Label("Remove from all folders", systemImage: "folder.badge.minus")
                     }
                 }
-                ForEach(folderLibrary.options) { folder in
-                    let included = folderIDs.contains(folder.id)
+                ForEach(userFolders) { folder in
+                    let included = userFolderIDs.contains(folder.id)
                     Button {
                         do {
                             try vocabulary.setMembership(of: word, folderID: folder.id, included: !included)
@@ -340,7 +345,7 @@ private struct WordRow: View {
                     }
                 }
             } label: {
-                Image(systemName: folderIDs.isEmpty ? "folder.badge.plus" : "folder")
+                Image(systemName: userFolderIDs.isEmpty ? "folder.badge.plus" : "folder")
                     .font(.body)
                     .fontWeight(.medium)
                     .foregroundStyle(Color.appInk)

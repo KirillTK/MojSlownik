@@ -10,6 +10,10 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let syncKey = "UITEST_SYNC"
     /// Simulates a launch from a Home Screen quick action (`QuickAction` raw value).
     static let quickActionKey = "UITEST_QUICK_ACTION"
+    /// The bundled catalog source: `none` (default) or `sample` (see `UITestCatalog`).
+    static let catalogKey = "UITEST_CATALOG"
+    /// Length of the "I already know this" undo window in seconds (1...600).
+    static let undoSecondsKey = "UITEST_UNDO_SECONDS"
     static let defaultsSuite = "MojSlownik.UITest"
 
     let fixture: UITestFixture
@@ -17,12 +21,16 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var auth: UITestAuthState = .signedOut
     var sync: UITestSyncState = .empty
     var quickAction: QuickAction?
+    var catalog: UITestCatalog = .none
+    var undoSeconds: Int?
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
         case unknownAuthState(String)
         case unknownSyncState(String)
         case unknownQuickAction(String)
+        case unknownCatalog(String)
+        case invalidUndoSeconds(String)
 
         var errorDescription: String? {
             switch self {
@@ -35,6 +43,11 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownQuickAction(let name):
                 let known = QuickAction.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_QUICK_ACTION '\(name)'. Known: \(known)"
+            case .unknownCatalog(let name):
+                let known = UITestCatalog.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_CATALOG '\(name)'. Known: \(known)"
+            case .invalidUndoSeconds(let value):
+                return "Invalid UITEST_UNDO_SECONDS '\(value)'. Use a whole number from 1 to 600"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -50,8 +63,22 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let authName = environment[authKey].flatMap { $0.isEmpty ? nil : $0 }
         let syncName = environment[syncKey].flatMap { $0.isEmpty ? nil : $0 }
         let quickActionName = environment[quickActionKey].flatMap { $0.isEmpty ? nil : $0 }
+        let catalogName = environment[catalogKey].flatMap { $0.isEmpty ? nil : $0 }
+        let undoSecondsText = environment[undoSecondsKey].flatMap { $0.isEmpty ? nil : $0 }
         guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
-                || quickActionName != nil else { return nil }
+                || quickActionName != nil || catalogName != nil || undoSecondsText != nil else { return nil }
+        var catalog = UITestCatalog.none
+        if let catalogName {
+            guard let known = UITestCatalog(rawValue: catalogName) else { throw ParseError.unknownCatalog(catalogName) }
+            catalog = known
+        }
+        var undoSeconds: Int?
+        if let undoSecondsText {
+            guard let seconds = Int(undoSecondsText), (1...600).contains(seconds) else {
+                throw ParseError.invalidUndoSeconds(undoSecondsText)
+            }
+            undoSeconds = seconds
+        }
         var auth = UITestAuthState.signedOut
         if let authName {
             guard let known = UITestAuthState(rawValue: authName) else {
@@ -83,7 +110,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             fixture = .empty
         }
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
-                                         quickAction: quickAction)
+                                         quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds)
     }
 
     /// Cached for non-throwing call sites (Translator, WordListView). App launch calls
