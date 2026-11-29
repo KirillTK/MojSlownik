@@ -76,4 +76,18 @@ final class CatalogPlannerTests: XCTestCase {
         XCTAssertEqual(CatalogPlanner.metCount(catalog, topic: .food, presence: deleted), 0,
                        "only active words count as met")
     }
+
+    func testNextWithASetReturnsOnlyThatSetsAvailableEntries() {
+        let food = CatalogSetKey(level: .a1, topic: .food)
+        XCTAssertEqual(ids(CatalogPlanner.next(catalog, presence: .init(), topics: [.home], set: food, limit: 10)),
+                       ["a", "c"], "topic preference does not matter inside one set")
+        let presence = CatalogPlanner.presence(
+            workspaceWords: [catalogWord("zz", entryID: "a"), catalogWord("yy", entryID: "c", deleted: true)],
+            termCode: "pl")
+        XCTAssertEqual(ids(CatalogPlanner.next(catalog, presence: presence, topics: [], set: food, limit: 10)), [],
+                       "met and deleted entries stay blocked")
+        XCTAssertEqual(ids(CatalogPlanner.next(catalog, presence: .init(), topics: [], excluding: ["a"], set: food,
+                                               limit: 10)), ["c"])
+        XCTAssertEqual(ids(CatalogPlanner.next(catalog, presence: .init(), topics: [], set: food, limit: 1)), ["a"])
+    }
 }

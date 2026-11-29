@@ -43,11 +43,8 @@ struct StudyProgressCard: View {
 
     private var summary: some View {
         VStack(spacing: AppSpacing.s) {
-            ProgressSegmentsBar(segments: [
-                .init(id: "learned", value: breakdown.learned, color: .appMastery),
-                .init(id: "learning", value: breakdown.learning, color: .appLearning),
-                .init(id: "new", value: breakdown.new, color: .appRingTrack)
-            ], height: barHeight)
+            ProgressSegmentsBar(segments: ProgressSegmentsBar.Segment.knowledge(learned: breakdown.learned, learning: breakdown.learning,
+                                                     new: breakdown.new), height: barHeight)
             let layout = isAX
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: AppSpacing.xs))

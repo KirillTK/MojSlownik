@@ -70,10 +70,10 @@ final class DailyStudyStore {
     /// not-due word the schedule is left alone.
     ///
     /// `catalogNewWords` are catalog entries still to be introduced: each is one more remaining new word.
-    func progress(for words: [Word], plannedNewWords: Int? = nil, catalogNewWords: Int = 0,
-                  now: Date = .now) -> Summary {
+    func progress(for words: [Word], plannedNewWords: Int? = nil, quota: DailyPlan.NewWordQuota? = nil,
+                  catalogNewWords: Int = 0, now: Date = .now) -> Summary {
         let words = words.filter(\.isActive)
-        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now).count
+        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, quota: quota, now: now).count
             + max(0, catalogNewWords)
         return Summary(completed: completedWords(in: words, now: now).count, remaining: remaining)
     }
@@ -83,13 +83,13 @@ final class DailyStudyStore {
     /// (`DailyPlan.isNew`), so a new word that got "Again" stays new for the rest of the day.
     /// Every other word counts as a review, and `reviews + newWords == progress(...).total`.
     /// `catalogNewWords` count as new words of the plan.
-    func planSplit(for words: [Word], plannedNewWords: Int? = nil, catalogNewWords: Int = 0,
-                   now: Date = .now) -> PlanSplit {
+    func planSplit(for words: [Word], plannedNewWords: Int? = nil, quota: DailyPlan.NewWordQuota? = nil,
+                   catalogNewWords: Int = 0, now: Date = .now) -> PlanSplit {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
         let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
-        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+        let remaining = reviewWords(for: words, plannedNewWords: plannedNewWords, quota: quota, now: now)
         let planSet = completedWords(in: words, now: now) + remaining
         let newCount = planSet.filter { introducedIDs.contains($0.persistentModelID) || DailyPlan.isNew($0) }.count
         return PlanSplit(reviews: planSet.count - newCount, newWords: newCount + max(0, catalogNewWords))
@@ -107,8 +107,11 @@ final class DailyStudyStore {
 
     /// Pending words (kept visible during their ten-minute FSRS (re)learning step) plus due words
     /// not already answered correctly today. With a plan (`plannedNewWords` non-nil) the never-reviewed
-    /// words are limited to the planned count, oldest first; every other word is kept as is.
-    func reviewWords(for words: [Word], plannedNewWords: Int? = nil, now: Date = .now) -> [Word] {
+    /// words are limited to the planned count, oldest first; every other word is kept as is. With a
+    /// `quota` the never-reviewed words are limited per side instead: the oldest own words up to
+    /// `quota.own`, then the oldest catalog words (with a `catalogEntryID`) up to `quota.catalog`.
+    func reviewWords(for words: [Word], plannedNewWords: Int? = nil, quota: DailyPlan.NewWordQuota? = nil,
+                     now: Date = .now) -> [Word] {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let pendingIDs = isToday ? activity.pendingIDs : []
@@ -120,8 +123,46 @@ final class DailyStudyStore {
         guard let plannedNewWords else { return current }
         let isPlannedNew: (Word) -> Bool = { DailyPlan.isNew($0) && !pendingIDs.contains($0.persistentModelID) }
         let rest = current.filter { !isPlannedNew($0) }
-        let newWords = DailyPlan.oldestFirst(current.filter(isPlannedNew)).prefix(max(0, plannedNewWords))
-        return rest + newWords
+        let planned = current.filter(isPlannedNew)
+        guard let quota else {
+            return rest + DailyPlan.oldestFirst(planned).prefix(max(0, plannedNewWords))
+        }
+        let own = DailyPlan.oldestFirst(planned.filter { $0.catalogEntryID == nil }).prefix(max(0, quota.own))
+        let catalogWords = DailyPlan.oldestFirst(planned.filter { $0.catalogEntryID != nil })
+            .prefix(max(0, quota.catalog))
+        return rest + own + catalogWords
+    }
+
+    /// Never-reviewed words that take a planned new-word slot today: due, not answered today and not
+    /// pending (the set `reviewWords` limits), split into own words and catalog words.
+    private func plannedNewCandidates(in words: [Word], now: Date) -> (own: [Word], catalog: [Word]) {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let pendingIDs = isToday ? activity.pendingIDs : []
+        let doneIDs = isToday ? Set(activity.completedIDs).union(activity.quizCompletedIDs ?? []) : []
+        let candidates = words.filter(\.isActive).filter {
+            DailyPlan.isNew($0) && !pendingIDs.contains($0.persistentModelID)
+                && $0.dueDate <= now && !doneIDs.contains($0.persistentModelID)
+        }
+        return (candidates.filter { $0.catalogEntryID == nil }, candidates.filter { $0.catalogEntryID != nil })
+    }
+
+    /// Today's 50/50 share of the planned new words between own never-reviewed words and catalog
+    /// words and entries. nil without a plan or a goal. `availableCatalogEntries` are entries that
+    /// could still be introduced (not yet words). The catalog target counts the catalog words
+    /// introduced today (per-day accounting, see `DailyPlan.splitNewWords`).
+    func newWordQuota(goalMinutes: Int?, words workspaceWords: [Word], plannedNewWords: Int?,
+                      availableCatalogEntries: Int, now: Date = .now) -> DailyPlan.NewWordQuota? {
+        guard let plannedNewWords, let goal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
+        let words = workspaceWords.filter(\.isActive)
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let introducedCatalog = words.filter {
+            $0.catalogEntryID != nil && introducedIDs.contains($0.persistentModelID)
+        }.count
+        let candidates = plannedNewCandidates(in: words, now: now)
+        return DailyPlan.splitNewWords(planned: plannedNewWords, goal: goal, introducedCatalog: introducedCatalog,
+                                       catalogAvailable: candidates.catalog.count + max(0, availableCatalogEntries),
+                                       ownAvailable: candidates.own.count)
     }
 
     /// Today's planned new-word count for the workspace's words, nil without a plan. Reads the whole
@@ -153,36 +194,137 @@ final class DailyStudyStore {
         return plan + extraNewWords(for: words, excluding: plan, now: now).prefix(limit)
     }
 
-    /// How many catalog entries fill today's plan: the planned new-word slots minus the never-reviewed
-    /// words that already take one. 0 without a plan (and under the backlog rule, which plans 0).
-    func catalogSlots(for words: [Word], plannedNewWords: Int?, now: Date = .now) -> Int {
-        guard let plannedNewWords else { return 0 }
-        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
-        return max(0, plannedNewWords - plan.filter(DailyPlan.isNew).count)
+    /// How many catalog entries fill today's plan: the catalog quota minus the never-reviewed catalog
+    /// words that already take one of its slots. 0 without a quota (no plan, folder scope).
+    func catalogSlots(for words: [Word], quota: DailyPlan.NewWordQuota?, now: Date = .now) -> Int {
+        guard let quota else { return 0 }
+        let taken = plannedNewCandidates(in: words, now: now).catalog.count
+        return max(0, quota.catalog - min(quota.catalog, taken))
     }
 
-    /// Catalog entries "Keep going" adds after the extra never-reviewed words: the goal-sized batch
-    /// minus those words.
-    func extraCatalogSlots(for words: [Word], plannedNewWords: Int?, goalMinutes: Int?, now: Date = .now) -> Int {
+    /// "Keep going": the plan plus a goal-sized batch of further never-reviewed words, shared 50/50
+    /// with catalog entries by the same short-side rule (`planned = goal = batch size`). `catalogEntries`
+    /// is how many entries to introduce on top of the plan's own intros.
+    struct KeepGoingBatch: Equatable {
+        let words: [Word]
+        let catalogEntries: Int
+    }
+
+    func keepGoingBatch(for words: [Word], plannedNewWords: Int?, quota: DailyPlan.NewWordQuota?,
+                        goalMinutes: Int?, availableExtraCatalogEntries: Int, now: Date = .now) -> KeepGoingBatch {
+        guard let quota else {
+            return KeepGoingBatch(words: keepGoingWords(for: words, plannedNewWords: plannedNewWords,
+                                                        goalMinutes: goalMinutes, now: now),
+                                  catalogEntries: 0)
+        }
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, quota: quota, now: now)
         let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
-        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
-        let extra = extraNewWords(for: words, excluding: plan, now: now).prefix(limit).count
-        return max(0, limit - extra)
+        let extra = extraNewWords(for: words, excluding: plan, now: now)
+        let extraOwn = extra.filter { $0.catalogEntryID == nil }
+        let extraCatalog = extra.filter { $0.catalogEntryID != nil }
+        let split = DailyPlan.splitNewWords(planned: limit, goal: limit, introducedCatalog: 0,
+                                            catalogAvailable: extraCatalog.count + max(0, availableExtraCatalogEntries),
+                                            ownAvailable: extraOwn.count)
+        return KeepGoingBatch(words: plan + extraOwn.prefix(split.own) + extraCatalog.prefix(split.catalog),
+                              catalogEntries: max(0, split.catalog - min(split.catalog, extraCatalog.count)))
     }
 
     /// "Keep going" is offered when the plan is worked through (nothing remaining, catalog entries
     /// included) and either extra never-reviewed words or further catalog entries exist.
-    func offersKeepGoing(for words: [Word], plannedNewWords: Int?, catalogNewWords: Int = 0,
-                         catalogHasMoreBeyondPlan: Bool, now: Date = .now) -> Bool {
+    func offersKeepGoing(for words: [Word], plannedNewWords: Int?, quota: DailyPlan.NewWordQuota? = nil,
+                         catalogNewWords: Int = 0, catalogHasMoreBeyondPlan: Bool, now: Date = .now) -> Bool {
         guard plannedNewWords != nil,
-              progress(for: words, plannedNewWords: plannedNewWords, catalogNewWords: catalogNewWords,
-                       now: now).remaining == 0 else { return false }
-        return catalogHasMoreBeyondPlan || hasExtraNewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+              progress(for: words, plannedNewWords: plannedNewWords, quota: quota,
+                       catalogNewWords: catalogNewWords, now: now).remaining == 0 else { return false }
+        return catalogHasMoreBeyondPlan
+            || hasExtraNewWords(for: words, plannedNewWords: plannedNewWords, quota: quota, now: now)
     }
 
-    func hasExtraNewWords(for words: [Word], plannedNewWords: Int?, now: Date = .now) -> Bool {
-        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, now: now)
+    func hasExtraNewWords(for words: [Word], plannedNewWords: Int?, quota: DailyPlan.NewWordQuota? = nil,
+                          now: Date = .now) -> Bool {
+        let plan = reviewWords(for: words, plannedNewWords: plannedNewWords, quota: quota, now: now)
         return !extraNewWords(for: words, excluding: plan, now: now).isEmpty
+    }
+
+    // MARK: Today's plan and sessions
+
+    /// Today's plan for the whole workspace: planned new words, the 50/50 quota and the catalog intros.
+    struct TodayPlan: Equatable {
+        let planned: Int?
+        let quota: DailyPlan.NewWordQuota?
+        let intros: [CatalogEntry]
+        let catalogHasMoreBeyondPlan: Bool
+
+        var catalogCount: Int { intros.count }
+    }
+
+    /// One computation for the hero and the session, so the count and the queue cannot disagree.
+    /// `catalogEntries` returns the next available entries for a limit (the closure is asked for
+    /// `planned + 1`, one more than the plan can use, to learn whether more exist). Without
+    /// `includesCatalog` (a folder is selected, or no catalog) there is no quota and no intro.
+    func todayPlan(goalMinutes: Int?, workspaceWords: [Word], includesCatalog: Bool,
+                   catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date = .now) -> TodayPlan {
+        let planned = plannedNewWordCount(goalMinutes: goalMinutes, words: workspaceWords, now: now)
+        guard includesCatalog else {
+            return TodayPlan(planned: planned, quota: nil, intros: [], catalogHasMoreBeyondPlan: false)
+        }
+        let candidates = catalogEntries((planned ?? 0) + 1)
+        let quota = newWordQuota(goalMinutes: goalMinutes, words: workspaceWords, plannedNewWords: planned,
+                                 availableCatalogEntries: candidates.count, now: now)
+        let slots = catalogSlots(for: workspaceWords, quota: quota, now: now)
+        return TodayPlan(planned: planned, quota: quota, intros: Array(candidates.prefix(slots)),
+                         catalogHasMoreBeyondPlan: candidates.count > slots)
+    }
+
+    /// What a flashcard session starts with, unshuffled (the view shuffles and builds the queue).
+    struct SessionPlan: Equatable {
+        let words: [Word]
+        let intros: [CatalogEntry]
+        let order: FlashcardQueue.Order
+        /// Nothing is due: the view practices up to ten random words of `words`.
+        let isFreePractice: Bool
+    }
+
+    func sessionPlan(_ session: FlashcardSession, workspaceWords: [Word], scopeWords: [Word],
+                     includesCatalog: Bool, goalMinutes: Int?,
+                     catalogEntries: (_ set: CatalogSetKey?, _ limit: Int) -> [CatalogEntry],
+                     setWords: (CatalogSetKey) -> [Word], now: Date = .now) -> SessionPlan {
+        switch session {
+        case .hardWords:
+            return SessionPlan(words: StudyProgress.hardWords(scopeWords), intros: [], order: .interleaved,
+                               isFreePractice: false)
+        case .set(let key):
+            let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
+            return SessionPlan(words: reviewWords(for: setWords(key), plannedNewWords: nil, now: now),
+                               intros: catalogEntries(key, limit), order: .introsFirst, isFreePractice: false)
+        case .review, .keepGoing:
+            let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
+                                 includesCatalog: includesCatalog, catalogEntries: { catalogEntries(nil, $0) },
+                                 now: now)
+            var words: [Word]
+            var intros = plan.intros
+            if session == .keepGoing {
+                let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
+                let fetched = includesCatalog ? catalogEntries(nil, plan.intros.count + limit) : []
+                let batch = keepGoingBatch(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota,
+                                           goalMinutes: goalMinutes,
+                                           availableExtraCatalogEntries: max(0, fetched.count - plan.intros.count),
+                                           now: now)
+                words = batch.words
+                intros = Array(fetched.prefix(plan.intros.count + batch.catalogEntries))
+            } else {
+                words = reviewWords(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota, now: now)
+            }
+            let free = words.isEmpty && intros.isEmpty && !scopeWords.isEmpty
+            return SessionPlan(words: free ? scopeWords : words, intros: intros, order: .interleaved,
+                               isFreePractice: free)
+        }
+    }
+
+    /// The Set screen's primary action. "Due in the set" is what the `.set` session serves.
+    func setAction(setWords: [Word], availableEntries: Int, now: Date = .now) -> CatalogSetAction {
+        CatalogSetProgress.action(availableEntries: availableEntries,
+                                  dueWords: reviewWords(for: setWords, plannedNewWords: nil, now: now).count)
     }
 
     private func extraNewWords(for words: [Word], excluding plan: [Word], now: Date) -> [Word] {

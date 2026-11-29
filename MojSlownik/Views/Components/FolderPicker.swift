@@ -8,15 +8,18 @@ struct FolderPicker: View {
     /// Learned/learning/new counts per folder (nil = all folders). Set only where the sheet should
     /// show progress (Today).
     var progress: ((UUID?) -> StudyProgress.Breakdown)? = nil
-    /// Lists the auto "Sets" folders as read-only filter rows (Today and Dictionary filters). Pickers
-    /// that choose a target for words (Add Word, scanner) never show them.
-    var showsSets = false
+    /// The catalog sets listed as navigation rows (Today and Dictionary filters): a tap closes the sheet
+    /// and calls `openSet`; a set is never a filter. Pickers that choose a target for words (Add Word,
+    /// scanner) pass none.
+    var sets: [CatalogSetSummary] = []
+    var openSet: ((CatalogSetKey) -> Void)? = nil
     /// Grows with Dynamic Type so the title is not truncated at accessibility sizes.
     @ScaledMetric(relativeTo: .subheadline) private var compactMaxWidth: CGFloat = 220
-    @ScaledMetric(relativeTo: .body) private var setTile: CGFloat = 32
 
     @Environment(FolderLibraryStore.self) private var library
     @State private var showFolders = false
+    /// The set tapped in the sheet; opened after the sheet is gone.
+    @State private var pendingSet: CatalogSetKey?
     @State private var showCreateFolder = false
     @State private var folderName = ""
     @State private var creationError: String?
@@ -31,12 +34,15 @@ struct FolderPicker: View {
     private var emptyTitle: String { allowsAll ? String(localized: "All folders") : String(localized: "No folder") }
 
     private var selectionTitle: String {
-        selectableOptions.first { $0.id == selectedFolderID }?.name ?? emptyTitle
+        library.userOptions.first { $0.id == selectedFolderID }?.name ?? emptyTitle
     }
 
-    /// What this picker may select: user folders, plus the sets when it shows them.
-    private var selectableOptions: [FolderLibraryStore.Option] {
-        showsSets ? library.options : library.userOptions
+    /// Sets grouped by level, in level order.
+    private var setSections: [(level: CatalogLevel, sets: [CatalogSetSummary])] {
+        CatalogLevel.allCases.compactMap { level in
+            let inLevel = sets.filter { $0.set.level == level }
+            return inLevel.isEmpty ? nil : (level, inLevel)
+        }
     }
 
     var body: some View {
@@ -55,10 +61,9 @@ struct FolderPicker: View {
                 errorLabel(creationError)
             }
         }
-        .sheet(isPresented: $showFolders) { folderSheet }
+        .sheet(isPresented: $showFolders, onDismiss: openPendingSet) { folderSheet }
         .onAppear { refresh() }
         .onChange(of: library.options.map(\.id)) { reconcileSelection() }
-        .onChange(of: showsSets) { reconcileSelection() }
         .onChange(of: showFolders) {
             if !showFolders { resetFolderManagementState() }
         }
@@ -136,16 +141,15 @@ struct FolderPicker: View {
                             .foregroundStyle(Color.subtleText)
                     }
                 }
-                // System folders are read-only: they are hidden while the sheet manages user folders.
-                if showsSets, !isEditingFolders {
-                    ForEach(library.setSections) { section in
+                // Sets are navigation rows: hidden while the sheet manages user folders.
+                if !sets.isEmpty, !isEditingFolders {
+                    ForEach(setSections, id: \.level) { section in
                         Section {
-                            ForEach(section.options) { option in
-                                optionRow(id: option.id, name: option.name,
-                                          identifier: "set-\(option.catalogSet?.rawValue ?? "")",
-                                          symbol: option.catalogSet?.topic.catalogSymbol)
-                                    .deleteDisabled(true)
-                                    .moveDisabled(true)
+                            ForEach(section.sets) { summary in
+                                CatalogSetRow(summary: summary, identifier: "folderOption-set-\(summary.set.rawValue)") {
+                                    pendingSet = summary.set
+                                    showFolders = false
+                                }
                             }
                         } header: {
                             Text("Sets · \(section.level.rawValue)")
@@ -265,23 +269,13 @@ struct FolderPicker: View {
     }
 
     @ViewBuilder
-    private func optionRow(id: UUID?, name: String, identifier: String, symbol: String? = nil) -> some View {
+    private func optionRow(id: UUID?, name: String, identifier: String) -> some View {
         let breakdown = progress?(id)
         let row = Button {
             selectedFolderID = id
             showFolders = false
         } label: {
             HStack(spacing: AppSpacing.s) {
-                if let symbol {
-                    Image(systemName: symbol)
-                        .font(.body)
-                        .fontWeight(.medium)
-                        .foregroundStyle(Color.appInk)
-                        .frame(width: setTile, height: setTile)
-                        .background(Color.appAccentSoft,
-                                    in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                        .accessibilityHidden(true)
-                }
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(name).foregroundStyle(Color.appInk)
                     if let breakdown {
@@ -290,10 +284,9 @@ struct FolderPicker: View {
                             .monospacedDigit()
                             .foregroundStyle(Color.subtleText)
                             .accessibilityHidden(true)
-                        ProgressSegmentsBar(segments: [
-                            .init(id: "learned", value: breakdown.learned, color: .appMastery),
-                            .init(id: "learning", value: breakdown.learning, color: .appLearning)
-                        ], height: 4)
+                        ProgressSegmentsBar(segments: ProgressSegmentsBar.Segment.knowledge(learned: breakdown.learned,
+                                                                 learning: breakdown.learning,
+                                                                 new: breakdown.new), height: 4)
                     }
                 }
                 Spacer()
@@ -358,9 +351,15 @@ struct FolderPicker: View {
     }
 
     private func reconcileSelection() {
-        if let selectedFolderID, !selectableOptions.contains(where: { $0.id == selectedFolderID }) {
+        if let selectedFolderID, !library.userOptions.contains(where: { $0.id == selectedFolderID }) {
             self.selectedFolderID = nil
         }
+    }
+
+    private func openPendingSet() {
+        guard let key = pendingSet else { return }
+        pendingSet = nil
+        openSet?(key)
     }
 
     private func deleteFolder(_ folder: FolderLibraryStore.Option) {

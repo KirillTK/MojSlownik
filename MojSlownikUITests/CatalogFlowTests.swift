@@ -32,25 +32,77 @@ final class CatalogFlowTests: E2ETestCase {
         XCTAssertEqual(start.label, "Начать")
     }
 
+    /// Sets are virtual rows: every topic is listed (empty ones too), a row opens the Set screen and
+    /// never filters the Dictionary.
     @MainActor
-    func testLearnAddsWordToTopicSet() {
+    func testFolderSheetListsEverySetAndOpensSetScreen() {
         launch(.catalogStart, catalog: .sample)
         waitForToday()
-        tap("practiceStartButton")
-        waitForIntro(containing: "woda")
-        tap("catalogLearnButton")
-        waitForIntro(containing: "dom")
-
-        goBack()
         waitForDictionary()
         tap("folderPickerButton")
-        let set = element("folderOption-set-a1.food")
-        waitForHittable(set)
-        set.tap()
-        waitForLabel(element("folderPickerButton"), equals: "Папка: A1 · Еда и напитки")
-        XCTAssertTrue(app.staticTexts["woda"].waitForExistence(timeout: Self.defaultTimeout),
-                      "the learned word is listed in its set folder")
-        XCTAssertFalse(app.staticTexts["dom"].exists, "a word that was not learned is not in the set")
+        waitForHittable(element("folderOption-set-a1.home"))
+        tap("folderOption-set-a1.food")
+        waitForLabel(element("catalogSetTitle"), equals: "Еда и напитки")
+        waitForValue(element("catalogSetWord-water.noun"), equals: "новое")
+        goBack()
+        waitForLabel(element("folderPickerButton"), equals: "Папка: Все папки")
+    }
+
+    /// "Learn set" shows the intro cards of that topic only (chleb, not the higher-ranked dom).
+    @MainActor
+    func testLearnSetIntroducesOnlyItsTopic() {
+        launch(.catalogStart, catalog: .sample)
+        waitForToday()
+        tap("todaySetTile-a1.food")
+        tap("catalogSetLearnButton")
+        waitForIntro(containing: "woda")
+        tap("catalogLearnButton")
+        waitForIntro(containing: "chleb")
+        goBack()
+        waitForValue(element("catalogSetWord-water.noun"), equals: "учу")
+    }
+
+    @MainActor
+    func testSetScreenShowsStatusesAndPreview() {
+        launch(.catalogSets, catalog: .sample)
+        waitForToday()
+        tap("folderPickerButton")
+        tap("folderOption-set-a1.food")
+        waitForLabel(element("catalogSetTitle"), equals: "Еда и напитки")
+        waitForValue(element("catalogSetWord-water.noun"), equals: "знаю")
+        waitForValue(element("catalogSetWord-bread.noun"), equals: "учу")
+        waitForValue(element("catalogSetWord-apple.noun"), equals: "новое")
+        tap("catalogSetWord-apple.noun")
+        waitFor(element("catalogWordPreview"), "label CONTAINS 'яблоко'", "the preview shows the translation")
+        tap("catalogWordPreviewClose")
+        XCTAssertTrue(element("catalogWordPreview").waitForNonExistence(timeout: Self.defaultTimeout),
+                      "the preview closes")
+    }
+
+    @MainActor
+    func testAllSetsListAndDoneState() {
+        launch(.catalogSets, catalog: .sample)
+        waitForToday()
+        tap("todaySetsAllButton")
+        XCTAssertTrue(element("setListRow-a1.travel").waitForExistence(timeout: Self.defaultTimeout),
+                      "the list shows every set")
+        tap("setListRow-a1.nature")
+        XCTAssertTrue(element("catalogSetDoneLine").waitForExistence(timeout: Self.defaultTimeout),
+                      "a set with nothing to learn or review shows the done line")
+        XCTAssertFalse(element("catalogSetLearnButton").exists, "and no button")
+    }
+
+    /// 50/50 plan: the selected topic's intro comes first, then an own word follows.
+    @MainActor
+    func testPlanSplitInterleavesIntroWithOwnWord() {
+        launch(.catalogSets, catalog: .sample)
+        waitForToday()
+        waitForLabel(element("todaySplitNew"), equals: "5 новых")
+        tap("practiceStartButton")
+        waitForIntro(containing: "pociąg")
+        tap("catalogLearnButton")
+        XCTAssertTrue(element("flashcard").waitForExistence(timeout: Self.defaultTimeout),
+                      "an own word follows the intro")
     }
 
     @MainActor

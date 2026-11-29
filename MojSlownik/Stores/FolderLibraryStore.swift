@@ -12,28 +12,11 @@ final class FolderLibraryStore {
         var catalogSet: CatalogSetKey? = nil
     }
 
-    /// The auto set folders of one level.
-    struct SetSection: Identifiable, Equatable {
-        let level: CatalogLevel
-        let options: [Option]
-
-        var id: String { level.key }
-    }
-
     /// User folders first (by order), then the auto sets (by level and topic).
     private(set) var options: [Option] = []
 
     var userOptions: [Option] { options.filter { $0.catalogSet == nil } }
     var setOptions: [Option] { options.filter { $0.catalogSet != nil } }
-
-    /// Set folders grouped by level, in level order.
-    var setSections: [SetSection] {
-        let sets = setOptions
-        return CatalogLevel.allCases.compactMap { level in
-            let inLevel = sets.filter { $0.catalogSet?.level == level }
-            return inLevel.isEmpty ? nil : SetSection(level: level, options: inLevel)
-        }
-    }
 
     /// The active workspace (set by the app wiring); nil lists no folders.
     @ObservationIgnored var workspaceID: UUID?

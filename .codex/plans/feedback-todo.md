@@ -63,7 +63,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       Build clean, 839 unit tests green, affected E2E classes green locally, reviews done
 - [x] PR → CI green → merged. PR: #21
 
-## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog` · [~]
+## Phase 4 — Word-set catalog (large) · branch `feature/word-catalog` · [x]
 
 - [x] Design: approved 2026-11-29 ([word-catalog/mockups.html](word-catalog/mockups.html)): new-word
       card A (open intro card inside the Today session: word, translation, example, topic; accent
@@ -78,9 +78,25 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       (+ migration and DB test), system topic folders (auto-filled, not deletable), topics in Account and
       wizard, `scripts/check-catalog.sh` in CI. Build clean, 918 unit tests green, 40 affected E2E green
       locally, reviews done. Level step + Account row still wait for A2 content
-- [ ] Before merge: user reviews the sample ru/uk glosses and examples (Resources/Catalog)
-- [ ] After merge: apply migration `20261129120000_word_catalog` to Supabase + security advisors
-- [~] PR → CI green. PR: #23
+- [x] PR → CI green → merged 2026-11-29. PR: #23
+- [x] Migration `20261129120000_word_catalog` applied to Supabase (history version aligned with the
+      file); security/performance advisors: nothing new
+- [ ] User reviews the sample ru/uk glosses and examples (Resources/Catalog) — moved to the follow-up
+
+## Phase 4b — Catalog sets follow-up (large) · branch `feature/catalog-sets` · [~]
+
+- [x] Design: chosen 2026-11-29 ([catalog-sets/mockups.html](catalog-sets/mockups.html)): every topic
+      set is always visible ("Sets · A1" in the folder sheet, "3 of 6 in dictionary", empty ones too);
+      a set opens its own screen (A: header with progress + "Learn set", all words with text status
+      new / learning / known); "Learn set" runs intro cards of that topic, then its due words; a
+      Today carousel of set tiles under the plan card (T1: selected topics first, "All ›")
+- [x] Plan split: new-word slots of the daily plan are shared 50/50 between catalog entries and the
+      user's own never-reviewed words; a side that runs short gives its slots to the other
+- [x] `/ios-feature-flow` plan: [catalog-sets.md](catalog-sets.md) (approved 2026-11-29)
+- [x] Implementation + E2E: virtual set rows, Set screen + preview, «Наборы» list, Today carousel (list at AX
+      sizes), "Learn set" sessions, 50/50 split via `DailyStudyStore.todayPlan`/`sessionPlan`, full-bar fix in
+      folder progress. Build clean, 986 unit tests green, 27 affected E2E green locally, reviews done
+- [ ] PR → CI green → merged
 
 ## Content track (parallel, starts now)
 
@@ -103,6 +119,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
   them by concept id, so pl/de/en learners get the same words in the same order and `catalogEntryID`
   is the concept id. Grammar such as German articles or Polish aspect lives inside the term
   ("der Apfel"), not as extra entries.
+- 2026-11-29: Phase 4b: sets show the whole catalog topic, a catalog word becomes a dictionary Word only
+  when met ("Learn" / "I already know this"); nothing is copied up front. Supersedes Phase 4's
+  "set folder appears with its first word" and "catalog fills only free plan slots" (now 50/50).
 - 2026-11-29: Phase 4 design approved (see Phase 4). Reverses D8: the wizard gets a topics step (only
   for pairs with a catalog). Topics still only reorder new words (selected first, then the rest).
 

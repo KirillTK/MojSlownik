@@ -61,11 +61,13 @@ enum CatalogPlanner {
     }
 
     /// The next `limit` available entries in planner order, skipping the ids in `excluding`.
+    /// With `set`, only entries of that set are considered (rank order within it).
     static func next(_ catalog: PairCatalog, presence: Presence, topics: Set<WordCategory>,
-                     excluding: Set<String> = [], limit: Int) -> [CatalogEntry] {
+                     excluding: Set<String> = [], set: CatalogSetKey? = nil, limit: Int) -> [CatalogEntry] {
         guard limit > 0 else { return [] }
         let available = ordered(catalog, topics: topics).filter {
-            !excluding.contains($0.id) && isAvailable($0, presence: presence, termCode: catalog.termCode)
+            (set == nil || $0.set == set) && !excluding.contains($0.id)
+                && isAvailable($0, presence: presence, termCode: catalog.termCode)
         }
         return Array(available.prefix(limit))
     }

@@ -14,7 +14,9 @@ struct WordListView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(FolderLibraryStore.self) private var folderLibrary
     @Environment(VocabularyStore.self) private var vocabulary
+    @Environment(CatalogStore.self) private var catalog
     @State private var selectedFolderID: UUID?
+    @State private var openedSet: CatalogSetKey?
     @State private var showDeleteFolder = false
     @State private var deletionError: String?
     @State private var folderError: String?
@@ -89,6 +91,7 @@ struct WordListView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .navigationDestination(item: $openedSet) { CatalogSetView(set: $0) }
             .background(Color.appBackground)
             .foregroundStyle(Color.appInk)
             .floatingActionButtons(.dictionary, onScan: openScanner, onAdd: { showAddSheet = true })
@@ -123,6 +126,7 @@ struct WordListView: View {
                 // Sheets and filters were built for the previous workspace's pair and folders.
                 showAddSheet = false
                 selectedFolderID = nil
+                openedSet = nil
                 selectedCategory = nil
                 searchText = ""
             }
@@ -133,7 +137,9 @@ struct WordListView: View {
     private var categoryFilters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppSpacing.xs) {
-                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true, showsSets: true)
+                FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
+                             sets: workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedWords) } ?? [],
+                             openSet: { openedSet = $0 })
                 Rectangle()
                     .fill(Color.appBorder)
                     .frame(width: 1, height: 24)

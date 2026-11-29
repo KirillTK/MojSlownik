@@ -66,9 +66,57 @@ final class CatalogStore {
         }
     }
 
+    /// Every set of the pair's catalog with its counts, in display order (`.other` last). Empty
+    /// without a catalog. Sets are virtual: no folder is needed for a set to be listed.
+    func setSummaries(for workspace: WorkspaceStore.Option, storedWords: [Word]) -> [CatalogSetSummary] {
+        guard let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else { return [] }
+        return CatalogSetProgress.summaries(catalog, workspaceWords: scoped(workspace, storedWords))
+    }
+
+    /// The entries of one set with their word and status.
+    func setItems(for workspace: WorkspaceStore.Option, set: CatalogSetKey, storedWords: [Word]) -> [CatalogSetItem] {
+        guard let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else { return [] }
+        return CatalogSetProgress.items(catalog, set: set, workspaceWords: scoped(workspace, storedWords))
+    }
+
+    /// The next available entries of one set in rank order.
+    func setEntries(for workspace: WorkspaceStore.Option, set: CatalogSetKey, storedWords: [Word],
+                    excluding: Set<String>, limit: Int) -> [CatalogEntry] {
+        guard limit > 0, let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else {
+            return []
+        }
+        return CatalogPlanner.next(catalog, presence: presence(workspace, storedWords, catalog: catalog),
+                                   topics: [], excluding: excluding, set: set, limit: limit)
+    }
+
+    /// The workspace's active words that belong to the set's entries.
+    func setWords(for workspace: WorkspaceStore.Option, set: CatalogSetKey, storedWords: [Word]) -> [Word] {
+        setItems(for: workspace, set: set, storedWords: storedWords).compactMap(\.word)
+    }
+
+    /// The set's entries when `set` is given, else the whole catalog in planner order. Feeds session
+    /// intros and the replacement after "I already know this".
+    func nextEntries(for workspace: WorkspaceStore.Option, set: CatalogSetKey?, storedWords: [Word],
+                     excluding: Set<String>, limit: Int) -> [CatalogEntry] {
+        if let set {
+            return setEntries(for: workspace, set: set, storedWords: storedWords, excluding: excluding, limit: limit)
+        }
+        return entries(for: workspace, storedWords: storedWords, excluding: excluding, limit: limit)
+    }
+
+    /// Whether the entry can still be introduced (no word blocks it), for an intro already queued.
+    func isAvailable(_ entry: CatalogEntry, for workspace: WorkspaceStore.Option, storedWords: [Word]) -> Bool {
+        guard let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else { return false }
+        return CatalogPlanner.isAvailable(entry, presence: presence(workspace, storedWords, catalog: catalog),
+                                          termCode: catalog.termCode)
+    }
+
+    private func scoped(_ workspace: WorkspaceStore.Option, _ storedWords: [Word]) -> [Word] {
+        storedWords.filter { $0.effectiveWorkspaceID == workspace.id }
+    }
+
     private func presence(_ workspace: WorkspaceStore.Option, _ storedWords: [Word],
                           catalog: PairCatalog) -> CatalogPlanner.Presence {
-        CatalogPlanner.presence(workspaceWords: storedWords.filter { $0.effectiveWorkspaceID == workspace.id },
-                                termCode: catalog.termCode)
+        CatalogPlanner.presence(workspaceWords: scoped(workspace, storedWords), termCode: catalog.termCode)
     }
 }

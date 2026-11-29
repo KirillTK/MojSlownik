@@ -24,6 +24,11 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// pl ← ru with a daily goal of 5, no words and no folders: day 1. Launch it with
     /// `UITEST_CATALOG=sample` so Today shows the catalog plan ("0 of 5", intro cards on Start).
     case catalogStart
+    /// pl ← ru with goal 5 and topic travel selected, for `UITEST_CATALOG=sample`: the food set folder with
+    /// woda (learned) and chleb (learning), kot (a learned manual word that matches the nature entry by
+    /// term) and two never-reviewed manual words (książka, mleko). Plan 3 catalog + 2 own; food 2 of 3 met
+    /// (1 known, 1 learning), nature done, carousel order travel, food, nature, home, people.
+    case catalogSets
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -109,6 +114,37 @@ enum UITestFixture: String, CaseIterable, Sendable {
             break
         case .catalogStart:
             workspace.dailyMinutes = 5
+        case .catalogSets:
+            workspace.dailyMinutes = 5
+            workspace.catalogTopicIDs = ["travel"] // l10n:data
+            let food = CatalogSetKey(level: .a1, topic: .food)
+            let foodID = CatalogFolderID.make(workspaceID: workspaceID, set: food)
+            let folder = WordFolder(name: food.rawValue)
+            folder.id = foodID
+            folder.workspaceID = workspaceID
+            folder.catalogSetRawValue = food.rawValue
+            folder.createdAt = now.addingTimeInterval(-86_400)
+            context.insert(folder)
+            let water = word("вода", "woda", .term, folders: [foodID]) // l10n:data
+            water.catalogEntryID = "water.noun"
+            water.category = .food
+            let bread = word("хлеб", "chleb", .translation, folders: [foodID]) // l10n:data
+            bread.catalogEntryID = "bread.noun"
+            bread.category = .food
+            bread.repetitions = 2
+            bread.intervalDays = 3
+            bread.lastReviewGradeRawValue = ReviewGrade.good.rawValue
+            bread.dueDate = now.addingTimeInterval(2 * 86_400)
+            let cat = word("кот", "kot", .translation) // l10n:data
+            func fresh(_ item: Word) -> Word {
+                item.repetitions = 0
+                item.intervalDays = 0
+                item.dueDate = item.createdAt
+                return item
+            }
+            words = [water, bread, cat,
+                     fresh(word("книга", "książka", .translation)), // l10n:data
+                     fresh(word("молоко", "mleko", .translation))] // l10n:data
         case .multiWorkspace:
             let german = try WorkspaceCatalog.ensure(term: "de", translation: "ru", context: context, now: now)
             let germanPair = LanguagePair(term: .german, translation: .russian)

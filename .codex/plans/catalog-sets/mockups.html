@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наборы всегда</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--soft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--inverseEdge:#1C1B17;--edge:#E7E2D5;--mastery:#25704C;
+  --learning:#B8860B;--track:#CDC5B0;--page:#E9E5DA;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--learning:#FFD43B;--track:#46423A;--page:#0B0B09;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+header.top h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:16px}
+section.group{margin:8px 0 44px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--subtle);margin:0 0 16px;max-width:860px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px}
+figcaption b{color:var(--ink)}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600}
+.nav{padding:4px 20px 6px;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--accentText);font-weight:500;font-size:15px}
+.nav b{color:var(--ink)}
+.content{flex:1;overflow:hidden;padding:0 20px;display:flex;flex-direction:column}
+.tabbar{height:62px;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:var(--bg);font-size:10px;color:var(--subtle)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar .on{color:var(--accentStrong);font-weight:600}
+.tabbar .ti{font-size:20px}
+.h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:14px 0 8px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.btn{display:block;text-align:center;border-radius:16px;padding:15px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.btn.inv{background:var(--inverse);color:var(--accent);padding:12px}
+.link{color:var(--accentText);font-weight:600;text-align:center;padding:12px;font-size:15px}
+.info{display:flex;gap:8px;font-size:12px;color:var(--subtle);margin:10px 2px}
+.sess{height:6px;border-radius:3px;background:var(--surface2);margin:2px 0 14px}
+.sess i{display:block;height:100%;border-radius:3px;background:var(--accentStrong)}
+.sesslbl{display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);font-weight:600;margin-top:2px}
+.fc{background:var(--card);border:1px solid var(--edge);border-radius:28px;padding:14px 16px 16px;position:relative;display:flex;flex-direction:column}
+.fc .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:46px;min-height:36px}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.pill.new{background:var(--soft);color:var(--ink)}
+.pill.topic{background:var(--surface2);color:var(--ink)}
+.lang{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle)}
+.spk{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:16px}
+.word{font-size:36px;font-weight:900;text-align:center;margin:28px 0 4px}
+.tr{font-size:20px;font-weight:600;text-align:center;color:var(--ink)}
+.pos{font-size:12px;text-align:center;color:var(--subtle);margin-top:4px}
+.ex{border-top:1px solid var(--border);margin-top:22px;padding-top:12px;font-size:14px}
+.ex small{display:block;color:var(--subtle);font-size:13px;margin-top:2px}
+.ring{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid var(--track)}
+.toast{position:absolute;left:12px;right:12px;bottom:84px;background:var(--inverse);color:var(--onInverse);border:1px solid var(--inverseEdge);border-radius:20px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;box-shadow:0 6px 15px rgba(0,0,0,.25)}
+.toast b{color:var(--accent);font-weight:800}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rate div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;font-weight:600;font-size:14px}
+.rate div small{display:block;color:var(--subtle);font-size:11px;font-weight:500}
+.rate .bad{color:#B3261E}
+:root[data-theme="dark"] .rate .bad{color:#FF8A80}
+.rate .easy{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.rate .easy small{color:var(--onAccent);opacity:.75}
+.tri{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);min-height:52px}
+.tri:last-child{border-bottom:0}
+.tri .w{flex:1;font-weight:700}
+.tri .w small{display:block;color:var(--subtle);font-weight:400;font-size:12px}
+.tri.known .w{color:var(--subtle)}
+.chip{border-radius:999px;padding:6px 11px;background:var(--surface2);font-size:12px;font-weight:600;white-space:nowrap}
+.chip.sel{background:var(--accent);color:var(--onAccent);font-weight:800}
+.lrow{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--border);min-height:52px;font-size:15px}
+.lrow:last-child{border-bottom:0}
+.lrow .t{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:15px;flex:none}
+.lrow .t.g{background:var(--surface2)}
+.lrow .n{flex:1;font-weight:600}
+.lrow .n small{display:block;color:var(--subtle);font-size:12px;font-weight:400}
+.lrow .c{color:var(--accentStrong);font-weight:800}
+.lrow .chev{color:var(--subtle);font-size:13px}
+.mini{height:4px;border-radius:2px;background:var(--track);margin-top:5px;display:flex;overflow:hidden;gap:1px}
+.mini i{display:block;height:100%}
+.mini .l{background:var(--mastery)}.mini .g{background:var(--learning)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:46px;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);z-index:4;display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--border);margin:6px auto}
+.sheetnav{display:flex;justify-content:space-between;padding:4px 18px 10px;font-weight:700}
+.sheetnav span{color:var(--accentText);font-weight:600}
+.sheet .body{padding:0 16px;overflow:hidden;flex:1}
+.hero{background:var(--accent);color:var(--onAccent);border-radius:24px;padding:16px;margin:4px 0 14px}
+.hero .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75;display:flex;justify-content:space-between}
+.hero .k span{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.hero .n{font-size:36px;font-weight:900}
+.hero .n span{font-size:18px;opacity:.75}
+.split{display:flex;gap:6px;margin:4px 0 8px}
+.split i{font-style:normal;font-size:12px;font-weight:700;background:rgba(28,27,23,.12);border-radius:999px;padding:3px 9px}
+.bar{height:8px;border-radius:4px;background:rgba(28,27,23,.14);margin:6px 0 12px}
+.bar i{display:block;height:100%;width:0;background:var(--onAccent);border-radius:4px}
+.action{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.action .t{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:18px;flex:none}
+.action b{display:block;font-size:15px}
+.action small{display:block;color:var(--subtle);font-size:12px}
+.title{font-size:28px;font-weight:800;margin:2px 0 8px}
+.fab{position:absolute;right:20px;bottom:78px;display:flex;gap:10px}
+.fab div{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.fab .s{background:var(--card);border:1px solid var(--edge)}
+.fab .a{background:var(--accent);color:var(--onAccent);font-weight:700}
+.flow{font-size:13px;color:var(--subtle);background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;max-width:860px;margin-bottom:16px}
+.flow b{color:var(--ink)}
+.flow ul{margin:6px 0 0;padding-left:18px}
+.rec{outline:3px solid var(--accentText);outline-offset:4px;border-radius:46px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:8px;vertical-align:2px}
+@media (max-width:680px){.row{justify-content:center}}
+</style>
+<style>
+.st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.st.new{background:var(--surface2);color:var(--subtle)}
+.st.lrn{background:var(--soft);color:var(--ink)}
+.st.knw{background:transparent;color:var(--mastery);border:1px solid var(--mastery)}
+.tri.unmet .w{color:var(--subtle);font-weight:600}
+.sethead{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:14px;margin:4px 0 12px}
+.sethead .ttl{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px}
+.sethead .ttl .t{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:17px}
+.sethead small{display:block;color:var(--subtle);font-size:12px;font-weight:500}
+.sethead .btn{margin-top:12px;padding:12px}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:2px;margin:0 0 10px;font-size:12px;font-weight:600}
+.seg div{flex:1;text-align:center;padding:6px;border-radius:8px;color:var(--subtle)}
+.seg .on{background:var(--card);color:var(--ink)}
+.search{background:var(--surface2);border-radius:10px;padding:8px 10px;color:var(--subtle);font-size:14px;margin:0 0 10px}
+.chipbar{display:flex;gap:6px;overflow:hidden;margin:0 0 10px}
+.wrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);min-height:50px}
+.wrow .w{flex:1;font-weight:700}
+.wrow .w small{display:block;color:var(--subtle);font-weight:400;font-size:12px}
+.wrow.unmet .w{color:var(--subtle);font-weight:600}
+.big{font-size:22px;font-weight:800;margin:2px 0 4px}
+</style>
+<style>
+.hs{display:flex;gap:10px;overflow:hidden;margin:0 -20px 0 0;padding-bottom:2px}
+.tile{flex:none;width:118px;background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:12px}
+.tile .t{width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:16px;margin-bottom:8px}
+.tile b{display:block;font-size:14px;line-height:1.2}
+.tile small{display:block;color:var(--subtle);font-size:12px;margin:2px 0 6px}
+.hrow{display:flex;justify-content:space-between;align-items:baseline}
+.hrow span{color:var(--accentText);font-weight:600;font-size:13px}
+</style>
+</head><body>
+<header class="top"><h1>Фаза 4 · follow-up · наборы всегда видны</h1><button class="toggle" id="t">Тёмная тема</button></header>
+<main>
+<div class="flow"><b>Решения (утверждены):</b><ul><li>Наборы показывают весь каталог темы; в словарь слово попадает, когда встретил («Учить» / «Я уже знаю это»).</li><li>Новые слова плана — пополам: наборы и свои; недостающую половину добирает другая сторона.</li></ul><b>Выбрано 2026-11-29:</b> экран набора — <b>A</b> (отдельный экран); на «Сегодня» — <b>T1</b> (карусель наборов).</div>
+<section class="group"><h2>1. Наборы в списке папок</h2><p>Общая часть обоих вариантов.</p><div class="row"><figure><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="sheet" style="top:40px">
+  <div class="grab"></div>
+  <div class="sheetnav"><span>Править</span><b>Папки</b><span>Готово</span></div>
+  <div class="body">
+   <div class="card"><div class="lrow"><div class="t g">▦</div><div class="n">Все слова<small>выучено 24 из 61</small></div><span class="c">✓</span></div></div>
+   <div class="h">Мои папки</div>
+   <div class="card"><div class="lrow"><div class="t g">📁</div><div class="n">Из книги<small>выучено 9 из 14</small></div></div></div>
+   <div class="h">Наборы · A1</div>
+   <div class="card">
+    <div class="lrow"><div class="t">🍴</div><div class="n">Еда и напитки<small>3 из 6 в словаре</small><div class="mini"><i class="l" style="width:17%"></i><i class="g" style="width:33%"></i></div></div><span class="chev">›</span></div>
+    <div class="lrow"><div class="t">🏠</div><div class="n">Дом<small>0 из 5</small><div class="mini"></div></div><span class="chev">›</span></div>
+    <div class="lrow"><div class="t">👥</div><div class="n">Люди<small>0 из 4</small><div class="mini"></div></div><span class="chev">›</span></div>
+    <div class="lrow"><div class="t">✈️</div><div class="n">Путешествия<small>0 из 4</small><div class="mini"></div></div><span class="chev">›</span></div>
+    <div class="lrow"><div class="t">🌿</div><div class="n">Природа<small>0 из 3</small><div class="mini"></div></div><span class="chev">›</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<figcaption><b>Секция «Наборы · A1» — всегда</b><br>Все темы каталога видны сразу, даже пустые («0 из 5»). Полоска: зелёное — знаю, жёлтое — учу. Общая для обоих вариантов ниже.</figcaption></figure></div></section>
+<section class="group"><h2>2. Экран набора — направления</h2><p>Пример: тема «Еда и напитки» из образца каталога (6 слов), 3 уже в словаре.</p><div class="row"><figure class="rec"><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>‹ Словарь</span><b></b><span></span></div>
+ <div class="content">
+  <div class="sethead">
+   <div class="ttl"><div class="t">🍴</div><div>Еда и напитки<small>A1 · 3 из 6 в словаре · 1 знаю</small></div></div>
+   <div class="mini" style="height:6px;margin-top:10px"><i class="l" style="width:17%"></i><i class="g" style="width:33%"></i></div>
+   <div class="btn">Учить набор</div>
+  </div>
+  <div class="h" style="margin-top:4px">Слова · 6</div>
+  <div class="card" style="padding:0 14px"><div class="wrow"><div class="w">woda<small>вода</small></div><span class="st knw">знаю</span></div><div class="wrow"><div class="w">chleb<small>хлеб</small></div><span class="st lrn">учу</span></div><div class="wrow"><div class="w">kawa<small>кофе</small></div><span class="st lrn">учу</span></div><div class="wrow unmet"><div class="w">jeść / zjeść<small>есть, кушать</small></div><span class="st new">новое</span></div><div class="wrow unmet"><div class="w">mleko<small>молоко</small></div><span class="st new">новое</span></div><div class="wrow unmet"><div class="w">jabłko<small>яблоко</small></div><span class="st new">новое</span></div></div>
+ </div>
+ <div class="tabbar"><div><span class="ti">☀︎</span>Сегодня</div><div class="on"><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>A. Отдельный экран набора</b> <span class="tag">реком.</span><br>Тап по набору открывает его экран (push). Шапка: тема, прогресс, одна главная кнопка «Учить набор». Список — все слова набора со статусом текстом: <i>новое</i> (ещё не встречал, приглушено), <i>учу</i>, <i>знаю</i>. Тап по своему слову — его карточка, по новому — превью с переводом и примером. Словарь не засоряется: пустые темы не становятся папками-фильтрами.</figcaption></figure><figure><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span></span><b>🍴 Еда и напитки ⌄</b><span>👤</span></div>
+ <div class="content">
+  <div class="search">🔍 Поиск</div>
+  <div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="flex:1;font-size:13px;color:var(--subtle)">Набор A1 · 3 из 6 в словаре</div><div class="chip sel">Учить набор</div></div>
+  <div class="h" style="margin-top:2px">В словаре · 3</div>
+  <div class="card" style="padding:0 14px"><div class="wrow"><div class="w">woda<small>вода</small></div><span class="st knw">знаю</span></div><div class="wrow"><div class="w">chleb<small>хлеб</small></div><span class="st lrn">учу</span></div><div class="wrow"><div class="w">kawa<small>кофе</small></div><span class="st lrn">учу</span></div></div>
+  <div class="h">Ещё в наборе · 3</div>
+  <div class="card" style="padding:0 14px"><div class="wrow unmet"><div class="w">jeść / zjeść<small>есть, кушать</small></div><span class="st new">новое</span></div><div class="wrow unmet"><div class="w">mleko<small>молоко</small></div><span class="st new">новое</span></div><div class="wrow unmet"><div class="w">jabłko<small>яблоко</small></div><span class="st new">новое</span></div></div>
+ </div>
+ <div class="fab"><div class="s">⌗</div><div class="a">＋</div></div>
+ <div class="tabbar"><div><span class="ti">☀︎</span>Сегодня</div><div class="on"><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>B. Набор как фильтр словаря</b><br>Как сейчас: выбор набора фильтрует список «Словаря». Сверху — плашка с «Учить набор», ниже свои слова набора, затем «Ещё в наборе» — невстреченные слова каталога. Ближе к текущему поведению, но в списке словаря появляются слова, которых в словаре нет — это может путать, а кнопка «＋» и поиск рядом конкурируют с «Учить набор».</figcaption></figure></div></section>
+<section class="group"><h2>3. «Учить набор» и план на сегодня</h2><div class="row"><figure><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span>Закрыть</span><b>Еда и напитки</b><span></span></div>
+ <div class="content">
+  <div class="sesslbl"><span>Набор · знакомство</span><span>1 из 6</span></div>
+  <div class="sess"><i style="width:8%"></i></div>
+  <div class="fc">
+   <div class="top"><span class="pill new">Новое слово</span><span class="pill topic">🍴 Еда</span></div>
+   <div class="spk">🔊</div>
+   <div class="word">mleko</div>
+   <div class="tr">молоко</div>
+   <div class="pos">существительное</div>
+   <div class="ex">Dziecko pije mleko.<small>Ребёнок пьёт молоко.</small></div>
+  </div>
+  <div class="btn" style="margin-top:14px">Учить</div>
+  <div class="link">Я уже знаю это</div>
+ </div>
+</div>
+<figcaption><b>«Учить набор» — сессия</b><br>Та же карточка знакомства, что в «Сегодня», но только слова этой темы: сначала невстреченные (до дневной порции), потом слова набора, которые пора повторить. Слова, выученные здесь, засчитываются в план на сегодня.</figcaption></figure><figure><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span></span><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+ <div class="content">
+  <div class="title">Сегодня</div>
+  <div class="hero">
+   <div class="k">План на сегодня <span>Осталось: 18</span></div>
+   <div class="n">0 <span>из 18</span></div>
+   <div class="split"><i>10 новых</i><i>8 повторить</i></div>
+   <div class="bar"><i></i></div>
+   <div class="btn inv">Начать</div>
+  </div>
+ </div>
+ <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>План на сегодня — пополам</b><br>Внешне без изменений. «10 новых» теперь = 5 слов из наборов (выбранные темы первыми, без выбора — любые) + 5 своих невыученных. Если своих меньше 5 — остаток добирают наборы, и наоборот. Сессия: карточки знакомства и свои новые слова чередуются.</figcaption></figure></div></section>
+<section class="group"><h2>4. Наборы на «Сегодня»</h2><p>Вход в наборы прямо с главного экрана; экран набора — вариант A.</p><div class="row"><figure class="rec"><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span></span><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+ <div class="content">
+  <div class="title">Сегодня</div>
+  <div class="hero" style="padding:14px">
+   <div class="k">План на сегодня <span>Осталось: 18</span></div>
+   <div class="n">0 <span>из 18</span></div>
+   <div class="split"><i>10 новых</i><i>8 повторить</i></div>
+   <div class="btn inv">Начать</div>
+  </div>
+  <div class="hrow"><div class="h">Наборы · A1</div><span>Все ›</span></div>
+  <div class="hs"><div class="tile"><div class="t">🍴</div><b>Еда и напитки</b><small>3 из 6</small><div class="mini"><i class="l" style="width:17%"></i><i class="g" style="width:33%"></i></div></div><div class="tile"><div class="t">🏠</div><b>Дом</b><small>0 из 5</small><div class="mini"><i class="l" style="width:0%"></i><i class="g" style="width:0%"></i></div></div><div class="tile"><div class="t">👥</div><b>Люди</b><small>0 из 4</small><div class="mini"><i class="l" style="width:0%"></i><i class="g" style="width:0%"></i></div></div></div>
+  <div class="h">Ещё</div>
+  <div class="card action"><div class="t">🏆</div><div style="flex:1"><b>Достижения</b><small>12 очков</small></div><span style="color:var(--subtle)">3 из 24 ›</span></div>
+ </div>
+ <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>T1. Карусель наборов</b> <span class="tag">реком.</span><br>Под карточкой плана — горизонтальный ряд плиток тем: выбранные в «Темах» первыми, потом начатые, потом остальные. Тап — экран набора (вариант A). «Все ›» — список всех наборов. Компактно, план остаётся главным. На крупном шрифте плитки растут по высоте, ряд по-прежнему листается.</figcaption></figure><figure><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="nav"><span></span><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+ <div class="content">
+  <div class="title">Сегодня</div>
+  <div class="hero" style="padding:14px">
+   <div class="k">План на сегодня <span>Осталось: 18</span></div>
+   <div class="n">0 <span>из 18</span></div>
+   <div class="split"><i>10 новых</i><i>8 повторить</i></div>
+   <div class="btn inv">Начать</div>
+  </div>
+  <div class="hrow"><div class="h">Наборы · A1</div><span>Все 7 ›</span></div>
+  <div class="card">
+   <div class="lrow"><div class="t">🍴</div><div class="n">Еда и напитки<small>3 из 6 в словаре</small><div class="mini"><i class="l" style="width:17%"></i><i class="g" style="width:33%"></i></div></div><span class="chev">›</span></div>
+   <div class="lrow"><div class="t">🏠</div><div class="n">Дом<small>0 из 5</small><div class="mini"></div></div><span class="chev">›</span></div>
+  </div>
+ </div>
+ <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div>
+<figcaption><b>T2. Короткий список</b><br>2–3 строки наборов (те же строки, что в списке папок) и «Все 7 ›». Лучше читается на крупном шрифте, но длиннее и сдвигает «Достижения» ниже сгиба.</figcaption></figure></div></section>
+</main>
+<script>
+const b=document.getElementById('t'),r=document.documentElement;
+b.onclick=()=>{const d=r.dataset.theme!=='dark';r.dataset.theme=d?'dark':'light';b.textContent=d?'Светлая тема':'Тёмная тема'};
+</script></body></html>

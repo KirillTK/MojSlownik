@@ -9,21 +9,25 @@ struct CatalogIntroCard: View {
     let learn: () -> Void
     let known: () -> Void
 
-    @ScaledMetric(relativeTo: .largeTitle) private var cardWordSize: CGFloat = 38
-
     private var header: String { "\(String(localized: "New word")), \(entry.set.displayName)" }
 
     private var accessibilityLabelText: String {
         String(localized: "\(header): \(entry.term) — \(entry.gloss), \(entry.partOfSpeech.title)")
     }
 
-    private var accessibilityValueText: String {
-        [entry.example, entry.exampleTranslation].compactMap { $0 }.joined(separator: ". ")
-    }
-
     var body: some View {
         VStack(spacing: AppSpacing.xl) {
-            card
+            CatalogEntryFace(entry: entry, term: entry.term, gloss: entry.gloss, pair: pair,
+                             accessibilityLabelText: accessibilityLabelText,
+                             identifier: "catalogIntroCard") {
+                Label("New word", systemImage: "sparkles")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.appInk)
+                    .padding(.horizontal, AppSpacing.xs)
+                    .padding(.vertical, AppSpacing.xxs)
+                    .background(Color.appAccentSoft, in: Capsule())
+                    .fixedSize()
+            }
             VStack(spacing: AppSpacing.xs) {
                 Button("Learn", action: learn)
                     .buttonStyle(PrimaryButtonStyle(kind: .accent))
@@ -40,19 +44,39 @@ struct CatalogIntroCard: View {
             }
         }
     }
+}
 
-    private var card: some View {
+/// The card face shared by the intro card and the Set screen's word preview: pills row (a leading
+/// pill plus the set name), pronounce overlay, term, gloss, part of speech and example. It is one
+/// accessibility element and has no buttons. `term` and `gloss` are passed in, so a preview can show
+/// the stored word text instead of the catalog's.
+struct CatalogEntryFace<Leading: View>: View {
+    let entry: CatalogEntry
+    let term: String
+    let gloss: String
+    let pair: LanguagePair
+    let accessibilityLabelText: String
+    let identifier: String
+    @ViewBuilder let leading: Leading
+
+    @ScaledMetric(relativeTo: .largeTitle) private var cardWordSize: CGFloat = 38
+
+    private var accessibilityValueText: String {
+        [entry.example, entry.exampleTranslation].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppRadius.flashcard, style: .continuous)
-        return content
+        content
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabelText)
             .accessibilityValue(accessibilityValueText)
-            .accessibilityIdentifier("catalogIntroCard")
+            .accessibilityIdentifier(identifier)
             .background(Color.cardBackground, in: shape)
             .overlay { shape.strokeBorder(Color.appCardEdge, lineWidth: 1) }
             .overlay(alignment: .topTrailing) {
                 // A sibling of the card element, so speaking is its own control.
-                PronounceButton(text: entry.term, language: pair.term)
+                PronounceButton(text: term, language: pair.term)
                     .padding(AppSpacing.s)
             }
     }
@@ -61,8 +85,8 @@ struct CatalogIntroCard: View {
         VStack(spacing: AppSpacing.m) {
             pills
             VStack(spacing: AppSpacing.xs) {
-                WholeWordText(text: entry.term, baseSize: cardWordSize)
-                Text(entry.gloss)
+                WholeWordText(text: term, baseSize: cardWordSize)
+                Text(gloss)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.appInk)
                     .multilineTextAlignment(.center)
@@ -110,13 +134,7 @@ struct CatalogIntroCard: View {
 
     @ViewBuilder
     private var pillItems: some View {
-        Label("New word", systemImage: "sparkles")
-            .font(.caption.weight(.bold))
-            .foregroundStyle(Color.appInk)
-            .padding(.horizontal, AppSpacing.xs)
-            .padding(.vertical, AppSpacing.xxs)
-            .background(Color.appAccentSoft, in: Capsule())
-            .fixedSize()
+        leading
         Text(verbatim: entry.set.displayName)
             .font(.caption.weight(.bold))
             .foregroundStyle(Color.appInk)
