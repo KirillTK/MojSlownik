@@ -7,13 +7,14 @@ struct CatalogSetListView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
-    @Query private var storedWords: [Word]
+    @Environment(\.modelContext) private var modelContext
+    /// Built in `reload()` (on appear and after a save), never in `body`: see `CatalogSetView.Content`.
+    @State private var summaries: [CatalogSetSummary] = []
     @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 32
 
     private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
-        let summaries = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedWords) } ?? []
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.l) {
                 ForEach(CatalogLevel.allCases, id: \.self) { level in
@@ -31,7 +32,14 @@ struct CatalogSetListView: View {
         .foregroundStyle(Color.appInk)
         .navigationTitle("Sets")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: reload)
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
         .onChange(of: workspaces.activeID) { dismiss() }
+    }
+
+    private func reload() {
+        let storedWords = (try? modelContext.fetch(FetchDescriptor<Word>())) ?? []
+        summaries = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedWords) } ?? []
     }
 
     /// One card per level, without a level header: levels are not shown in the UI until level
@@ -47,9 +55,7 @@ struct CatalogSetListView: View {
                             .padding(.leading, isAX ? 0 : AppSpacing.m + tile + AppSpacing.s)
                             .accessibilityHidden(true)
                     }
-                    NavigationLink {
-                        CatalogSetView(set: summary.set)
-                    } label: {
+                    NavigationLink(value: CatalogRoute.set(summary.set)) {
                         CatalogSetRowLabel(summary: summary)
                             .padding(.vertical, AppSpacing.s)
                             .padding(.horizontal, AppSpacing.m)

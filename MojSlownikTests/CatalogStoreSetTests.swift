@@ -70,4 +70,16 @@ final class CatalogStoreSetTests: XCTestCase {
         XCTAssertFalse(store.isAvailable(entries[2], for: polish, storedWords: [catalogWord("Chleb")]),
                        "a manual word with the same term blocks the entry")
     }
+
+    /// The batch form reads the words once and answers like `isAvailable` for every entry.
+    func testAvailabilityMatchesIsAvailableForEveryEntry() {
+        let store = store()
+        let stored = [catalogWord("Chleb")]
+        let available = store.availability(for: polish, storedWords: stored)
+        for entry in entries {
+            XCTAssertEqual(available(entry), store.isAvailable(entry, for: polish, storedWords: stored), entry.id)
+        }
+        XCTAssertFalse(available(entries[2]))
+        XCTAssertFalse(store.availability(for: german, storedWords: [])(entries[0]), "no catalog for the pair")
+    }
 }

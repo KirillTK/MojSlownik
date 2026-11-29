@@ -34,9 +34,11 @@ struct FlashcardsView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var completedIconSize: CGFloat = 40
 
     /// An intro card whose entry another session already met (or a manual word now blocks) is skipped.
-    private func isIntroAvailable(_ entry: CatalogEntry) -> Bool {
-        guard let active = workspaces.active else { return true }
-        return catalog.isAvailable(entry, for: active, storedWords: storedAllWords)
+    /// Reads every word of the workspace, so it runs only when the queue moves (`skipUnresolved`),
+    /// never from `body`: there it faulted in every stored word on each render and froze the session.
+    private func introAvailability() -> (CatalogEntry) -> Bool {
+        guard let active = workspaces.active else { return { _ in true } }
+        return catalog.availability(for: active, storedWords: storedAllWords)
     }
 
     /// A queue word, looked up in the view's own context (not in `allWords`, which lags behind a
@@ -50,7 +52,7 @@ struct FlashcardsView: View {
 
     var body: some View {
         Group {
-            if let current = queue.resolveCurrent(using: resolveWord, isIntroAvailable: isIntroAvailable) {
+            if let current = queue.resolveCurrent(using: resolveWord) {
                 sessionView(card: current.card)
             } else if sessionStarted {
                 completedView
@@ -70,7 +72,7 @@ struct FlashcardsView: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: undoController?.bannerEntry?.id)
         .onChange(of: undoController?.bannerEntry?.id) { announceBanner() }
         .onAppear(perform: startSession)
-        .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord, isIntroAvailable: isIntroAvailable) }
+        .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability()) }
         // Every way out of the undo window commits the pending "already known" word.
         .onDisappear { undoController?.commitPending() }
         .onChange(of: scenePhase) {
@@ -140,7 +142,7 @@ struct FlashcardsView: View {
     }
 
     private func learn(_ entry: CatalogEntry) {
-        queue.skipUnresolved(using: resolveWord, isIntroAvailable: isIntroAvailable)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         do {
             let result = try vocabulary.addCatalogWord(entry, known: false)
             reviewedCount += 1
@@ -151,7 +153,7 @@ struct FlashcardsView: View {
     }
 
     private func markKnown(_ entry: CatalogEntry) {
-        queue.skipUnresolved(using: resolveWord, isIntroAvailable: isIntroAvailable)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         let replacement = workspaces.active.flatMap {
             catalog.nextEntries(for: $0, set: session.replacementSet, storedWords: storedAllWords,
                                 excluding: queue.introEntryIDs, limit: 1).first
@@ -397,7 +399,7 @@ struct FlashcardsView: View {
             return
         }
         achievements.record(.answer(mode: .flashcards, isCorrect: grade != .again))
-        queue.skipUnresolved(using: resolveWord, isIntroAvailable: isIntroAvailable)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         if grade == .again {
             queue.appendAgain(.word(word.persistentModelID))
         }

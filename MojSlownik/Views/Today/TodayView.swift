@@ -18,7 +18,8 @@ struct TodayView: View {
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
     @State private var selectedFolderID: UUID?
-    @State private var openedSet: CatalogSetKey?
+    /// Catalog screens pushed on this tab (see `CatalogRoute`).
+    @State private var path = NavigationPath()
     @State private var showAddSheet = false
     @State private var refreshDate = Date.now
     @ScaledMetric(relativeTo: .largeTitle) private var heroNumber: CGFloat = 40
@@ -29,7 +30,7 @@ struct TodayView: View {
     private var words: [Word] { FolderStore.words(allWords, in: selectedFolderID, memberships: memberships) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
                 // One plan for the hero and the session: the 50/50 quota and the catalog intros
@@ -72,7 +73,7 @@ struct TodayView: View {
                             if !allWords.isEmpty {
                                 FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
                                              progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
-                                             sets: sets, openSet: { openedSet = $0 })
+                                             sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
                             todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords,
                                       catalogCount: catalogCount)
@@ -96,7 +97,7 @@ struct TodayView: View {
                 .floatingActionsBottomMargin()
             }
             .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
-            .navigationDestination(item: $openedSet) { CatalogSetView(set: $0) }
+            .catalogDestinations()
             .background(Color.appBackground)
             // The ScrollView sits inside a TimelineView, so the classic tab bar does not track it and
             // would stay transparent over the content; keep the system bar material visible.
@@ -110,7 +111,7 @@ struct TodayView: View {
             }
             .onChange(of: workspaces.activeID) {
                 selectedFolderID = nil
-                openedSet = nil
+                path = NavigationPath()
                 showAddSheet = false
             }
             .onAppear { refreshClock() }
@@ -297,8 +298,8 @@ struct TodayView: View {
             headerLayout {
                 sectionHeader("Sets")
                 if !isAX { Spacer(minLength: 0) }
-                NavigationLink {
-                    CatalogSetListView()
+                Button {
+                    path.append(CatalogRoute.allSets)
                 } label: {
                     HStack(spacing: AppSpacing.xxs) {
                         Text("See all")
@@ -321,7 +322,7 @@ struct TodayView: View {
                             Rectangle().fill(Color.appBorder).frame(height: 1).accessibilityHidden(true)
                         }
                         CatalogSetRow(summary: summary, identifier: "todaySetTile-\(summary.set.rawValue)") {
-                            openedSet = summary.set
+                            path.append(CatalogRoute.set(summary.set))
                         }
                         .padding(.vertical, AppSpacing.s)
                         .padding(.horizontal, AppSpacing.m)
@@ -332,7 +333,7 @@ struct TodayView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppSpacing.s) {
                         ForEach(ordered) { summary in
-                            SetTile(summary: summary, width: min(setTileWidth, 220)) { openedSet = summary.set }
+                            SetTile(summary: summary, width: min(setTileWidth, 220)) { path.append(CatalogRoute.set(summary.set)) }
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)

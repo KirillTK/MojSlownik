@@ -11,20 +11,27 @@ struct CatalogSetView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
     @Environment(DailyStudyStore.self) private var dailyStudy
-    @Query private var storedWords: [Word]
+    @Environment(\.modelContext) private var modelContext
+    @State private var content = Content()
     @State private var previewItem: CatalogSetItem?
     @ScaledMetric(relativeTo: .title3) private var tile: CGFloat = 36
     @ScaledMetric(relativeTo: .footnote) private var barHeight: CGFloat = 6
 
     private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
 
+    /// Everything the screen shows, as values. Built in `reload()` (on appear and after a save), never
+    /// in `body`: reading every `Word` while rendering looped the render on a device store.
+    private struct Content {
+        var items: [CatalogSetItem] = []
+        var action: CatalogSetAction = .done
+    }
+
     var body: some View {
-        let items = workspaces.active.map { catalog.setItems(for: $0, set: set, storedWords: storedWords) } ?? []
-        let summary = CatalogSetProgress.summary(set, items: items)
+        let summary = CatalogSetProgress.summary(set, items: content.items)
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.l) {
-                header(summary: summary, action: action(for: summary))
-                wordsSection(items)
+                header(summary: summary, action: content.action)
+                wordsSection(content.items)
             }
             .padding(.horizontal, AppSpacing.l)
             .padding(.top, AppSpacing.xs)
@@ -37,16 +44,23 @@ struct CatalogSetView: View {
         .sheet(item: $previewItem) { item in
             CatalogWordPreview(item: item, pair: workspaces.pair)
         }
+        .onAppear(perform: reload)
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
         .onChange(of: workspaces.activeID) { dismiss() }
     }
 
     /// The action comes from the store, so the screen and the session share one "due in the set".
-    private func action(for summary: CatalogSetSummary) -> CatalogSetAction {
-        guard let active = workspaces.active else { return .done }
+    private func reload() {
+        guard let active = workspaces.active else {
+            content = Content()
+            return
+        }
+        let storedWords = (try? modelContext.fetch(FetchDescriptor<Word>())) ?? []
+        let items = catalog.setItems(for: active, set: set, storedWords: storedWords)
         let available = catalog.setEntries(for: active, set: set, storedWords: storedWords,
                                            excluding: [], limit: 1).count
-        return dailyStudy.setAction(setWords: catalog.setWords(for: active, set: set, storedWords: storedWords),
-                                    availableEntries: available)
+        content = Content(items: items,
+                          action: dailyStudy.setAction(setWords: items.compactMap(\.word), availableEntries: available))
     }
 
     // MARK: Header
@@ -101,12 +115,12 @@ struct CatalogSetView: View {
     private func actionView(_ action: CatalogSetAction) -> some View {
         switch action {
         case .learn:
-            NavigationLink { FlashcardsView(session: .set(set)) } label: { Text("Learn set") }
+            NavigationLink(value: CatalogRoute.session(set)) { Text("Learn set") }
                 .buttonStyle(PrimaryButtonStyle(kind: .accent))
                 .accessibilityHint("Introduces this set’s new words, then reviews its due words")
                 .accessibilityIdentifier("catalogSetLearnButton")
         case .review(let count):
-            NavigationLink { FlashcardsView(session: .set(set)) } label: { Text("Review set · \(count)") }
+            NavigationLink(value: CatalogRoute.session(set)) { Text("Review set · \(count)") }
                 .buttonStyle(PrimaryButtonStyle(kind: .accent))
                 .accessibilityHint("Reviews this set’s words that are due")
                 .accessibilityIdentifier("catalogSetLearnButton")
@@ -148,8 +162,8 @@ struct CatalogSetView: View {
 
     private func wordRow(_ item: CatalogSetItem) -> some View {
         let isNew = item.status == .new
-        let term = item.word?.term ?? item.entry.term
-        let translation = item.word?.translation ?? item.entry.gloss
+        let term = item.term
+        let translation = item.translation
         let layout = isAX
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .center, spacing: AppSpacing.s))
@@ -236,8 +250,8 @@ struct CatalogWordPreview: View {
 
     var body: some View {
         let entry = item.entry
-        let term = item.word?.term ?? entry.term
-        let gloss = item.word?.translation ?? entry.gloss
+        let term = item.term
+        let gloss = item.translation
         NavigationStack {
             ScrollView {
                 CatalogEntryFace(

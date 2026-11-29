@@ -15,6 +15,10 @@ struct CatalogSetItem: Identifiable, Equatable {
     let entry: CatalogEntry
     let word: Word?
     let status: CatalogSetStatus
+    /// What the row shows: the met word's stored term and translation, else the catalog's. Copied
+    /// when the item is built, so a view never reads the `Word` model while rendering.
+    let term: String
+    let translation: String
 
     var id: String { entry.id }
 }
@@ -117,7 +121,8 @@ enum CatalogSetProgress {
     private static func items(_ catalog: PairCatalog, set: CatalogSetKey, lookup: WordLookup) -> [CatalogSetItem] {
         CatalogPlanner.ordered(catalog, topics: []).filter { $0.set == set }.map { entry in
             let word = lookup.word(for: entry, termCode: catalog.termCode)
-            return CatalogSetItem(entry: entry, word: word, status: word.map(status) ?? .new)
+            return CatalogSetItem(entry: entry, word: word, status: word.map(status) ?? .new,
+                                  term: word?.term ?? entry.term, translation: word?.translation ?? entry.gloss)
         }
     }
 

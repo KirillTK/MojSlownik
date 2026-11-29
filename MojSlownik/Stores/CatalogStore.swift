@@ -106,9 +106,18 @@ final class CatalogStore {
 
     /// Whether the entry can still be introduced (no word blocks it), for an intro already queued.
     func isAvailable(_ entry: CatalogEntry, for workspace: WorkspaceStore.Option, storedWords: [Word]) -> Bool {
-        guard let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else { return false }
-        return CatalogPlanner.isAvailable(entry, presence: presence(workspace, storedWords, catalog: catalog),
-                                          termCode: catalog.termCode)
+        availability(for: workspace, storedWords: storedWords)(entry)
+    }
+
+    /// `isAvailable` for many entries: reads the words once (presence), then answers per entry. Call it
+    /// outside a view body: it touches every word of the workspace.
+    func availability(for workspace: WorkspaceStore.Option, storedWords: [Word]) -> (CatalogEntry) -> Bool {
+        guard let catalog = catalog(term: workspace.termCode, translation: workspace.translationCode) else {
+            return { _ in false }
+        }
+        let presence = presence(workspace, storedWords, catalog: catalog)
+        let termCode = catalog.termCode
+        return { CatalogPlanner.isAvailable($0, presence: presence, termCode: termCode) }
     }
 
     private func scoped(_ workspace: WorkspaceStore.Option, _ storedWords: [Word]) -> [Word] {

@@ -16,7 +16,8 @@ struct WordListView: View {
     @Environment(VocabularyStore.self) private var vocabulary
     @Environment(CatalogStore.self) private var catalog
     @State private var selectedFolderID: UUID?
-    @State private var openedSet: CatalogSetKey?
+    /// Catalog screens pushed on this tab (see `CatalogRoute`).
+    @State private var path = NavigationPath()
     @State private var showDeleteFolder = false
     @State private var deletionError: String?
     @State private var folderError: String?
@@ -34,7 +35,7 @@ struct WordListView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 categoryFilters
                 Group {
@@ -91,7 +92,7 @@ struct WordListView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .navigationDestination(item: $openedSet) { CatalogSetView(set: $0) }
+            .catalogDestinations()
             .background(Color.appBackground)
             .foregroundStyle(Color.appInk)
             .floatingActionButtons(.dictionary, onScan: openScanner, onAdd: { showAddSheet = true })
@@ -126,7 +127,7 @@ struct WordListView: View {
                 // Sheets and filters were built for the previous workspace's pair and folders.
                 showAddSheet = false
                 selectedFolderID = nil
-                openedSet = nil
+                path = NavigationPath()
                 selectedCategory = nil
                 searchText = ""
             }
@@ -139,7 +140,7 @@ struct WordListView: View {
             HStack(spacing: AppSpacing.xs) {
                 FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
                              sets: workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedWords) } ?? [],
-                             openSet: { openedSet = $0 })
+                             openSet: { path.append(CatalogRoute.set($0)) })
                 Rectangle()
                     .fill(Color.appBorder)
                     .frame(width: 1, height: 24)
