@@ -45,6 +45,7 @@ struct QuizView: View {
         .tint(Color.appAccentText)
         .navigationTitle("Quiz")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
         .onAppear {
             startQuiz()

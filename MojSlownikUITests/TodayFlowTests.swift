@@ -15,7 +15,7 @@ final class TodayFlowTests: E2ETestCase {
         XCTAssertFalse(element("todaySplitNew").exists)
         XCTAssertFalse(element("answerTotal").exists)
         let start = element("practiceStartButton")
-        waitForLabel(start, equals: "Начать повторение · 2")
+        waitForLabel(start, equals: "Начать")
         waitForHittable(element("todayCameraCard"))
         let scan = element("todayScanButton")
         waitForHittable(scan)

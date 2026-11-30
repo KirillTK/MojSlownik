@@ -19,7 +19,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// (one hard word), 4 new; 5 due now, forecast tomorrow 1 / week 2.
     case studyProgress
     /// pl ← ru with a daily goal of 5: 6 never-reviewed words and 1 due review. Goal 5: the hero shows
-    /// 0 of 6 (1 review + the 5 oldest new words); after the plan, Keep going serves the last new word.
+    /// 0 of 6 (1 review + the 5 oldest new words); after the plan, "Learn more" serves the last new word.
     case dailyPlan
     /// pl ← ru with a daily goal of 5, no words and no folders: day 1. Launch it with
     /// `UITEST_CATALOG=sample` so Today shows the catalog plan ("0 of 5", intro cards on Start).
@@ -37,11 +37,21 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// ids (blocked by id). Only water (woda) is left: the plan is exactly one intro, the quiz pool is
     /// 3 before the cards and 4 after "Learn".
     case guidedCatalog
+    /// pl ← ru with a daily load of 10: 12 never-reviewed own words and 2 due reviews (jabłko, gruszka).
+    /// The review load 2 is below the backlog limit, so 10 new words are planned: the day is 0 of 12 and
+    /// the first batch is 2 reviews + 8 new words, the second the remaining 2.
+    case todayBatches
+    /// pl ← ru with a daily load of 5 and the folder "Lesson 4" with 3 never-reviewed words (ser, ryba,
+    /// okno), plus 5 further never-reviewed words that `seedActivity` grades as reviewed today. Launch it
+    /// with `UITEST_CATALOG=sample`. The workspace plan is done (5 of 5) and the folder holds 3 new words
+    /// beyond the plan.
+    case folderPlanDone
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
     static let lesson3ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F3")!
     static let lektion1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F4")!
+    static let lesson4ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F5")!
 
     /// Fixed ids of the `syncedVocabulary` words, in `basicVocabulary` order (kot = a1, dom = a2).
     static let syncedWordIDs: [UUID] = (1...5).map { UUID(uuidString: "00000000-0000-0000-0000-0000000000A\($0)")! }
@@ -120,6 +130,43 @@ enum UITestFixture: String, CaseIterable, Sendable {
         switch self {
         case .empty, .freshInstall, .sameScriptWorkspace:
             break
+        case .todayBatches:
+            workspace.dailyMinutes = 10
+            func fresh(_ item: Word) -> Word {
+                item.repetitions = 0
+                item.intervalDays = 0
+                item.dueDate = item.createdAt
+                return item
+            }
+            words = [fresh(word("кот", "kot", .translation)), fresh(word("дом", "dom", .term)), // l10n:data
+                     fresh(word("вода", "woda", .term)), fresh(word("хлеб", "chleb", .translation)), // l10n:data
+                     fresh(word("книга", "książka", .translation)), // l10n:data
+                     fresh(word("молоко", "mleko", .translation)), fresh(word("сыр", "ser", .translation)), // l10n:data
+                     fresh(word("рыба", "ryba", .translation)), fresh(word("окно", "okno", .term)), // l10n:data
+                     fresh(word("стол", "stół", .translation)), // l10n:data
+                     fresh(word("стул", "krzesło", .translation)), // l10n:data
+                     fresh(word("дверь", "drzwi", .translation)), // l10n:data
+                     word("яблоко", "jabłko", .translation, due: true), // l10n:data
+                     word("груша", "gruszka", .translation, due: true)] // l10n:data
+        case .folderPlanDone:
+            workspace.dailyMinutes = 5
+            let folder = WordFolder(name: "Урок 4") // l10n:data
+            folder.id = Self.lesson4ID
+            folder.createdAt = now.addingTimeInterval(-86_400)
+            folder.workspaceID = workspaceID
+            context.insert(folder)
+            func fresh(_ item: Word) -> Word {
+                item.repetitions = 0
+                item.intervalDays = 0
+                item.dueDate = item.createdAt
+                return item
+            }
+            words = [fresh(word("сыр", "ser", .translation, folders: [Self.lesson4ID])), // l10n:data
+                     fresh(word("рыба", "ryba", .translation, folders: [Self.lesson4ID])), // l10n:data
+                     fresh(word("окно", "okno", .term, folders: [Self.lesson4ID])), // l10n:data
+                     fresh(word("кот", "kot", .translation)), fresh(word("дом", "dom", .term)), // l10n:data
+                     fresh(word("вода", "woda", .term)), fresh(word("хлеб", "chleb", .translation)), // l10n:data
+                     fresh(word("книга", "książka", .translation))] // l10n:data
         case .catalogStart:
             workspace.dailyMinutes = 5
         case .guidedSession:
@@ -290,6 +337,21 @@ enum UITestFixture: String, CaseIterable, Sendable {
                                             createdAt: word.createdAt))
         }
         try context.save()
+    }
+
+    /// Today's activity a fixture starts with, written through the real store (no UI).
+    @MainActor
+    func seedActivity(dailyStudy: DailyStudyStore, context: ModelContext, now: Date) throws {
+        switch self {
+        case .folderPlanDone:
+            let reviewed: Set<String> = ["kot", "dom", "woda", "chleb", "książka"] // l10n:data
+            let active = try context.fetch(FetchDescriptor<Word>()).filter(\.isActive)
+            for word in active where reviewed.contains(word.term) {
+                try dailyStudy.review(.easy, to: word, context: context, now: now)
+            }
+        default:
+            break
+        }
     }
 }
 #endif

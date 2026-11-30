@@ -41,8 +41,11 @@ final class GuidedSessionFlowTests: E2ETestCase {
     @MainActor
     func testCardsThenQuizSpellingAndListeningKeepTodayDone() {
         launch(.guidedSession)
+        waitForToday()
+        waitForHittable(todayTab)
         startFromToday()
         waitForStep("Шаг 1 из 4 · Карточки")
+        waitForTabBarHidden()
         gradeCurrentCardGood()
 
         waitForStep("Шаг 2 из 4 · Викторина")
@@ -64,14 +67,21 @@ final class GuidedSessionFlowTests: E2ETestCase {
         let checkAgain = element("listeningCheckButton")
         waitForEnabled(checkAgain)
         checkAgain.tap()
+        waitFor(element("listeningFeedback"), "label BEGINSWITH 'Правильный ответ: kot — кот'",
+                "The wrong answer shows the word with its translation")
         let next = element("listeningNextButton")
         waitForHittable(next)
         next.tap()
 
         XCTAssertTrue(element("guidedDone").waitForExistence(timeout: Self.defaultTimeout), "The summary is missing")
+        // The day card: the plan 0 -> 1 of 1 completed in this session.
+        waitForValue(element("guidedDayProgress"), equals: "1 из 1. Осталось: 0")
+        waitForLabel(element("guidedDayCount"), equals: "1 из 1 слова")
+        waitForLabel(element("guidedDayStatus"), equals: "Дневная цель выполнена")
         let back = element("backToPracticeButton")
         waitForHittable(back)
         back.tap()
+        waitForHittable(todayTab)
 
         waitForValue(element("todayProgress"), equals: "1 из 1. Осталось: 0")
         waitForLabel(element("todayStatus"), equals: "Выполнен")

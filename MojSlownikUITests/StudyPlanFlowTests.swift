@@ -51,7 +51,7 @@ final class StudyPlanFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testDailyPlanGoalAndKeepGoing() {
+    func testDailyPlanBatchAndLearnMore() {
         launch(.dailyPlan)
         openTab("Сегодня")
         let progress = element("todayProgress")
@@ -77,5 +77,41 @@ final class StudyPlanFlowTests: E2ETestCase {
         waitForLabel(element("practiceStartButton"), equals: "Учить ещё")
         tapRow("practiceStartButton")
         waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 1")
+    }
+
+    /// One hero tap serves at most ten words: 2 reviews + 8 of the 10 planned new words (day 0 of 12).
+    /// The tab bar is hidden on the practice screen and comes back after Back.
+    @MainActor
+    func testTodaySessionServesTenWords() {
+        launch(.todayBatches)
+        waitForToday()
+        waitForValue(element("todayProgress"), equals: "0 из 12. Осталось: 12")
+        let start = element("practiceStartButton")
+        waitForLabel(start, equals: "Начать")
+        waitForHittable(todayTab)
+        waitForHittable(start)
+        start.tap()
+        waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 10")
+        waitForTabBarHidden()
+        goBack()
+        waitForHittable(todayTab)
+        waitForValue(element("todayProgress"), equals: "0 из 12. Осталось: 12")
+    }
+
+    /// The workspace plan is done elsewhere: a folder shows the same numbers and the Completed status, and
+    /// "Learn more" serves only the folder's never-reviewed words, with no catalog intro.
+    @MainActor
+    func testFolderWithPlanDoneShowsCompletedAndLearnsFolderWordsOnly() {
+        launch(.folderPlanDone, catalog: .sample)
+        waitForToday()
+        selectFolder("Урок 4")
+        waitForValue(element("todayProgress"), equals: "5 из 5. Осталось: 0")
+        waitForLabel(element("todayStatus"), equals: "Выполнен")
+        let start = element("practiceStartButton")
+        waitForLabel(start, equals: "Учить ещё")
+        start.tap()
+        waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 3")
+        waitForHittable(element("flashcard"))
+        XCTAssertFalse(element("catalogIntroCard").exists, "no catalog intro in a folder")
     }
 }

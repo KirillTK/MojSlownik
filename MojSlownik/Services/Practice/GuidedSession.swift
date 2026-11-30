@@ -5,7 +5,7 @@ import SwiftData
 /// Pure rules; the view owns the state. IDs are compared with Array methods, never hashed
 /// (see the PersistentIdentifier note in docs/architecture.md).
 enum GuidedSession {
-    /// Most words the reinforcement stages practise.
+    /// Most words the reinforcement stages practise. Matches `DailyPlan.sessionSize`.
     static let reinforcementLimit = 10
     /// Words a quiz needs (one correct answer plus three distractors).
     static let quizPoolMinimum = 4

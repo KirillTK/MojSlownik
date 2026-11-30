@@ -62,11 +62,83 @@ final class DailyPlanTests: XCTestCase {
         return word
     }
 
-    func testSessionReviewLimitIsTheGoalOrTheDefault() {
-        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: nil), 10)
-        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 5), 5)
-        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 20), 20)
-        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 7), 10, "an unknown value uses the default")
+    func testSessionSizeIsTen() {
+        XCTAssertEqual(DailyPlan.sessionSize, 10)
+    }
+
+    func testBatchCountsTakeReviewsFirstUpToTheSize() {
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 14, own: 5, catalog: 5),
+                       DailyPlan.BatchCounts(reviews: 10, own: 0, catalog: 0))
+    }
+
+    func testBatchCountsSplitFreeSlotsFiftyFiftyWithTheOddSlotToOwn() {
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 7, own: 5, catalog: 5),
+                       DailyPlan.BatchCounts(reviews: 7, own: 2, catalog: 1))
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 0, own: 9, catalog: 9),
+                       DailyPlan.BatchCounts(reviews: 0, own: 5, catalog: 5))
+    }
+
+    func testBatchCountsShortSideGivesItsSlots() {
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 0, own: 2, catalog: 9),
+                       DailyPlan.BatchCounts(reviews: 0, own: 2, catalog: 8))
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 0, own: 9, catalog: 0),
+                       DailyPlan.BatchCounts(reviews: 0, own: 9, catalog: 0))
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 3, own: 0, catalog: 0),
+                       DailyPlan.BatchCounts(reviews: 3, own: 0, catalog: 0))
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 0, own: 4, catalog: 3).total, 7, "a short batch is not topped up")
+    }
+
+    func testBatchCountsClampNegatives() {
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: -3, own: -1, catalog: -2),
+                       DailyPlan.BatchCounts(reviews: 0, own: 0, catalog: 0))
+        XCTAssertEqual(DailyPlan.batchCounts(reviews: 2, own: -4, catalog: 3),
+                       DailyPlan.BatchCounts(reviews: 2, own: 0, catalog: 3))
+        XCTAssertEqual(DailyPlan.batchCounts(size: -5, reviews: 2, own: 2, catalog: 2).total, 0)
+    }
+
+    func testHeroAction() {
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 0, batch: .plan), .start)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 3, batch: .plan), .continue)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: true, completedToday: 5, batch: .plan), .learnMore)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: true, completedToday: 5, batch: .extra), .learnMore)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: true, completedToday: 5, batch: .none), .freePractice)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 0, batch: .none), .freePractice)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 0, batch: .extra), .learnMore,
+                       "a folder whose plan words are all elsewhere")
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 4, batch: .extra), .learnMore)
+    }
+
+    func testDayCardGainedWithinThePlan() {
+        let card = DailyPlan.dayCard(beforeCompleted: 14, beforeTotal: 60, afterCompleted: 24, afterTotal: 60)
+        XCTAssertEqual(card.start, 14.0 / 60)
+        XCTAssertEqual(card.end, 24.0 / 60)
+        XCTAssertEqual(card.result, .gained(10))
+    }
+
+    func testDayCardGoalReachedWhenThePlanCompletes() {
+        let card = DailyPlan.dayCard(beforeCompleted: 50, beforeTotal: 60, afterCompleted: 60, afterTotal: 60)
+        XCTAssertEqual(card.end, 1)
+        XCTAssertEqual(card.result, .goalReached)
+    }
+
+    func testDayCardAfterThePlanStaysFullAndShowsTheGain() {
+        let card = DailyPlan.dayCard(beforeCompleted: 20, beforeTotal: 20, afterCompleted: 30, afterTotal: 30)
+        XCTAssertEqual(card.start, 1)
+        XCTAssertEqual(card.end, 1)
+        XCTAssertEqual(card.result, .gained(10), "not goalReached: the plan was already done")
+    }
+
+    func testDayCardStartNeverExceedsEnd() {
+        let card = DailyPlan.dayCard(beforeCompleted: 10, beforeTotal: 10, afterCompleted: 10, afterTotal: 12)
+        XCTAssertEqual(card.start, card.end)
+        XCTAssertEqual(card.result, .none)
+    }
+
+    func testDayCardNoGainAndEmptyTotals() {
+        XCTAssertEqual(DailyPlan.dayCard(beforeCompleted: 3, beforeTotal: 5, afterCompleted: 3, afterTotal: 5).result,
+                       .none)
+        let empty = DailyPlan.dayCard(beforeCompleted: 0, beforeTotal: 0, afterCompleted: 0, afterTotal: 0)
+        XCTAssertEqual(empty, DailyPlan.DayCard(start: 0, end: 0, result: .none))
     }
 
     func testReviewBatchTakesPendingFirstThenTheMostOverdue() {

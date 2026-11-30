@@ -194,6 +194,8 @@ struct AppResources {
                                          undoWindow: .seconds(configuration.undoSeconds ?? 4))
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
         try configuration.fixture.seed(into: resources.container.mainContext, now: now)
+        try configuration.fixture.seedActivity(dailyStudy: resources.dailyStudy,
+                                               context: resources.container.mainContext, now: now)
         try resources.workspaces.load()
         return resources
     }

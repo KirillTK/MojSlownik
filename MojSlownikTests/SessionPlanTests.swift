@@ -35,6 +35,7 @@ final class SessionPlanTests: XCTestCase {
             word.dueDate = due ?? now.addingTimeInterval(interval * 86_400)
         }
         container.mainContext.insert(word)
+        try? container.mainContext.save() // permanent persistent IDs, as in the app
         return word
     }
 
@@ -69,17 +70,25 @@ final class SessionPlanTests: XCTestCase {
         XCTAssertTrue(calls.values.allSatisfy { $0.0 == nil }, "the whole catalog, not a set")
     }
 
-    func testKeepGoingAddsTheBatchToThePlansIntros() {
+    /// A store that already introduced `count` new words today (graded Good), so the plan is done.
+    private func storeWithIntroduced(_ count: Int) throws -> (DailyStudyStore, [Word]) {
+        let store = store()
+        let introduced = (0..<count).map { word("i\($0)", age: Double(5000 - $0)) }
+        for word in introduced { try store.review(.good, to: word, context: container.mainContext, now: now) }
+        return (store, introduced)
+    }
+
+    func testTodayAfterThePlanServesTenExtrasFiftyFiftyWithEntries() throws {
+        let (store, introduced) = try storeWithIntroduced(5)
+        let own = (0..<8).map { word("o\($0)", age: Double(1000 - $0)) }
         let calls = Calls()
-        let own = (0..<10).map { word("o\($0)", age: Double(1000 - $0)) }
-        let taken = word("done", interval: 30)
-        let result = plan(.keepGoing, store: store(), words: own + [taken], calls: calls)
-        // Today's plan is 2 catalog intros + 3 own words; the batch of 5 adds 2 entries and 3 own words.
-        XCTAssertEqual(result.intros.count, 4)
-        XCTAssertEqual(result.words.count, 6)
+        let result = plan(.today, store: store, words: introduced + own, calls: calls)
+        XCTAssertEqual(result.words.count, 5, "5 own extras")
+        XCTAssertEqual(result.intros.count, 5, "5 further entries")
+        XCTAssertEqual(result.words.map(\.polish), ["o0", "o1", "o2", "o3", "o4"], "oldest first")
         XCTAssertTrue(calls.values.allSatisfy { $0.0 == nil })
-        XCTAssertEqual(calls.values.last?.1, 2 + 5, "asks for the plan's intros plus the batch size")
         XCTAssertEqual(result.order, .interleaved)
+        XCTAssertFalse(result.isFreePractice)
     }
 
     func testSetSessionServesTheSetsEntriesFirstThenItsDueWords() {
@@ -135,18 +144,18 @@ final class SessionPlanTests: XCTestCase {
         let review = plan(.review, store: store(), words: own, includesCatalog: false, calls: calls)
         XCTAssertTrue(review.intros.isEmpty)
         XCTAssertEqual(review.words.count, 5, "the plain oldest-first selection of the goal")
-        let more = plan(.keepGoing, store: store(), words: own, includesCatalog: false, calls: calls)
+        let more = plan(.today, store: store(), words: own, includesCatalog: false, calls: calls)
         XCTAssertTrue(more.intros.isEmpty)
-        XCTAssertEqual(more.words.count, 8)
+        XCTAssertEqual(more.words.count, 5, "the 5 planned folder words (goal 5, at most 10)")
         XCTAssertTrue(calls.values.isEmpty, "the catalog is not asked in a folder")
     }
 
-    // MARK: Guided Today session (.today caps reviews at the goal)
+    // MARK: Guided Today session (.today serves a batch of at most ten words)
 
-    /// Eight due reviews, `r0` the most overdue; goal 5 is not a backlog (8 <= 15).
-    private func dueReviews() -> [Word] {
-        (0..<8).map { word("r\($0)", interval: 30, age: Double(500 - $0),
-                           due: now.addingTimeInterval(-Double(8 - $0) * 86_400)) }
+    /// Fourteen due reviews, `r0` the most overdue; goal 5 is not a backlog (14 <= 15).
+    private func dueReviews(_ count: Int = 14) -> [Word] {
+        (0..<count).map { word("r\($0)", interval: 30, age: Double(500 - $0),
+                              due: now.addingTimeInterval(-Double(count - $0) * 86_400)) }
     }
 
     private func newOwn(_ count: Int) -> [Word] {
@@ -157,47 +166,139 @@ final class SessionPlanTests: XCTestCase {
         words.map(\.polish).filter { $0.hasPrefix("r") }
     }
 
-    func testTodayCapsReviewsAtTheGoalAndKeepsPlannedNewWordsAndIntros() {
+    func testTodayBatchIsTenWithReviewsFirstPendingFirst() {
         let reviews = dueReviews()
-        let result = plan(.today, store: store(), words: reviews + newOwn(6))
-        XCTAssertEqual(reviewNames(result.words), ["r0", "r1", "r2", "r3", "r4"], "the most overdue five")
-        XCTAssertEqual(result.words.count - 5, 3, "3 own new words of the 50/50 plan")
-        XCTAssertEqual(result.intros.count, 2)
+        let store = store()
+        try? store.record(wordID: reviews[13].persistentModelID, grade: .again, now: now)
+        let result = plan(.today, store: store, words: reviews + newOwn(5))
+        XCTAssertEqual(result.words.count, 10)
+        XCTAssertEqual(reviewNames(result.words).count, 10, "reviews fill the batch, no new words")
+        XCTAssertTrue(result.words.contains { $0.polish == "r13" }, "pending first, although least overdue")
+        XCTAssertEqual(result.words.first?.polish, "r13")
+        XCTAssertEqual(Array(reviewNames(result.words).dropFirst()), ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"],
+                       "then the most overdue")
+        XCTAssertTrue(result.intros.isEmpty)
+    }
+
+    func testTodayBatchFillsFreeSlotsWithPlannedNewWordsFiftyFifty() {
+        let reviews = dueReviews(4)
+        // Goal 10: planned 10; own 4 + catalog intros 4 are the plan's pieces after the 50/50 quota.
+        let result = plan(.today, store: store(), words: reviews + newOwn(10), goal: 10, available: 20)
+        XCTAssertEqual(reviewNames(result.words).count, 4)
+        // 6 free slots: 3 catalog (intros) + 3 own.
+        XCTAssertEqual(result.words.count - 4, 3)
+        XCTAssertEqual(result.intros.count, 3)
+        XCTAssertEqual(result.words.count + result.intros.count, 10)
+    }
+
+    func testTodayLastPlanBatchIsNotToppedUpWithExtras() throws {
+        let (store, introduced) = try storeWithIntroduced(2)
+        let words = introduced + newOwn(8)
+        let calls = Calls()
+        let result = plan(.today, store: store, words: words, includesCatalog: false, calls: calls)
+        XCTAssertEqual(result.words.count, 3, "the plan has 3 words; the 5 extras are not added")
+        XCTAssertTrue(result.intros.isEmpty)
+    }
+
+    func testTodayInFolderScopeAfterThePlanServesOnlyFolderNewWords() throws {
+        let (store, introduced) = try storeWithIntroduced(5)
+        let folder = newOwn(3)
+        let outside = newOwn(4)
+        let calls = Calls()
+        let result = plan(.today, store: store, words: introduced + folder + outside, scope: folder,
+                          includesCatalog: false, calls: calls)
+        XCTAssertEqual(Set(result.words.map(\.persistentModelID)), Set(folder.map(\.persistentModelID)))
+        XCTAssertTrue(result.intros.isEmpty, "no catalog intro even though the catalog has entries")
+        XCTAssertTrue(calls.values.isEmpty)
         XCTAssertFalse(result.isFreePractice)
     }
 
-    func testTodayKeepsPendingReviewsInsideTheCap() {
-        let reviews = dueReviews()
-        let store = store()
-        try? store.record(wordID: reviews[7].persistentModelID, grade: .again, now: now)
-        let result = plan(.today, store: store, words: reviews)
-        XCTAssertEqual(result.words.count, 5)
-        XCTAssertTrue(result.words.contains { $0.polish == "r7" }, "pending first, although least overdue")
-    }
-
-    func testTodayInFolderScopeIsCappedAndHasNoIntros() {
-        let words = dueReviews() + newOwn(8)
+    func testTodayInFolderScopePlanBatchHasNoIntrosAndIsCapped() {
+        let words = dueReviews(12)
         let calls = Calls()
-        let result = plan(.today, store: store(), words: words, includesCatalog: false, calls: calls)
-        XCTAssertEqual(reviewNames(result.words).count, 5)
-        XCTAssertEqual(result.words.count, 10, "5 reviews + the plan's 5 new words")
+        let result = plan(.today, store: store(), words: words, includesCatalog: false, goal: 10, calls: calls)
+        XCTAssertEqual(result.words.count, 10)
         XCTAssertTrue(result.intros.isEmpty)
         XCTAssertTrue(calls.values.isEmpty)
     }
 
+    /// Goal 30 with a catalog: 7 due reviews + 30 planned new words (15 catalog, 15 own).
+    func testFullDayOfBatchesCoversThePlanFiftyFifty() throws {
+        let store = store()
+        let reviews = dueReviews(7)
+        var words = reviews + (0..<20).map { word("o\($0)", age: Double(1000 - $0)) }
+        let supply = entries(40)
+        let initial = store.dayStatus(goalMinutes: 30, workspaceWords: words, includesCatalog: true,
+                                      catalogEntries: { Array(supply.prefix($0)) }, now: now)
+        XCTAssertEqual(initial.progress, .init(completed: 0, remaining: 37))
+        var seen: [String] = []
+        var sizes: [(reviews: Int, catalog: Int, own: Int)] = []
+        let reviewIDs = Set(reviews.map(\.persistentModelID))
+        for _ in 0..<10 {
+            let created = Set(words.compactMap(\.catalogEntryID))
+            let available = supply.filter { !created.contains($0.id) }
+            let status = store.dayStatus(goalMinutes: 30, workspaceWords: words, includesCatalog: true,
+                                         catalogEntries: { Array(available.prefix($0)) }, now: now)
+            if status.progress.remaining == 0 { break }
+            let batch = store.sessionPlan(.today, workspaceWords: words, scopeWords: words, includesCatalog: true,
+                                          goalMinutes: 30, catalogEntries: { _, limit in Array(available.prefix(limit)) },
+                                          setWords: { _ in [] }, now: now)
+            if batch.isFreePractice || (batch.words.isEmpty && batch.intros.isEmpty) { break }
+            XCTAssertLessThanOrEqual(batch.words.count + batch.intros.count, 10)
+            for entry in batch.intros { words.append(word(entry.term, entryID: entry.id)) }
+            let graded = batch.words + words.suffix(batch.intros.count)
+            sizes.append((reviews: batch.words.filter { reviewIDs.contains($0.persistentModelID) }.count,
+                          catalog: graded.filter { $0.catalogEntryID != nil }.count,
+                          own: graded.filter { $0.catalogEntryID == nil && !reviewIDs.contains($0.persistentModelID) }.count))
+            for word in graded {
+                try store.review(.good, to: word, context: container.mainContext, now: now)
+                seen.append(word.polish)
+            }
+        }
+        XCTAssertEqual(sizes.map(\.reviews), [7, 0, 0, 0])
+        XCTAssertEqual(sizes.map(\.catalog), [1, 5, 5, 4])
+        XCTAssertEqual(sizes.map(\.own), [2, 5, 5, 3])
+        XCTAssertEqual(Set(seen).count, 37)
+        XCTAssertEqual(words.filter { $0.catalogEntryID != nil }.count, 15)
+        let status = store.dayStatus(goalMinutes: 30, workspaceWords: words, includesCatalog: true,
+                                     catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(status.progress, .init(completed: 37, remaining: 0))
+        let after = store.batchKind(scopeWords: words,
+                                    scopePlan: DailyStudyStore.scopePlan(status.plan, includesCatalog: true), now: now)
+        XCTAssertEqual(after, .extra, "5 own extras are left")
+    }
+
+    func testAfterThePlanExtraWordsGrowBothNumbersAndStayDone() throws {
+        let (store, introduced) = try storeWithIntroduced(5)
+        let extra = (0..<8).map { word("x\($0)", age: Double(1000 - $0)) }
+        let all = introduced + extra
+        let before = store.dayStatus(goalMinutes: 5, workspaceWords: all, includesCatalog: false,
+                                     catalogEntries: { _ in [] }, now: now).progress
+        XCTAssertEqual(before, .init(completed: 5, remaining: 0))
+        let batch = plan(.today, store: store, words: all, includesCatalog: false)
+        XCTAssertEqual(batch.words.count, 8)
+        for word in batch.words.prefix(3) { try store.review(.good, to: word, context: container.mainContext, now: now) }
+        let after = store.dayStatus(goalMinutes: 5, workspaceWords: all, includesCatalog: false,
+                                    catalogEntries: { _ in [] }, now: now).progress
+        XCTAssertEqual(after, .init(completed: 8, remaining: 0))
+        XCTAssertTrue(after.isDone)
+        XCTAssertEqual(after.fraction, 1)
+    }
+
     func testReviewAndOtherSessionsStayUncapped() {
-        let words = dueReviews() + newOwn(6)
+        let words = dueReviews(8) + newOwn(6)
         XCTAssertEqual(reviewNames(plan(.review, store: store(), words: words).words).count, 8)
-        XCTAssertEqual(reviewNames(plan(.keepGoing, store: store(), words: words).words).count, 8)
-        XCTAssertEqual(plan(.set(food), store: store(), words: words, setWords: dueReviews()).words.count, 8)
+        XCTAssertEqual(plan(.set(food), store: store(), words: words, setWords: dueReviews(8)).words.count, 8)
         let hard = word("hard")
         hard.repetitions = 1
         hard.lapseCount = 7
         hard.easeFactor = 1.3
-        XCTAssertEqual(plan(.hardWords, store: store(), words: [hard] + dueReviews()).words, [hard])
+        XCTAssertEqual(plan(.hardWords, store: store(), words: [hard] + dueReviews(8)).words, [hard])
+        let backlog = dueReviews(14)
+        XCTAssertEqual(plan(.review, store: store(), words: backlog).words.count, 14, ".review is uncapped")
     }
 
-    func testTodayWithoutAGoalStillCapsReviewsAtTheDefault() {
+    func testTodayWithoutAGoalStillCapsTheBatchAtTen() {
         let reviews = (0..<15).map { word("r\($0)", interval: 30, age: Double(500 - $0),
                                           due: now.addingTimeInterval(-Double(15 - $0) * 86_400)) }
         let today = plan(.today, store: store(), words: reviews, goal: nil)
@@ -216,7 +317,7 @@ final class SessionPlanTests: XCTestCase {
     }
 
     func testProgressStillCountsEveryDueReview() {
-        let words = dueReviews() + newOwn(6)
+        let words = dueReviews(8) + newOwn(6)
         XCTAssertEqual(store().progress(for: words, plannedNewWords: 5, now: now).remaining, 8 + 5)
     }
 
@@ -245,7 +346,6 @@ final class FlashcardSessionTests: XCTestCase {
         XCTAssertEqual(FlashcardSession.set(key).replacementSet, key)
         XCTAssertNil(FlashcardSession.review.replacementSet)
         XCTAssertNil(FlashcardSession.today.replacementSet)
-        XCTAssertNil(FlashcardSession.keepGoing.replacementSet)
         XCTAssertNil(FlashcardSession.hardWords.replacementSet)
     }
 }

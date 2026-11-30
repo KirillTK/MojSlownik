@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 
-/// The daily study plan: a daily new-word goal, never a cap. Pure rules; stores supply the counts.
+/// The daily study plan: the load sets the day's new words, never a cap; sessions are `sessionSize`
+/// words. Pure rules; stores supply the counts.
 enum DailyPlan {
     static let minuteOptions = [5, 10, 20, 30]
     static let defaultMinutes = 10
@@ -21,9 +22,73 @@ enum DailyPlan {
         return minutes
     }
 
-    /// The most reviews one guided Today session takes: the daily goal (the default without a plan).
-    static func sessionReviewLimit(goalMinutes: Int?) -> Int {
-        newWordGoal(minutes: goalMinutes) ?? defaultMinutes
+    /// Words in one guided Today session (a plan batch or a "Learn more" batch).
+    static let sessionSize = 10
+
+    struct BatchCounts: Equatable {
+        let reviews: Int
+        let own: Int
+        let catalog: Int
+        var total: Int { reviews + own + catalog }
+    }
+
+    /// Reviews first (at most `size`), then the free slots split 50/50 by `splitNewWords`
+    /// (planned = goal = free slots, introducedCatalog 0): catalog floor(slots/2), own the odd slot,
+    /// a short side gives its slots to the other. Negative inputs count as 0.
+    static func batchCounts(size: Int = sessionSize, reviews: Int, own: Int, catalog: Int) -> BatchCounts {
+        let size = max(0, size)
+        let takenReviews = min(size, max(0, reviews))
+        let slots = size - takenReviews
+        let quota = splitNewWords(planned: slots, goal: slots, introducedCatalog: 0,
+                                  catalogAvailable: catalog, ownAvailable: own)
+        return BatchCounts(reviews: takenReviews, own: quota.own, catalog: quota.catalog)
+    }
+
+    /// What the next hero tap serves in the selected scope.
+    enum BatchKind: Equatable { case plan, extra, none }
+
+    enum HeroAction: Equatable { case start, `continue`, learnMore, freePractice }
+
+    /// none -> freePractice; extra -> learnMore (whatever planDone); planDone -> learnMore;
+    /// completedToday == 0 -> start; else continue.
+    static func heroAction(planDone: Bool, completedToday: Int, batch: BatchKind) -> HeroAction {
+        switch batch {
+        case .none: return .freePractice
+        case .extra: return .learnMore
+        case .plan:
+            if planDone { return .learnMore }
+            return completedToday == 0 ? .start : .continue
+        }
+    }
+
+    /// The done screen's "Today" card (pure; Ints only).
+    struct DayCard: Equatable {
+        enum Result: Equatable { case goalReached, gained(Int), none }
+        /// Bar start: before's own fraction, clamped to 0...end (never visibly drops).
+        let start: Double
+        /// Bar end: after.completed / after.total, clamped to 0...1 (0 when total is 0).
+        let end: Double
+        let result: Result
+    }
+
+    /// done = total > 0 && completed == total. goalReached when after is done and before was not;
+    /// else gained(after.completed - before.completed) when > 0; else none.
+    static func dayCard(beforeCompleted: Int, beforeTotal: Int, afterCompleted: Int, afterTotal: Int) -> DayCard {
+        func fraction(_ completed: Int, _ total: Int) -> Double {
+            total > 0 ? min(1, max(0, Double(completed) / Double(total))) : 0
+        }
+        func isDone(_ completed: Int, _ total: Int) -> Bool { total > 0 && completed == total }
+        let end = fraction(afterCompleted, afterTotal)
+        let start = min(end, fraction(beforeCompleted, beforeTotal))
+        let result: DayCard.Result
+        if isDone(afterCompleted, afterTotal), !isDone(beforeCompleted, beforeTotal) {
+            result = .goalReached
+        } else if afterCompleted - beforeCompleted > 0 {
+            result = .gained(afterCompleted - beforeCompleted)
+        } else {
+            result = .none
+        }
+        return DayCard(start: start, end: end, result: result)
     }
 
     /// A capped batch of reviews: pending words first (input order), then the most overdue

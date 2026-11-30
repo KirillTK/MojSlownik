@@ -76,6 +76,7 @@ struct FlashcardsView: View {
         .tint(Color.appAccentText)
         .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .errorAlert(title: "Couldn’t save the answer", error: $reviewError)
         // On the whole body, so the banner also shows over the completed screen after the last card.
         .safeAreaInset(edge: .bottom) { undoBanner }
@@ -103,7 +104,7 @@ struct FlashcardsView: View {
         switch session {
         case .hardWords: Text("Hard words")
         case .set(let key): Text(verbatim: key.topic.title)
-        case .review, .today, .keepGoing: Text("Flashcards")
+        case .review, .today: Text("Flashcards")
         }
     }
 

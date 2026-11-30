@@ -180,35 +180,45 @@ final class DailyStudyPlanTests: XCTestCase {
         XCTAssertEqual(a.store.plannedNewWordCount(goalMinutes: 5, words: b, now: now), 5, "other workspace unchanged")
     }
 
-    // MARK: Keep going
+    // MARK: Today batches after the plan
 
-    func testKeepGoingServesTheNextGoalSizedBatchOldestFirst() throws {
+    private func planOnly(_ planned: Int?) -> DailyStudyStore.TodayPlan {
+        .init(planned: planned, quota: nil, intros: [], catalogHasMoreBeyondPlan: false)
+    }
+
+    private func todayBatch(_ world: World, includesCatalog: Bool = false) -> DailyStudyStore.SessionPlan {
+        world.store.sessionPlan(.today, workspaceWords: world.words, scopeWords: world.words,
+                                includesCatalog: includesCatalog, goalMinutes: 5,
+                                catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
+    }
+
+    func testTodayAfterThePlanServesFurtherNewWordsOldestFirstInATenBatch() throws {
         var world = try makeWorld(now: now)
-        let new = addNew(12, to: &world)
+        let new = addNew(16, to: &world)
         for word in new.suffix(5) { try world.store.review(.good, to: word, context: world.context, now: now) }
         let count = planned(world)
         XCTAssertEqual(count, 0)
         XCTAssertTrue(world.store.reviewWords(for: world.words, plannedNewWords: count, now: now).isEmpty)
-        XCTAssertTrue(world.store.hasExtraNewWords(for: world.words, plannedNewWords: count, now: now))
-        let batch = world.store.keepGoingWords(for: world.words, plannedNewWords: count, goalMinutes: 5, now: now)
-        XCTAssertEqual(batch.map(\.persistentModelID), new[2..<7].reversed().map(\.persistentModelID))
+        XCTAssertEqual(world.store.batchKind(scopeWords: world.words, scopePlan: planOnly(count), now: now), .extra)
+        let batch = todayBatch(world)
+        XCTAssertFalse(batch.isFreePractice)
+        XCTAssertEqual(batch.words.map(\.persistentModelID), new[1..<11].reversed().map(\.persistentModelID),
+                       "the ten oldest of the 11 left")
         // Answering the extras does not reopen the plan.
-        for word in batch { try world.store.review(.good, to: word, context: world.context, now: now) }
+        for word in batch.words { try world.store.review(.good, to: word, context: world.context, now: now) }
         XCTAssertEqual(planned(world), 0)
     }
 
-    func testKeepGoingReturnsFewerWhenFewerRemainAndPlanWordsComeFirst() throws {
+    func testTodayPlanBatchIsNotToppedUpAndThenTheRestIsServed() throws {
         var world = try makeWorld(now: now)
         let new = addNew(8, to: &world)
-        let open = world.store.keepGoingWords(for: world.words, plannedNewWords: planned(world), goalMinutes: 5, now: now)
-        XCTAssertEqual(open.count, 8, "5 planned first, then the 3 remaining")
-        XCTAssertEqual(Set(open.prefix(5).map(\.persistentModelID)),
-                       Set(new.suffix(5).map(\.persistentModelID)))
-        for word in new.suffix(5) { try world.store.review(.good, to: word, context: world.context, now: now) }
-        let count = planned(world)
-        XCTAssertEqual(world.store.keepGoingWords(for: world.words, plannedNewWords: count, goalMinutes: 5, now: now).count, 3)
+        let first = todayBatch(world)
+        XCTAssertEqual(first.words.count, 5, "the plan's 5 oldest, not topped up with extras")
+        XCTAssertEqual(Set(first.words.map(\.persistentModelID)), Set(new.suffix(5).map(\.persistentModelID)))
+        for word in first.words { try world.store.review(.good, to: word, context: world.context, now: now) }
+        XCTAssertEqual(todayBatch(world).words.count, 3, "then the remaining extras")
         for word in new.prefix(3) { try world.store.review(.good, to: word, context: world.context, now: now) }
-        XCTAssertFalse(world.store.hasExtraNewWords(for: world.words, plannedNewWords: planned(world), now: now))
+        XCTAssertNotEqual(world.store.batchKind(scopeWords: world.words, scopePlan: planOnly(planned(world)), now: now), .extra)
     }
 
     // MARK: Plan split

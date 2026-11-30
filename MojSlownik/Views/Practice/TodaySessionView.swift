@@ -10,6 +10,8 @@ struct TodaySessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(DailyStudyStore.self) private var dailyStudy
+    @Environment(CatalogStore.self) private var catalog
     @Query private var storedAllWords: [Word]
     @Query private var storedMemberships: [FolderMembership]
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
@@ -19,6 +21,8 @@ struct TodaySessionView: View {
     }
 
     @State private var stage: GuidedSession.Stage = .cards
+    /// The workspace plan when the session opened; the done screen's "Today" card starts from it.
+    @State private var dayBefore: DailyStudyStore.Summary?
     @State private var results: [GuidedSession.CardResult] = []
     @State private var reinforcement: [PersistentIdentifier] = []
     @State private var remaining: [GuidedSession.Stage] = []
@@ -43,7 +47,12 @@ struct TodaySessionView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 if stage != .done { stepHeader }
             }
+            .toolbar(.hidden, for: .tabBar)
             .onAppear {
+                if dayBefore == nil {
+                    dailyStudy.refresh()
+                    dayBefore = dayProgress()
+                }
                 if results.isEmpty {
                     quizAvailable = GuidedSession.estimatedQuizAvailable(scopeWordCount: scopeWords.count,
                                                                          plannedIntros: 0)
@@ -82,6 +91,19 @@ struct TodaySessionView: View {
         case .done:
             doneView
         }
+    }
+
+    /// The whole workspace's plan progress (the hero's numbers), whatever folder the session is in.
+    private func dayProgress(now: Date = .now) -> DailyStudyStore.Summary {
+        let words = WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID)
+        return dailyStudy.dayStatus(
+            goalMinutes: workspaces.active?.goalMinutes, workspaceWords: words,
+            includesCatalog: workspaces.active != nil,
+            catalogEntries: { limit in
+                workspaces.active.map {
+                    catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
+                } ?? []
+            }, now: now).progress
     }
 
     // MARK: Stages
@@ -182,6 +204,9 @@ struct TodaySessionView: View {
                     .accessibilityIdentifier("guidedDone")
                 Text("Words reviewed: \(wordsReviewed)")
                     .font(.title3.weight(.medium))
+                if let dayBefore {
+                    DayProgressCard(before: dayBefore, folderID: folderID)
+                }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: AppSpacing.s) { scoreCapsules }
                         .fixedSize(horizontal: true, vertical: false)
@@ -222,5 +247,104 @@ struct TodaySessionView: View {
             .background(Color.cardBackground, in: Capsule())
             .overlay { Capsule().strokeBorder(Color.appCardEdge, lineWidth: 1) }
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The done screen's "Today" card: the day's bar fills from where the session started to where it
+/// ended. `after` is computed only here (the done stage), never in the session's body.
+private struct DayProgressCard: View {
+    let before: DailyStudyStore.Summary
+    let folderID: UUID?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(WorkspaceStore.self) private var workspaces
+    @Environment(DailyStudyStore.self) private var dailyStudy
+    @Environment(CatalogStore.self) private var catalog
+    @Query private var storedAllWords: [Word]
+    @State private var shown: Double
+    @State private var shownCount: Int
+
+    init(before: DailyStudyStore.Summary, folderID: UUID?) {
+        self.before = before
+        self.folderID = folderID
+        _shown = State(initialValue: before.fraction)
+        _shownCount = State(initialValue: before.completed)
+    }
+
+    private var after: DailyStudyStore.Summary {
+        let words = WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID)
+        return dailyStudy.dayStatus(
+            goalMinutes: workspaces.active?.goalMinutes, workspaceWords: words,
+            includesCatalog: workspaces.active != nil,
+            catalogEntries: { limit in
+                workspaces.active.map {
+                    catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
+                } ?? []
+            }).progress
+    }
+
+    var body: some View {
+        let after = after
+        let card = DailyPlan.dayCard(beforeCompleted: before.completed, beforeTotal: before.total,
+                                     afterCompleted: after.completed, afterTotal: after.total)
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text("Today")
+                .font(.footnote.weight(.bold))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(Color.subtleText)
+                .accessibilityHidden(true)
+            MarkerProgressBar(value: min(shown, card.end))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Today")
+                .accessibilityValue("\(after.completed) of \(after.total). Remaining: \(after.remaining)")
+                .accessibilityIdentifier("guidedDayProgress")
+            (Text("\(shownCount)") + Text(" of \(after.total) words"))
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundStyle(Color.appInk)
+                .contentTransition(.numericText())
+                .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: shownCount)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("guidedDayCount")
+            result(card.result)
+        }
+        .padding(AppSpacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+        .task {
+            if !reduceMotion { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled else { return }
+            settle(card: card, after: after)
+        }
+        .onChange(of: after) {
+            settle(card: card, after: after)
+        }
+    }
+
+    @ViewBuilder
+    private func result(_ result: DailyPlan.DayCard.Result) -> some View {
+        switch result {
+        case .goalReached:
+            Label("Daily goal reached", systemImage: "checkmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.appMastery)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("guidedDayStatus")
+        case .gained(let count):
+            Text("+\(count) this session")
+                .font(.subheadline)
+                .foregroundStyle(Color.subtleText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("guidedDayStatus")
+        case .none:
+            EmptyView()
+        }
+    }
+
+    private func settle(card: DailyPlan.DayCard, after: DailyStudyStore.Summary) {
+        shown = card.end
+        shownCount = after.completed
     }
 }

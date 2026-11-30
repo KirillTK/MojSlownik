@@ -33,24 +33,19 @@ struct TodayView: View {
         NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
-                // One plan for the hero and the session: the 50/50 quota and the catalog intros
-                // (whole workspace only).
-                let plan = dailyStudy.todayPlan(
+                // The hero is always the whole workspace's plan; a folder only narrows the session.
+                let status = dailyStudy.dayStatus(
                     goalMinutes: workspaces.active?.goalMinutes, workspaceWords: allWords,
-                    includesCatalog: selectedFolderID == nil && workspaces.active != nil,
+                    includesCatalog: workspaces.active != nil,
                     catalogEntries: { limit in
                         workspaces.active.map {
                             catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
                         } ?? []
                     }, now: now)
-                let catalogCount = plan.catalogCount
-                let progress = dailyStudy.progress(for: words, plannedNewWords: plan.planned, quota: plan.quota,
-                                                   catalogNewWords: catalogCount, now: now)
-                let hasExtraNewWords = dailyStudy.offersKeepGoing(
-                    for: words, plannedNewWords: plan.planned, quota: plan.quota, catalogNewWords: catalogCount,
-                    catalogHasMoreBeyondPlan: selectedFolderID == nil && plan.catalogHasMoreBeyondPlan, now: now)
-                let split = dailyStudy.planSplit(for: words, plannedNewWords: plan.planned, quota: plan.quota,
-                                                 catalogNewWords: catalogCount, now: now)
+                let scopePlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: selectedFolderID == nil)
+                let batch = dailyStudy.batchKind(scopeWords: words, scopePlan: scopePlan, now: now)
+                let action = DailyPlan.heroAction(planDone: status.progress.remaining == 0,
+                                                  completedToday: status.progress.completed, batch: batch)
                 let sets = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedAllWords) } ?? []
                 let breakdown = StudyProgress.breakdown(words)
                 let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
@@ -62,7 +57,7 @@ struct TodayView: View {
                             .foregroundStyle(Color.appInk)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("todayTitle")
-                        if allWords.isEmpty && catalogCount == 0 {
+                        if allWords.isEmpty && status.plan.catalogCount == 0 {
                             emptyDayCard
                             if !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "plus", title: "Add a word manually",
@@ -75,8 +70,8 @@ struct TodayView: View {
                                              progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
                                              sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
-                            todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords,
-                                      catalogCount: catalogCount)
+                            todayHero(progress: status.progress, split: status.split, action: action,
+                                      canPractice: batch != .none || !words.isEmpty)
                             if selectedFolderID == nil, !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
@@ -143,7 +138,7 @@ struct TodayView: View {
     }
 
     private func todayHero(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
-                           keepGoing: Bool, catalogCount: Int) -> some View {
+                           action: DailyPlan.HeroAction, canPractice: Bool) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
@@ -165,7 +160,7 @@ struct TodayView: View {
                 .accessibilityLabel("Reviewed today")
                 .accessibilityValue("\(progress.completed) of \(progress.total). Remaining: \(progress.remaining)")
                 .accessibilityIdentifier("todayProgress")
-            practiceButton(progress: progress, split: split, keepGoing: keepGoing, catalogCount: catalogCount)
+            practiceButton(action: action, canPractice: canPractice)
         }
         .foregroundStyle(Color.appOnAccent)
         .padding(AppSpacing.m)
@@ -244,44 +239,52 @@ struct TodayView: View {
     }
 
     private func heroLine(progress: DailyStudyStore.Summary) -> some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
             if progress.total > 0 {
-                Text("\(progress.completed)")
+                (Text("\(progress.completed)")
                     .font(.system(size: heroNumber, weight: .heavy))
                     .monospacedDigit()
-                + Text(" of \(progress.total)")
+                + Text(" of \(progress.total) words")
                     .font(.title3.weight(.semibold))
+                    .foregroundStyle(Color.appOnAccent.opacity(0.75)))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("today", comment: "Hero caption under the day's progress, lowercase; not the Today title")
+                    .font(.subheadline)
                     .foregroundStyle(Color.appOnAccent.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("No reviews")
                     .font(.title2.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .monospacedDigit()
-        .contentTransition(.numericText())
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func practiceButton(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
-                                keepGoing: Bool, catalogCount: Int) -> some View {
-        // Only new words remain and nothing is done yet: "Start" without a count.
-        let startsNewWordsOnly = progress.remaining > 0 && progress.completed == 0 && split.reviews == 0
-        return NavigationLink {
-            TodaySessionView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .today)
+    private func practiceButton(action: DailyPlan.HeroAction, canPractice: Bool) -> some View {
+        NavigationLink {
+            TodaySessionView(folderID: selectedFolderID, session: .today)
         } label: {
-            if startsNewWordsOnly {
-                Text("Start")
-            } else {
-                Text(progress.remaining > 0
-                     ? progress.completed == 0 ? "Start review · \(progress.remaining)" : "Continue · \(progress.remaining)"
-                     : keepGoing ? "Learn more" : "Free practice")
+            switch action {
+            case .start: Text("Start")
+            case .continue: Text("Continue")
+            case .learnMore: Text("Learn more")
+            case .freePractice: Text("Free practice")
             }
         }
         .buttonStyle(PrimaryButtonStyle(kind: .inverse))
-        .disabled(words.isEmpty && catalogCount == 0)
-        .accessibilityHint(progress.remaining > 0 ? "Flashcards, then a quiz, spelling and listening with the same words"
-                           : keepGoing ? "Learn more new words" : "Practice up to ten random words")
+        .disabled(!canPractice)
+        .accessibilityHint(hint(for: action))
         .accessibilityIdentifier("practiceStartButton")
+    }
+
+    private func hint(for action: DailyPlan.HeroAction) -> LocalizedStringKey {
+        switch action {
+        case .start, .continue: "Flashcards, then a quiz, spelling and listening with the same words"
+        case .learnMore: "Learn more new words"
+        case .freePractice: "Practice up to ten random words"
+        }
     }
 
     // MARK: Sets carousel

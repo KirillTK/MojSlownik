@@ -4,12 +4,11 @@ import Foundation
 enum FlashcardSession: Equatable {
     /// Today's due words (or ten random words when nothing is due).
     case review
-    /// Today's plan in the guided session: like `.review`, but reviews are capped by the daily load.
+    /// The guided Today batch: at most `DailyPlan.sessionSize` words of today's plan, or, once the
+    /// scope's plan part is empty, of further new words.
     case today
     /// Only the scope's hard words (forgotten many times, not yet learned).
     case hardWords
-    /// Today's plan, then further never-reviewed words (a goal-sized batch).
-    case keepGoing
     /// One catalog set: its intro cards, then its due words.
     case set(CatalogSetKey)
 

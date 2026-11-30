@@ -10,17 +10,6 @@ final class StudyProgressFlowTests: E2ETestCase {
     ]
 
     @MainActor
-    private func selectFolder(_ name: String) {
-        let picker = element("folderPickerButton")
-        waitForHittable(picker)
-        picker.tap()
-        let option = element("folderOption-\(name)")
-        waitForHittable(option)
-        option.tap()
-        waitForLabel(element("folderPickerButton"), equals: "Папка: \(name)")
-    }
-
-    @MainActor
     func testProgressCardShowsBucketsForecastAndHardWords() {
         launch(.studyProgress)
         openTab("Сегодня")
@@ -97,7 +86,8 @@ final class StudyProgressFlowTests: E2ETestCase {
         goBack()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")
-        waitForValue(element("todayProgress"), equals: "4 из 4. Осталось: 0")
+        // The hero is the whole workspace's plan (the hard word outside the folder is still due).
+        waitForValue(element("todayProgress"), equals: "4 из 5. Осталось: 1")
     }
 
     @MainActor
