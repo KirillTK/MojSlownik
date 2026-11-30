@@ -64,6 +64,24 @@ final class AppleTranslationModel: ObservableObject {
 }
 
 @available(iOS 18.0, *)
+enum AppleTranslationAvailability {
+    /// Only an installed pack is used: for a missing one the framework presents its own download
+    /// sheet from the root host, which crashes with an `_setSheetConfiguration:` NSInvalidArgumentException
+    /// while another sheet (Add Word, scanner) is up. Missing packs go to the web providers instead.
+    static func canTranslateSilently(_ status: LanguageAvailability.Status) -> Bool {
+        status == .installed
+    }
+
+    static func canTranslateSilently(from source: Language, to target: Language) async -> Bool {
+        guard let sourceIdentifier = source.appleIdentifier,
+              let targetIdentifier = target.appleIdentifier else { return false }
+        let status = await LanguageAvailability().status(from: Locale.Language(identifier: sourceIdentifier),
+                                                         to: Locale.Language(identifier: targetIdentifier))
+        return canTranslateSilently(status)
+    }
+}
+
+@available(iOS 18.0, *)
 private struct AppleTranslationHost18: ViewModifier {
     @StateObject private var model = AppleTranslationModel.shared
 
