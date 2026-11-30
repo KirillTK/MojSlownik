@@ -141,6 +141,85 @@ final class SessionPlanTests: XCTestCase {
         XCTAssertTrue(calls.values.isEmpty, "the catalog is not asked in a folder")
     }
 
+    // MARK: Guided Today session (.today caps reviews at the goal)
+
+    /// Eight due reviews, `r0` the most overdue; goal 5 is not a backlog (8 <= 15).
+    private func dueReviews() -> [Word] {
+        (0..<8).map { word("r\($0)", interval: 30, age: Double(500 - $0),
+                           due: now.addingTimeInterval(-Double(8 - $0) * 86_400)) }
+    }
+
+    private func newOwn(_ count: Int) -> [Word] {
+        (0..<count).map { word("n\($0)", age: Double(1000 - $0)) }
+    }
+
+    private func reviewNames(_ words: [Word]) -> [String] {
+        words.map(\.polish).filter { $0.hasPrefix("r") }
+    }
+
+    func testTodayCapsReviewsAtTheGoalAndKeepsPlannedNewWordsAndIntros() {
+        let reviews = dueReviews()
+        let result = plan(.today, store: store(), words: reviews + newOwn(6))
+        XCTAssertEqual(reviewNames(result.words), ["r0", "r1", "r2", "r3", "r4"], "the most overdue five")
+        XCTAssertEqual(result.words.count - 5, 3, "3 own new words of the 50/50 plan")
+        XCTAssertEqual(result.intros.count, 2)
+        XCTAssertFalse(result.isFreePractice)
+    }
+
+    func testTodayKeepsPendingReviewsInsideTheCap() {
+        let reviews = dueReviews()
+        let store = store()
+        try? store.record(wordID: reviews[7].persistentModelID, grade: .again, now: now)
+        let result = plan(.today, store: store, words: reviews)
+        XCTAssertEqual(result.words.count, 5)
+        XCTAssertTrue(result.words.contains { $0.polish == "r7" }, "pending first, although least overdue")
+    }
+
+    func testTodayInFolderScopeIsCappedAndHasNoIntros() {
+        let words = dueReviews() + newOwn(8)
+        let calls = Calls()
+        let result = plan(.today, store: store(), words: words, includesCatalog: false, calls: calls)
+        XCTAssertEqual(reviewNames(result.words).count, 5)
+        XCTAssertEqual(result.words.count, 10, "5 reviews + the plan's 5 new words")
+        XCTAssertTrue(result.intros.isEmpty)
+        XCTAssertTrue(calls.values.isEmpty)
+    }
+
+    func testReviewAndOtherSessionsStayUncapped() {
+        let words = dueReviews() + newOwn(6)
+        XCTAssertEqual(reviewNames(plan(.review, store: store(), words: words).words).count, 8)
+        XCTAssertEqual(reviewNames(plan(.keepGoing, store: store(), words: words).words).count, 8)
+        XCTAssertEqual(plan(.set(food), store: store(), words: words, setWords: dueReviews()).words.count, 8)
+        let hard = word("hard")
+        hard.repetitions = 1
+        hard.lapseCount = 7
+        hard.easeFactor = 1.3
+        XCTAssertEqual(plan(.hardWords, store: store(), words: [hard] + dueReviews()).words, [hard])
+    }
+
+    func testTodayWithoutAGoalStillCapsReviewsAtTheDefault() {
+        let reviews = (0..<15).map { word("r\($0)", interval: 30, age: Double(500 - $0),
+                                          due: now.addingTimeInterval(-Double(15 - $0) * 86_400)) }
+        let today = plan(.today, store: store(), words: reviews, goal: nil)
+        XCTAssertEqual(today.words.count, 10)
+        XCTAssertEqual(today.words.first?.polish, "r0", "the most overdue first")
+        XCTAssertEqual(plan(.review, store: store(), words: reviews, goal: nil).words.count, 15, ".review stays uncapped")
+    }
+
+    func testTodayFreePracticeMatchesReview() {
+        let learned = [word("a", interval: 30), word("b", interval: 30)]
+        let today = plan(.today, store: store(), words: learned, available: 0)
+        let review = plan(.review, store: store(), words: learned, available: 0)
+        XCTAssertTrue(today.isFreePractice)
+        XCTAssertEqual(today.words, review.words)
+        XCTAssertEqual(today.intros.count, review.intros.count)
+    }
+
+    func testProgressStillCountsEveryDueReview() {
+        let words = dueReviews() + newOwn(6)
+        XCTAssertEqual(store().progress(for: words, plannedNewWords: 5, now: now).remaining, 8 + 5)
+    }
+
     // MARK: setAction
 
     func testSetActionIsLearnWhenEntriesAreAvailable() {
@@ -165,6 +244,7 @@ final class FlashcardSessionTests: XCTestCase {
         let key = CatalogSetKey(level: .a1, topic: .home)
         XCTAssertEqual(FlashcardSession.set(key).replacementSet, key)
         XCTAssertNil(FlashcardSession.review.replacementSet)
+        XCTAssertNil(FlashcardSession.today.replacementSet)
         XCTAssertNil(FlashcardSession.keepGoing.replacementSet)
         XCTAssertNil(FlashcardSession.hardWords.replacementSet)
     }

@@ -4,6 +4,10 @@ import SwiftData
 struct FlashcardsView: View {
     var folderID: UUID? = nil
     var session: FlashcardSession = .review
+    /// Guided session hooks: `onStart` gets the number of planned intro cards; `onFinish` replaces
+    /// the completed screen once the last card is done (and no undo banner is up).
+    var onStart: ((_ plannedIntros: Int) -> Void)? = nil
+    var onFinish: (([GuidedSession.CardResult]) -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -29,6 +33,8 @@ struct FlashcardsView: View {
     @State private var gradedCount = 0
     @State private var sessionStarted = false
     @State private var reviewError: String?
+    @State private var results: [GuidedSession.CardResult] = []
+    @State private var didFinish = false
     @State private var frontSide: WordSide = Bool.random() ? .translation : .term
     @ScaledMetric(relativeTo: .largeTitle) private var cardWordSize: CGFloat = 38
     @ScaledMetric(relativeTo: .largeTitle) private var completedIconSize: CGFloat = 40
@@ -54,6 +60,10 @@ struct FlashcardsView: View {
         Group {
             if let current = queue.resolveCurrent(using: resolveWord) {
                 sessionView(card: current.card)
+            } else if sessionStarted, onFinish != nil {
+                ProgressView()
+                    .accessibilityLabel("Finishing the cards")
+                    .onAppear(perform: finishIfReady)
             } else if sessionStarted {
                 completedView
             } else {
@@ -70,7 +80,10 @@ struct FlashcardsView: View {
         // On the whole body, so the banner also shows over the completed screen after the last card.
         .safeAreaInset(edge: .bottom) { undoBanner }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: undoController?.bannerEntry?.id)
-        .onChange(of: undoController?.bannerEntry?.id) { announceBanner() }
+        .onChange(of: undoController?.bannerEntry?.id) {
+            announceBanner()
+            finishIfReady()
+        }
         .onAppear(perform: startSession)
         .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability()) }
         // Every way out of the undo window commits the pending "already known" word.
@@ -90,7 +103,7 @@ struct FlashcardsView: View {
         switch session {
         case .hardWords: Text("Hard words")
         case .set(let key): Text(verbatim: key.topic.title)
-        case .review, .keepGoing: Text("Flashcards")
+        case .review, .today, .keepGoing: Text("Flashcards")
         }
     }
 
@@ -118,6 +131,19 @@ struct FlashcardsView: View {
         queue = FlashcardQueue(words: words.map(\.persistentModelID), intros: plan.intros, order: plan.order)
         if !plan.intros.isEmpty { makeUndoController() }
         sessionStarted = true
+        onStart?(plan.intros.count)
+    }
+
+    /// Guided session: hand over once no card is left and the undo banner is gone.
+    private func finishIfReady() {
+        guard let onFinish,
+              GuidedSession.canFinishCards(
+                sessionStarted: sessionStarted,
+                hasCurrentCard: queue.resolveCurrent(using: resolveWord) != nil,
+                isUndoBannerVisible: undoController?.bannerEntry != nil,
+                didFinish: didFinish) else { return }
+        didFinish = true
+        onFinish(results)
     }
 
     private func makeUndoController() {
@@ -344,35 +370,27 @@ struct FlashcardsView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: AppSpacing.s),
                                      count: dynamicTypeSize.isAccessibilitySize ? 1 : 2), spacing: AppSpacing.s) {
                 ForEach(ReviewGrade.allCases, id: \.self) { grade in
-                    let preview = SRSEngine.preview(grade, for: word)
                     Button {
                         apply(grade, to: word)
                     } label: {
-                        VStack(spacing: 2) {
-                            Text(grade.title)
-                                .font(.body.weight(.semibold))
-                            Text(preview.caption)
-                                .font(.footnote.weight(.medium))
-                                .monospacedDigit()
-                                .foregroundStyle(grade == .easy ? Color.appOnAccent.opacity(0.75) : Color.subtleText)
-                        }
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, AppSpacing.xs)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .foregroundStyle(gradeTint(grade))
-                        .background(gradeSurface(grade),
-                                    in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
-                        .overlay {
-                            if grade != .easy {
-                                RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous)
-                                    .strokeBorder(Color.appBorder, lineWidth: 1)
+                        Text(grade.title)
+                            .font(.body.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .padding(.vertical, AppSpacing.xs)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .foregroundStyle(gradeTint(grade))
+                            .background(gradeSurface(grade),
+                                        in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                            .overlay {
+                                if grade != .easy {
+                                    RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous)
+                                        .strokeBorder(Color.appBorder, lineWidth: 1)
+                                }
                             }
-                        }
-                        .contentShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(grade.title)
-                    .accessibilityValue(preview.accessibilityText)
                     .accessibilityIdentifier("gradeButton-\(grade.rawValue)")
                 }
             }
@@ -392,12 +410,14 @@ struct FlashcardsView: View {
     }
 
     private func apply(_ grade: ReviewGrade, to word: Word) {
+        let wasNew = DailyPlan.isNew(word)
         do {
             try dailyStudy.review(grade, to: word, context: modelContext)
         } catch {
             reviewError = error.localizedDescription
             return
         }
+        results.append(GuidedSession.CardResult(wordID: word.persistentModelID, grade: grade, wasNew: wasNew))
         achievements.record(.answer(mode: .flashcards, isCorrect: grade != .again))
         queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         if grade == .again {

@@ -1,0 +1,99 @@
+import XCTest
+
+/// The guided Today session: flashcards, then a quiz, spelling and listening with the same words.
+final class GuidedSessionFlowTests: E2ETestCase {
+    @MainActor
+    private func startFromToday() {
+        waitForToday()
+        let start = element("practiceStartButton")
+        waitForEnabled(start)
+        start.tap()
+    }
+
+    /// Flips the card and grades it Good.
+    @MainActor
+    private func gradeCurrentCardGood() {
+        let card = element("flashcard")
+        waitForHittable(card)
+        card.tap()
+        let good = element("gradeButton-good")
+        waitForHittable(good)
+        good.tap()
+    }
+
+    @MainActor
+    private func waitForStep(_ text: String) {
+        waitForLabel(element("guidedStepHeader"), equals: text)
+    }
+
+    @MainActor
+    private func type(_ text: String) {
+        let field = element("listeningAnswer")
+        waitForHittable(field)
+        field.tap()
+        field.typeText(text)
+    }
+
+    /// One workout through all four stages and the summary (about 12 taps; typing is covered here
+    /// rather than in a separate test to stay inside the step budget, hence the runtime above 30 s).
+    /// The correct spelling answer moves on by itself after its feedback, the wrong dictation waits
+    /// for Next, so neither step races a timer.
+    @MainActor
+    func testCardsThenQuizSpellingAndListeningKeepTodayDone() {
+        launch(.guidedSession)
+        startFromToday()
+        waitForStep("Шаг 1 из 4 · Карточки")
+        gradeCurrentCardGood()
+
+        waitForStep("Шаг 2 из 4 · Викторина")
+        let prompt = element("quizPrompt")
+        waitForHittable(prompt)
+        XCTAssertTrue(["kot", "кот"].contains(prompt.label), "The quiz asks about the graded word: '\(prompt.label)'")
+        let option = element("quizOption-0")
+        waitForHittable(option)
+        option.tap()
+
+        waitForStep("Шаг 3 из 4 · Написание")
+        type("kot")
+        let check = element("listeningCheckButton")
+        waitForEnabled(check)
+        check.tap()
+
+        waitForStep("Шаг 4 из 4 · На слух")
+        type("x")
+        let checkAgain = element("listeningCheckButton")
+        waitForEnabled(checkAgain)
+        checkAgain.tap()
+        let next = element("listeningNextButton")
+        waitForHittable(next)
+        next.tap()
+
+        XCTAssertTrue(element("guidedDone").waitForExistence(timeout: Self.defaultTimeout), "The summary is missing")
+        let back = element("backToPracticeButton")
+        waitForHittable(back)
+        back.tap()
+
+        waitForValue(element("todayProgress"), equals: "1 из 1. Осталось: 0")
+        waitForLabel(element("todayStatus"), equals: "Выполнен")
+    }
+
+    /// A catalog word learned during the cards is practised in the quiz although the screen's own
+    /// word list may lag behind: the pool is 3 before the cards and 4 after "Learn".
+    @MainActor
+    func testLearnedCatalogWordIsPractisedInTheQuiz() {
+        launch(.guidedCatalog, catalog: .sample)
+        startFromToday()
+        let intro = element("catalogIntroCard")
+        XCTAssertTrue(intro.waitForExistence(timeout: Self.defaultTimeout), "The intro card did not appear")
+        waitFor(intro, "label CONTAINS 'woda'", "Intro card label is '\(intro.label)', expected 'woda'")
+        let learn = element("catalogLearnButton")
+        waitForHittable(learn)
+        learn.tap()
+        gradeCurrentCardGood()
+
+        waitForStep("Шаг 2 из 4 · Викторина")
+        let prompt = element("quizPrompt")
+        waitForHittable(prompt)
+        XCTAssertTrue(["woda", "вода"].contains(prompt.label), "The quiz asks about the learned word: '\(prompt.label)'")
+    }
+}

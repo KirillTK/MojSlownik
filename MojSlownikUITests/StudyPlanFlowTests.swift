@@ -69,8 +69,8 @@ final class StudyPlanFlowTests: E2ETestCase {
             XCTAssertTrue(good.waitForExistence(timeout: 10))
             good.tap()
         }
-        XCTAssertTrue(element("flashcardsCompleted").waitForExistence(timeout: 10))
-        tapRow("backToPracticeButton")
+        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 4 · Викторина")
+        goBack()
         waitForLabel(element("todayStatus"), equals: "Выполнен")
         waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
         waitForLabel(element("todaySplitNew"), equals: "5 новых")

@@ -47,7 +47,7 @@ final class StudyProgressFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testHardWordsSessionShowsPillAndCaptions() {
+    func testHardWordsSessionShowsPillWithoutCaptions() {
         launch(.studyProgress)
         openTab("Сегодня")
         let row = element("hardWordsRow")
@@ -60,30 +60,10 @@ final class StudyProgressFlowTests: E2ETestCase {
         XCTAssertTrue(value.contains("трудное слово"), "Hard-word card value is '\(value)'")
         card.tap()
 
-        waitForValue(element("gradeButton-again"), equals: "Следующий показ через 10 минут")
-        waitForValue(element("gradeButton-hard"), equals: "Следующий показ через 2 дня")
-        waitForValue(element("gradeButton-good"), equals: "Следующий показ через 3 дня")
-        waitForValue(element("gradeButton-easy"), equals: "Следующий показ через 4 дня")
-    }
-
-    /// FSRS learning steps on a brand-new word: 10 min, 15 min, then 2 and 8 days.
-    @MainActor
-    func testNewWordCaptionsFollowFSRSSteps() {
-        launch(.studyProgress)
-        openTab("Сегодня")
-        selectFolder("Урок 2")
-        let start = element("practiceStartButton")
-        waitForHittable(start)
-        start.tap()
-
-        let card = element("flashcard")
-        waitForHittable(card)
-        card.tap()
-
-        waitForValue(element("gradeButton-again"), equals: "Следующий показ через 10 минут")
-        waitForValue(element("gradeButton-hard"), equals: "Следующий показ через 15 минут")
-        waitForValue(element("gradeButton-good"), equals: "Следующий показ через 2 дня")
-        waitForValue(element("gradeButton-easy"), equals: "Следующий показ через 8 дней")
+        let again = element("gradeButton-again")
+        waitForHittable(again)
+        XCTAssertEqual(again.label, "Не помню")
+        XCTAssertEqual(again.value as? String ?? "", "", "the grade button has no next-review caption")
     }
 
     /// FSRS makes a new word answered Hard due again in 15 minutes, but a word answered correctly
@@ -105,17 +85,16 @@ final class StudyProgressFlowTests: E2ETestCase {
             waitForHittable(cards.firstMatch)
             cards.firstMatch.tap()
             let hard = element("gradeButton-hard")
-            waitForValue(hard, equals: "Следующий показ через 15 минут")
+            waitForHittable(hard)
             hard.tap()
             if answered < 4 {
                 waitForValue(element("sessionProgress"), equals: "Ответов: \(answered) из 4")
             }
         }
 
-        XCTAssertTrue(element("flashcardsCompleted").waitForExistence(timeout: 10), "Completion view missing")
-        let back = element("backToPracticeButton")
-        waitForHittable(back)
-        back.tap()
+        // The four folder words allow the quiz, so the cards flow straight into it.
+        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 4 · Викторина")
+        goBack()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")
         waitForValue(element("todayProgress"), equals: "4 из 4. Осталось: 0")

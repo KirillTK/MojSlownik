@@ -465,6 +465,129 @@ final class DailyStudyStoreTests: XCTestCase {
         XCTAssertTrue(try entries(container).isEmpty)
     }
 
+    // MARK: Reinforcement answers (affectsPlan: false)
+
+    private func answerOnly(_ store: DailyStudyStore, _ word: Word, _ answer: KnowledgeAnswer,
+                            container: ModelContainer, mode: PracticeMode = .quiz,
+                            at date: Date? = nil) throws {
+        try store.recordPracticeAnswer(word: word, answer: answer, context: container.mainContext,
+                                       mode: mode, affectsPlan: false, now: date ?? now)
+    }
+
+    func testAnswerOnlyKeepsACompletedWordCompletedAndNotPending() throws {
+        let (container, words) = try makeWords(1)
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
+        try store.review(.good, to: words[0], context: container.mainContext, now: now)
+        let before = repository.stored
+
+        try answerOnly(store, words[0], .choice(isCorrect: false), container: container)
+
+        XCTAssertEqual(repository.stored?.completedIDs, before?.completedIDs)
+        XCTAssertEqual(repository.stored?.pendingIDs, [])
+        XCTAssertEqual(repository.stored?.introducedIDs, before?.introducedIDs)
+        XCTAssertEqual(repository.stored?.dueTodayAnsweredIDs, before?.dueTodayAnsweredIDs)
+        XCTAssertEqual(repository.stored?.quizCompletedIDs, before?.quizCompletedIDs)
+        XCTAssertEqual(store.answerTotals(for: words, now: now), .init(correct: 1, incorrect: 1))
+    }
+
+    func testAnswerOnlyLeavesADueWordsScheduleAndLapsesAlone() throws {
+        let (container, words) = try makeWords(1)
+        let word = words[0]
+        word.repetitions = 3
+        word.intervalDays = 8
+        word.lapseCount = 2
+        word.dueDate = now.addingTimeInterval(-3_600)
+        let before = SRSState(word: word)
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
+
+        try answerOnly(store, word, .choice(isCorrect: false), container: container)
+        try answerOnly(store, word, .choice(isCorrect: true), container: container, mode: .listening)
+
+        XCTAssertEqual(SRSState(word: word), before)
+        XCTAssertEqual(word.lapseCount, 2)
+        XCTAssertEqual(store.reviewWords(for: [word], now: now).count, 1, "still due and not pending")
+    }
+
+    func testAnswerOnlyLeavesTierSoftMissesAndUpdatedAtAlone() throws {
+        let (container, words) = try makeWords(3)
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
+        let answers: [KnowledgeAnswer] = [.choice(isCorrect: true), .choice(isCorrect: false),
+                                          .typed(expected: "kotek", submitted: "kotex")]
+        for (word, answer) in zip(words, answers) {
+            word.knowledgeTier = 2
+            word.consecutiveSoftMisses = 1
+            let updatedAt = word.updatedAt
+            let assessment = try store.recordPracticeAnswer(word: word, answer: answer,
+                                                            context: container.mainContext, mode: .listening,
+                                                            affectsPlan: false, now: now)
+            XCTAssertEqual(word.knowledgeTier, 2)
+            XCTAssertEqual(word.consecutiveSoftMisses, 1)
+            XCTAssertEqual(word.updatedAt, updatedAt)
+            XCTAssertEqual(assessment.tier, 2)
+            XCTAssertFalse(assessment.tierChanged)
+        }
+    }
+
+    func testAnswerOnlyLogsAnEntryThatDoesNotAffectTheScheduleAndCountsTheAnswer() throws {
+        let (container, words) = try makeWords(2)
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), calendar: calendar, now: now)
+        try answerOnly(store, words[0], .choice(isCorrect: true), container: container)
+        try answerOnly(store, words[1], .typed(expected: "słowo", submitted: "xyz"), container: container,
+                       mode: .listening)
+
+        let logged = try entries(container)
+        XCTAssertEqual(logged.count, 2)
+        XCTAssertTrue(logged.allSatisfy { !$0.affectsSchedule })
+        XCTAssertEqual(Set(logged.map(\.ratingRawValue)), ["good", "again"])
+        XCTAssertEqual(store.answerTotals(for: words, now: now), .init(correct: 1, incorrect: 1))
+    }
+
+    func testAnswerOnlyNeverIntroducesAWordOrChangesTheHeroCounts() throws {
+        let (container, words) = try makeWords(2)
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
+        let before = store.progress(for: words, now: now)
+
+        try answerOnly(store, words[0], .choice(isCorrect: true), container: container)
+        try answerOnly(store, words[1], .choice(isCorrect: false), container: container)
+
+        XCTAssertNil(repository.stored?.introducedIDs)
+        XCTAssertNil(repository.stored?.dueTodayAnsweredIDs)
+        XCTAssertEqual(repository.stored?.completedIDs, [])
+        XCTAssertEqual(repository.stored?.pendingIDs, [])
+        XCTAssertEqual(store.progress(for: words, now: now), before)
+    }
+
+    func testAnswerOnlyFailedSaveLeavesNoEntryAndTheActivityUnchanged() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("dictionary.store")
+        try autoreleasepool {
+            let container = try ModelContainer(for: AppSchema.schema,
+                                               configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+            container.mainContext.insert(Word(russian: "вода", polish: "woda", side: .term, createdAt: now))
+            try container.mainContext.save()
+        }
+        let container = try ModelContainer(
+            for: AppSchema.schema,
+            configurations: ModelConfiguration(url: url, allowsSave: false, cloudKitDatabase: .none))
+        let context = container.mainContext
+        let word = try XCTUnwrap(context.fetch(FetchDescriptor<Word>()).first)
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, calendar: calendar, now: now)
+
+        XCTAssertThrowsError(try store.recordPracticeAnswer(
+            word: word, answer: .choice(isCorrect: true), context: context, mode: .quiz,
+            affectsPlan: false, now: now))
+
+        XCTAssertNil(repository.stored, "no activity is published when the save fails")
+        XCTAssertEqual(store.answerTotals(for: [word], now: now), .init(correct: 0, incorrect: 0))
+        XCTAssertTrue(((try? ModelContext(container).fetch(FetchDescriptor<ReviewLogEntry>())) ?? []).isEmpty)
+        XCTAssertFalse(context.insertedModelsArray.contains { $0 is ReviewLogEntry })
+    }
+
     // MARK: Today's progress never goes backwards
 
     func testHardOnANewWordStaysCompletedEvenWhenFSRSMakesItDueAgainToday() throws {

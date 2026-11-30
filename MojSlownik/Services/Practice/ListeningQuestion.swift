@@ -7,6 +7,12 @@ enum ListeningAnswerMode: Equatable {
     case dictation
 }
 
+/// How a question is asked. `.adaptive` follows the word's tier; the guided session forces
+/// `.typing` (see the translation, type the word) or `.audio` (listen: choices or dictation).
+enum ListeningFormat: Equatable {
+    case adaptive, typing, audio
+}
+
 struct ListeningQuestion {
     let wordID: PersistentIdentifier
     let mode: ListeningAnswerMode
@@ -15,15 +21,22 @@ struct ListeningQuestion {
     let options: [String]
 
     static func generate(from words: [Word], count: Int) -> [ListeningQuestion] {
-        words.shuffled().prefix(count).map { question(for: $0, among: words) }
+        generate(questions: words.shuffled(), pool: words, count: count, format: .adaptive)
     }
 
-    static func question(for word: Word, among words: [Word]) -> ListeningQuestion {
-        var mode = mode(for: word)
+    /// One question per word of `questions.prefix(count)`, in order; distractors come from `pool`.
+    static func generate(questions: [Word], pool: [Word], count: Int,
+                         format: ListeningFormat) -> [ListeningQuestion] {
+        questions.prefix(count).map { question(for: $0, among: pool, format: format) }
+    }
+
+    static func question(for word: Word, among words: [Word],
+                         format: ListeningFormat = .adaptive) -> ListeningQuestion {
+        var mode = mode(for: word, format: format)
         var options: [String] = []
         if mode == .choices {
             options = ([word.term] + distractors(for: word, among: words)).shuffled()
-            if options.count < 4 { mode = .translation }
+            if options.count < 4 { mode = format == .audio ? .dictation : .translation }
         }
 
         return ListeningQuestion(
@@ -33,6 +46,14 @@ struct ListeningQuestion {
             correctAnswer: word.term,
             options: mode == .choices ? options : []
         )
+    }
+
+    static func mode(for word: Word, format: ListeningFormat) -> ListeningAnswerMode {
+        switch format {
+        case .adaptive: return mode(for: word)
+        case .typing: return .translation
+        case .audio: return KnowledgeProgressService.tier(for: word) <= 1 ? .choices : .dictation
+        }
     }
 
     static func mode(for word: Word) -> ListeningAnswerMode {

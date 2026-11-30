@@ -37,7 +37,7 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 | Adding words | `Views/Dictionary/AddWordView.swift` and `Stores/AddWordDraft.swift`: source/translation draft, 600 ms debounce, editable translation and category/folder selection; saving through `ScanWordStore.add`. |
 | Translation | `Services/Translation/TranslationService.swift`: `Translator` facade; implementations in `AppleTranslator.swift`, `GoogleWebTranslator.swift`, `MyMemoryTranslator.swift`. `Services/Language/Language.swift` is the central descriptor table (10 languages a stored workspace may use: names, speech/OCR/provider codes, Apple identifier, script, case rule; the wizard offers only `studyOrder` pl/en/de and `translationOrder` ru/uk/en, plus the languages of soft-deleted pairs so they can be restored) and `LanguagePair`; `TranslationAlternatives.swift` parses, filters and merges extra translation candidates. |
 | Camera and results | `Views/Dictionary/ScannerView.swift`: permission, VisionKit live line tap, transient frame capture/freeze, full-screen still-image OCR, tappable OCR text blocks with multi-select, and translation of all recognized text; compact bilingual quick-add cards and an explicit correction menu opening nested `AddWordView`. Captured images stay in memory only and can be retaken. `Services/Scanning/ScannedTextTokenizer.swift` recognizes text in the captured image, maps Vision bounds through aspect-fill, and groups/orders recognized items into stable blocks. |
-| Practice | `Views/Today/TodayView.swift` (the Today tab): day card with the reviews/new split, camera card, Progress card, mode list (flashcards, quiz, adaptive listening) and the Achievements row; the session screens stay in `Views/Practice/`; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
+| Practice | `Views/Today/TodayView.swift` (the Today tab): day card with the reviews/new split, camera card, Progress card, mode list (flashcards, quiz, adaptive listening) and the Achievements row; the session screens stay in `Views/Practice/`; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/GuidedSession.swift` + `Views/Practice/TodaySessionView.swift`: the guided Today session; `Services/Practice/QuizQuestion.swift`: quiz question generation; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
 | Achievements | `Services/Achievements/Achievements.swift`: metrics, definitions, catalog and pure evaluator; `Services/Achievements/AchievementLedger.swift`: lifetime practice counters and events; `Stores/AchievementStore.swift`: unlocks, banner queue (`recordNextUnlocksSilently` skips banners for unlocks caused by just-pulled vocabulary); `Views/Practice/AchievementsView.swift` plus `Views/Components/Achievement*.swift`. |
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
@@ -135,6 +135,20 @@ Back retains accepted answers even in an unfinished quiz.
 The 0.9-second transition is cancellable when leaving the screen. Quiz questions,
 position and score remain session state.
 
+**Guided Today session:** the Today hero opens `Views/Practice/TodaySessionView.swift` with
+`FlashcardSession.today` (or `.keepGoing`): one workout under a persistent step header (`StepCapsules`
++ «Шаг N из M · stage»). Stages (`Services/Practice/GuidedSession.swift`, pure): flashcards (`FlashcardsView`
+with `onStart`/`onFinish`; it hands over only when no card is left and no undo banner is up), then
+Викторина (`QuizView`, only when the pool of scope words plus graded words is at least 4), Написание and
+На слух (both `ListeningPracticeView`), then a summary. There is no screen between stages; Back leaves
+at any point. The reinforcement words are the distinct words graded in the cards (new first, then the
+worst grade, at most 10). They run through `PracticeRun` (`wordIDs`, `format`, `finish`). Написание is the
+forced `ListeningFormat.typing` (the translation task); На слух is `.audio` (four choices at tiers 0–1,
+else dictation), so the two never repeat each other. Reinforcement answers use
+`recordPracticeAnswer(affectsPlan: false)`: only the review log (`affectsSchedule = false`), the daily
+answer totals and achievements `.answer` change. No FSRS state, tier, soft misses, `updatedAt`, completed,
+pending or introduced set, and no `Word` write. `QuizQuestion` lives in `Services/Practice`.
+
 **Study progress:** `Services/Practice/StudyProgress.swift` (pure) turns a scoped word list into
 the Today «Прогресс» card: learned (`intervalDays >= 21`) / learning / new (never graded)
 counts, a forecast of not-due words (tomorrow = due before the end of tomorrow, week = before the
@@ -170,7 +184,11 @@ review load is above 3 goals (backlog rule). The load counts reviews due before 
 reviews answered while due today (`dueTodayAnsweredIDs`), and ignores words answered today that were not due
 today, so grading, quiz and wrong answers never move it during the day. `DailyStudyStore.planSplit(for:plannedNewWords:)` splits the same set that `progress` counts (completed today plus remaining) into reviews and new words (introduced today or never reviewed), so the two always add up to the progress total; Today shows it as capsules. Once the plan is done the hero offers
 «Учить ещё» (`FlashcardSession.keepGoing`, `keepGoingWords`): the next goal-sized batch of never-reviewed words,
-repeatable; the batch does not reopen the plan. The plan is always on: a workspace without a stored plan uses the 10-minute default (`WorkspaceStore.Option.goalMinutes`; the stored field and sync stay nil), so there is no «set up your plan» card.
+repeatable; the batch does not reopen the plan. Only the guided session (`FlashcardSession.today`) caps the
+reviews: `reviewWords(…reviewLimit:)` takes at most one goal of reviews (`DailyPlan.reviewBatch`: pending first,
+then the most overdue), also in folder scope, and the plan's new words and catalog intros come on top. `progress`,
+`planSplit` and the hero counts still count every due review, so each hero tap serves the next batch until the plan
+is done, then «Учить ещё», then free practice. The plan is always on: a workspace without a stored plan uses the 10-minute default (`WorkspaceStore.Option.goalMinutes`; the stored field and sync stay nil), so there is no «set up your plan» card.
 Persisted ID collections use equality-based arrays, retaining the old Set JSON
 format: decoded SwiftData IDs can compare equal to live model IDs while producing
 different hashes, so hashed membership is unsuitable for matching restored activity.
@@ -210,7 +228,7 @@ separately reports unique words and total answers.
   "Keep going" uses `keepGoingBatch`: a goal-sized batch split with the same rule (`planned = goal = batch size`),
   extra never-reviewed words first, then further entries; `offersKeepGoing` takes the quota. Catalog entries join the
   plan for the whole workspace only: in folder scope there is no quota and no intros (the old oldest-first selection).
-- **Session.** `DailyStudyStore.sessionPlan(_:…)` builds the session for `FlashcardSession` (`.review`, `.keepGoing`,
+- **Session.** `DailyStudyStore.sessionPlan(_:…)` builds the session for `FlashcardSession` (`.review`, `.today`, `.keepGoing`,
   `.hardWords`, `.set(key)`); the view only shuffles and builds the queue. `FlashcardQueue` (pure) alternates intro
   and plan word starting with an intro (`.interleaved`, the plan session) or lists every intro first (`.introsFirst`,
   a set session); items are keyed by `PersistentIdentifier` (sync adoption rekeys the uuid). "Learn" creates the word
@@ -552,8 +570,7 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
   that imports FSRS; in tests only `FSRSSchedulerTests`), used by `SRSEngine` and `FSRSMigration`.
   Intervals are the package's own, with no post-processing: the 30-day maximum is applied before
   Good > Hard and Easy > Good, so Hard <= 30, Good <= 31, Easy <= 32 days
-  (`SRSEngine.maxLibraryIntervalDays`), and after a lapse Good may equal Easy. Preview and apply
-  share one path, so captions equal what is stored. Early reviews (free practice, hard words) may
+  (`SRSEngine.maxLibraryIntervalDays`), and after a lapse Good may equal Easy. The grade buttons show no next-interval captions. Early reviews (free practice, hard words) may
   shorten an interval.
 - After each review `SRSEngine` writes `dueDate`, `intervalDays` (scheduled days, 0 while
   (re)learning), `repetitions` (0 after Again, else +1), `lastReviewGradeRawValue`, `lapseCount` and

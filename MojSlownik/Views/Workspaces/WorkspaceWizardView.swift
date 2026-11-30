@@ -320,15 +320,8 @@ private struct WizardPage<Tile: View, Content: View, Action: View>: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
-            HStack(spacing: AppSpacing.xs) {
-                ForEach(1...total, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= step ? Color.appAccentStrong : Color.appSecondarySurface)
-                        .frame(height: 4)
-                }
-            }
-            .accessibilityHidden(true)
-            .padding(.bottom, AppSpacing.xs)
+            StepCapsules(step: step, total: total)
+                .padding(.bottom, AppSpacing.xs)
             tile
             Text("Step \(step) of \(total)")
                 .font(.footnote.weight(.bold))

@@ -104,27 +104,35 @@ final class SRSEngineTests: XCTestCase {
         }
     }
 
+    private func after(_ grade: ReviewGrade, _ word: Word) -> SRSState {
+        SRSEngine.transition(grade, from: SRSState(word: word), now: now).after
+    }
+
     func testLeechExampleSchedulesTenMinutesThenTwoThreeFourDays() {
         let word = Word(russian: "вода", polish: "woda", side: .term)
         word.repetitions = 1
         word.intervalDays = 1
         word.easeFactor = 1.3
         word.dueDate = now.addingTimeInterval(-day)
-        XCTAssertEqual(SRSEngine.preview(.again, for: word, now: now), .minutes(10))
-        XCTAssertEqual(SRSEngine.preview(.hard, for: word, now: now), .days(2))
-        XCTAssertEqual(SRSEngine.preview(.good, for: word, now: now), .days(3))
-        XCTAssertEqual(SRSEngine.preview(.easy, for: word, now: now), .days(4))
+        let again = after(.again, word)
+        XCTAssertEqual(again.intervalDays, 0)
+        XCTAssertEqual(again.dueDate, now.addingTimeInterval(600))
+        XCTAssertEqual([ReviewGrade.hard, .good, .easy].map { after($0, word).intervalDays }, [2, 3, 4])
     }
 
-    func testNewWordCaptionsAreTenMinutesFifteenMinutesTwoAndEightDays() {
+    func testNewWordStepsAreTenMinutesFifteenMinutesTwoAndEightDays() {
         let word = Word(russian: "вода", polish: "woda", side: .term)
-        XCTAssertEqual(SRSEngine.preview(.again, for: word, now: now), .minutes(10))
-        XCTAssertEqual(SRSEngine.preview(.hard, for: word, now: now), .minutes(15))
-        XCTAssertEqual(SRSEngine.preview(.good, for: word, now: now), .days(2))
-        XCTAssertEqual(SRSEngine.preview(.easy, for: word, now: now), .days(8))
+        let again = after(.again, word)
+        XCTAssertEqual(again.intervalDays, 0)
+        XCTAssertEqual(again.dueDate, now.addingTimeInterval(600))
+        let hard = after(.hard, word)
+        XCTAssertEqual(hard.intervalDays, 0)
+        XCTAssertEqual(hard.dueDate, now.addingTimeInterval(900))
+        XCTAssertEqual(after(.good, word).intervalDays, 2)
+        XCTAssertEqual(after(.easy, word).intervalDays, 8)
     }
 
-    func testPreviewEqualsApplyAndDoesNotMutate() {
+    func testTransitionEqualsApplyAndDoesNotMutate() {
         for grade in ReviewGrade.allCases {
             let word = Word(russian: "вода", polish: "woda", side: .term)
             word.repetitions = 4
@@ -132,18 +140,11 @@ final class SRSEngineTests: XCTestCase {
             word.easeFactor = 2.8
             word.dueDate = now
             let before = SRSState(word: word)
-            let preview = SRSEngine.preview(grade, for: word, now: now)
+            let predicted = SRSEngine.transition(grade, from: before, now: now).after
             XCTAssertEqual(SRSState(word: word), before)
             SRSEngine.apply(grade, to: word, now: now)
-            switch preview {
-            case .minutes(let minutes):
-                XCTAssertEqual(word.dueDate, now.addingTimeInterval(Double(minutes) * 60))
-                XCTAssertEqual(word.intervalDays, 0)
-            case .days(let days):
-                XCTAssertLessThanOrEqual(Double(days), SRSEngine.maxLibraryIntervalDays)
-                XCTAssertEqual(word.intervalDays, Double(days))
-                XCTAssertEqual(word.dueDate, now.addingTimeInterval(Double(days) * day))
-            }
+            XCTAssertEqual(SRSState(word: word), predicted)
+            XCTAssertLessThanOrEqual(word.intervalDays, SRSEngine.maxLibraryIntervalDays)
         }
     }
 
@@ -208,13 +209,5 @@ final class SRSEngineTests: XCTestCase {
         XCTAssertEqual(SRSEngine.practiceGrade(for: typedExact, isDue: true), .good)
         XCTAssertEqual(SRSEngine.practiceGrade(for: typedWrong, isDue: true), .again)
         XCTAssertNil(SRSEngine.practiceGrade(for: typedSoft, isDue: true))
-    }
-
-    func testScheduleDelayCaptionAndAccessibilityText() {
-        XCTAssertEqual(ScheduleDelay.minutes(10).caption, String(localized: "\(10) min"))
-        XCTAssertEqual(ScheduleDelay.days(3).caption, String(localized: "\(3) d"))
-        XCTAssertEqual(ScheduleDelay.days(3).accessibilityText, String(localized: "Next review in \(3) days"))
-        XCTAssertEqual(ScheduleDelay.minutes(10).accessibilityText, String(localized: "Next review in \(10) minutes"))
-        XCTAssertFalse(ScheduleDelay.days(1).caption.isEmpty)
     }
 }

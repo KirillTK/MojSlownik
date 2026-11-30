@@ -267,7 +267,7 @@ struct TodayView: View {
         // Only new words remain and nothing is done yet: "Start" without a count.
         let startsNewWordsOnly = progress.remaining > 0 && progress.completed == 0 && split.reviews == 0
         return NavigationLink {
-            FlashcardsView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .review)
+            TodaySessionView(folderID: selectedFolderID, session: keepGoing ? .keepGoing : .today)
         } label: {
             if startsNewWordsOnly {
                 Text("Start")
@@ -279,7 +279,7 @@ struct TodayView: View {
         }
         .buttonStyle(PrimaryButtonStyle(kind: .inverse))
         .disabled(words.isEmpty && catalogCount == 0)
-        .accessibilityHint(progress.remaining > 0 ? "Open flashcards for review"
+        .accessibilityHint(progress.remaining > 0 ? "Flashcards, then a quiz, spelling and listening with the same words"
                            : keepGoing ? "Learn more new words" : "Practice up to ten random words")
         .accessibilityIdentifier("practiceStartButton")
     }
