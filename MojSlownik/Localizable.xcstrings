@@ -226,6 +226,23 @@
         }
       }
     },
+    "%lld known" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld known"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld знаю"
+          }
+        }
+      },
+      "comment" : "Set screen subtitle: words of the set that are learned"
+    },
     "%lld min" : {
       "localizations" : {
         "en" : {
@@ -471,6 +488,23 @@
         }
       },
       "comment" : "Topic row: words met of the topic total"
+    },
+    "%lld of %lld in dictionary, %lld known, %lld learning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld in dictionary, %3$lld known, %4$lld learning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld из %2$lld в словаре, знаю: %3$lld, учу: %4$lld"
+          }
+        }
+      },
+      "comment" : "VoiceOver value of a set row, tile or header"
     },
     "%lld of %lld learned" : {
       "localizations" : {
@@ -1268,6 +1302,23 @@
         }
       },
       "comment" : "Flashcards completion button"
+    },
+    "Back to the set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К набору"
+          }
+        }
+      },
+      "comment" : "Completion button of a set session"
     },
     "Cancel" : {
       "localizations" : {
@@ -3078,6 +3129,23 @@
       },
       "comment" : "Number of wrong answers"
     },
+    "Introduces this set’s new words, then reviews its due words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduces this set’s new words, then reviews its due words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала новые слова набора, потом повторение"
+          }
+        }
+      },
+      "comment" : "VoiceOver hint of the Learn set button"
+    },
     "I’m typing in" : {
       "localizations" : {
         "en" : {
@@ -3127,6 +3195,23 @@
         }
       },
       "comment" : "Accessibility label without the word: the level name"
+    },
+    "Known" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Known"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "знаю"
+          }
+        }
+      },
+      "comment" : "Status pill of a set word that is learned"
     },
     "Language" : {
       "localizations" : {
@@ -3209,6 +3294,40 @@
         }
       },
       "comment" : "Hint of the Learn more button"
+    },
+    "Learn set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учить набор"
+          }
+        }
+      },
+      "comment" : "Set screen: primary button that starts the set session"
+    },
+    "Learning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "учу"
+          }
+        }
+      },
+      "comment" : "Status pill of a set word that is being learned"
     },
     "Let’s start with the first words" : {
       "localizations" : {
@@ -3467,6 +3586,23 @@
           }
         }
       }
+    },
+    "New" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "новое"
+          }
+        }
+      },
+      "comment" : "Status pill of a set word that is not in the dictionary yet"
     },
     "New folder" : {
       "localizations" : {
@@ -3846,6 +3982,23 @@
         }
       }
     },
+    "Nothing to review in this set right now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to review in this set right now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В наборе сейчас нечего повторять"
+          }
+        }
+      },
+      "comment" : "Set screen: shown instead of the button when nothing can be introduced or reviewed"
+    },
     "OK" : {
       "localizations" : {
         "en" : {
@@ -3894,6 +4047,23 @@
           }
         }
       }
+    },
+    "Open the set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть набор"
+          }
+        }
+      },
+      "comment" : "VoiceOver hint of a set row or tile"
     },
     "Organizer" : {
       "localizations" : {
@@ -4574,6 +4744,23 @@
         }
       }
     },
+    "Review set · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review set · %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить набор · %lld"
+          }
+        }
+      },
+      "comment" : "Set screen: primary button when only due words are left; count of due words"
+    },
     "Reviewed today" : {
       "localizations" : {
         "en" : {
@@ -4589,6 +4776,23 @@
           }
         }
       }
+    },
+    "Reviews this set’s words that are due" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviews this set’s words that are due"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить слова набора, которые пора повторить"
+          }
+        }
+      },
+      "comment" : "VoiceOver hint of the Review set button"
     },
     "Save" : {
       "localizations" : {
@@ -4737,6 +4941,23 @@
         }
       }
     },
+    "See all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        }
+      },
+      "comment" : "Today sets header link to the sets list"
+    },
     "Selected" : {
       "localizations" : {
         "en" : {
@@ -4803,6 +5024,23 @@
       },
       "comment" : "Accessibility label: the failure reason follows"
     },
+    "Sets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наборы"
+          }
+        }
+      },
+      "comment" : "Title of the sets list screen"
+    },
     "Sets your daily goal for new words." : {
       "localizations" : {
         "en" : {
@@ -4818,23 +5056,6 @@
           }
         }
       }
-    },
-    "Sets · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sets · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Наборы · %@"
-          }
-        }
-      },
-      "comment" : "Folder sheet section header: level, e.g. A1"
     },
     "Sharp ear" : {
       "localizations" : {
@@ -4867,6 +5088,23 @@
           }
         }
       }
+    },
+    "Show the word" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the word"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать слово"
+          }
+        }
+      },
+      "comment" : "VoiceOver hint of a word row in the Set screen"
     },
     "Show translation" : {
       "localizations" : {
@@ -6139,6 +6377,23 @@
         }
       },
       "comment" : "Flashcards summary: distinct words"
+    },
+    "Words · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words · %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слова · %lld"
+          }
+        }
+      },
+      "comment" : "Set screen section header: number of words in the set"
     },
     "Work & study" : {
       "localizations" : {

@@ -96,10 +96,9 @@ final class CatalogFolderRulesTests: XCTestCase {
         let library = FolderLibraryStore(repository: SwiftDataFolderRepository(container: container))
         library.workspaceID = workspace.id
         try library.load()
-        XCTAssertEqual(library.options.map(\.name), ["Mine", "A1 · Food & drinks", "A1 · Home"])
+        XCTAssertEqual(library.options.map(\.name), ["Mine", "Food & drinks", "Home"])
         XCTAssertEqual(library.userOptions.map(\.name), ["Mine"])
         XCTAssertEqual(library.setOptions.map { $0.catalogSet?.rawValue }, ["a1.food", "a1.home"])
-        XCTAssertEqual(library.setSections.map(\.level), [.a1])
         XCTAssertThrowsError(try library.rename(id: setFolderID("a1.food"), name: "x"))
         XCTAssertThrowsError(try library.delete(id: setFolderID("a1.home")))
     }

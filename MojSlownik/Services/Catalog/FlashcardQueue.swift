@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// The state machine of a flashcard session: catalog intro cards first, then the plan's words,
-/// with recall cards appended for words the user chose to learn. Pure value type; the view keeps
+/// The state machine of a flashcard session: catalog intro cards and the plan's words (interleaved
+/// or intros first), with recall cards appended for words the user chose to learn. Pure value type; the view keeps
 /// it in `@State`. Words are keyed by `PersistentIdentifier`, never by `uuid` (sync adoption
 /// rekeys the uuid, the persistent id stays).
 struct FlashcardQueue: Equatable {
@@ -31,9 +31,27 @@ struct FlashcardQueue: Equatable {
     private(set) var introEntryIDs: Set<String>
     private(set) var lastKnown: LastKnown?
 
-    /// Intros first, then the words (the caller shuffles; the queue keeps the order it gets).
-    init(words: [PersistentIdentifier], intros: [CatalogEntry] = []) {
-        items = intros.map(Item.intro) + words.map(Item.word)
+    /// How intros and words are arranged at the start.
+    enum Order {
+        /// Intro, word, intro, word... starting with an intro; the rest of the longer list follows.
+        case interleaved
+        /// Every intro, then every word.
+        case introsFirst
+    }
+
+    /// The caller shuffles the words; the queue keeps the order it gets.
+    init(words: [PersistentIdentifier], intros: [CatalogEntry] = [], order: Order = .interleaved) {
+        switch order {
+        case .introsFirst:
+            items = intros.map(Item.intro) + words.map(Item.word)
+        case .interleaved:
+            var result: [Item] = []
+            for position in 0..<max(intros.count, words.count) {
+                if position < intros.count { result.append(.intro(intros[position])) }
+                if position < words.count { result.append(.word(words[position])) }
+            }
+            items = result
+        }
         unresolvedIntroIDs = Set(intros.map(\.id))
         introEntryIDs = Set(intros.map(\.id))
     }
@@ -85,8 +103,8 @@ struct FlashcardQueue: Equatable {
         advance()
     }
 
-    /// Undo of a known entry (only with the entry `CatalogUndoController.undo()` returned): the
-    /// replacement is dropped when the user has not reached it yet, and the card is shown again.
+    /// Undo of a known entry (only with the entry `CatalogUndoController.undo()` returned). The card
+    /// is reinserted at the current index, which stays correct with interleaving. The replacement is dropped when the user has not reached it yet, and the card is shown again.
     mutating func undoKnown(_ entry: CatalogEntry) {
         if let last = lastKnown, last.entryID == entry.id, let replacementIndex = last.replacementIndex,
            replacementIndex >= index, items.indices.contains(replacementIndex),
@@ -107,13 +125,18 @@ struct FlashcardQueue: Equatable {
     }
 
     /// The first card from the current position that can be shown. A word item the resolver does
-    /// not find (deleted meanwhile) is skipped; an intro always resolves. nil when the session is over.
-    func resolveCurrent(using resolve: (PersistentIdentifier) -> Word?) -> (index: Int, card: Resolved)? {
+    /// not find (deleted meanwhile) is skipped, and so is an intro that is no longer available (another
+    /// session met the entry). A pending "already known" entry is not written yet, so it stays
+    /// available. nil when the session is over.
+    func resolveCurrent(using resolve: (PersistentIdentifier) -> Word?,
+                        isIntroAvailable: (CatalogEntry) -> Bool = { _ in true })
+        -> (index: Int, card: Resolved)? {
         var position = index
         while items.indices.contains(position) {
             switch items[position] {
             case .intro(let entry):
-                return (position, .intro(entry))
+                if isIntroAvailable(entry) { return (position, .intro(entry)) }
+                position += 1
             case .word(let id):
                 if let word = resolve(id) { return (position, .word(word)) }
                 position += 1
@@ -123,7 +146,13 @@ struct FlashcardQueue: Equatable {
     }
 
     /// Moves `index` past unresolvable items (the view calls it from `onChange`, not from `body`).
-    mutating func skipUnresolved(using resolve: (PersistentIdentifier) -> Word?) {
-        index = resolveCurrent(using: resolve)?.index ?? items.count
+    /// A skipped unavailable intro stops reserving a recall slot, so `total` shrinks.
+    mutating func skipUnresolved(using resolve: (PersistentIdentifier) -> Word?,
+                                 isIntroAvailable: (CatalogEntry) -> Bool = { _ in true }) {
+        let target = resolveCurrent(using: resolve, isIntroAvailable: isIntroAvailable)?.index ?? items.count
+        for position in index..<max(index, target) {
+            if case .intro(let entry) = items[position] { unresolvedIntroIDs.remove(entry.id) }
+        }
+        index = target
     }
 }

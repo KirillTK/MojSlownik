@@ -197,14 +197,39 @@ separately reports unique words and total answers.
 - **Planner.** `CatalogPlanner` (pure) orders by level, selected topics first, then rank. An entry is never offered when
   any word row of the workspace (active or soft-deleted) carries its `catalogEntryID`, or when an active word has
   the same normalized term (German: article-insensitive). Only words the user met become `Word`s.
-- **Plan math.** `DailyStudyStore.catalogSlots` = planned new words minus never-reviewed words already in the plan
-  (0 under the backlog rule); catalog entries count as remaining new words in `progress`/`planSplit`. `extraCatalogSlots`
-  and `offersKeepGoing` serve "Keep going". Catalog entries join the plan for the whole workspace only (no folder).
-- **Session.** `FlashcardQueue` (pure) holds intro cards first, then the plan words; items are keyed by
-  `PersistentIdentifier` (sync adoption rekeys the uuid). "Learn" creates the word through
-  `VocabularyStore.addCatalogWord` (`CatalogWordStore`, own context) and appends its recall card at the end; resolving
-  goes through the view's `modelContext.model(for:)` because the `@Query` lags behind that separate context.
-  `total` = items + one reserved recall slot per open intro.
+- **Plan math.** The planned new words (`plannedNewWordCount`: goal minus introduced today, 0 under the backlog rule)
+  are shared 50/50 between catalog entries and the user's own never-reviewed words by the pure
+  `DailyPlan.splitNewWords`: the catalog's half is `floor(goal / 2)` (own words get the odd slot), with per-day
+  accounting (catalog target = that half minus catalog words introduced today, capped by the remaining plan), so the
+  day keeps its composition while it is worked through and a set session uses up the catalog half. A short side gives
+  its slots to the other one. `DailyStudyStore.newWordQuota` builds the `NewWordQuota` (catalog = never-reviewed words
+  with a `catalogEntryID` plus entries still available; own = the rest); `reviewWords(quota:)` picks the oldest words
+  on each side; `catalogSlots(quota:)` = catalog quota minus met catalog words in the plan. Catalog entries count as
+  remaining new words in `progress`/`planSplit`. `todayPlan` is the single computation for the Today hero and the
+  session (planned, quota, intros, `catalogHasMoreBeyondPlan`); the entries closure is asked for `planned + 1`.
+  "Keep going" uses `keepGoingBatch`: a goal-sized batch split with the same rule (`planned = goal = batch size`),
+  extra never-reviewed words first, then further entries; `offersKeepGoing` takes the quota. Catalog entries join the
+  plan for the whole workspace only: in folder scope there is no quota and no intros (the old oldest-first selection).
+- **Session.** `DailyStudyStore.sessionPlan(_:…)` builds the session for `FlashcardSession` (`.review`, `.keepGoing`,
+  `.hardWords`, `.set(key)`); the view only shuffles and builds the queue. `FlashcardQueue` (pure) alternates intro
+  and plan word starting with an intro (`.interleaved`, the plan session) or lists every intro first (`.introsFirst`,
+  a set session); items are keyed by `PersistentIdentifier` (sync adoption rekeys the uuid). "Learn" creates the word
+  through `VocabularyStore.addCatalogWord` (`CatalogWordStore`, own context) and appends its recall card at the end;
+  resolving goes through the view's `modelContext.model(for:)` because the `@Query` lags behind that separate
+  context. An intro that another open session already met is skipped (`isIntroAvailable`, backed by
+  `CatalogStore.isAvailable`) and stops reserving a recall slot. `total` = items + one reserved recall slot per open
+  intro. "I already know this" queues the next entry of the same set in a set session, else of the whole catalog.
+- **Sets.** Sets are virtual: `CatalogStore.setSummaries` lists every (level, topic) of the pair's catalog (empty
+  ones too, `.other` last) with no `WordFolder` needed; the persisted set folder is still created lazily with the first
+  met word. `CatalogSetProgress` (pure) maps each entry to at most one active word of the workspace (the word with
+  its `catalogEntryID`, else the oldest word whose term matches, German article-insensitive, the same rules as
+  `CatalogPlanner.metCount`) and derives the text status from `StudyProgress.stage`: no word = new, interval of 21 d
+  or more = known, otherwise learning. The Set screen (`CatalogSetView`) shows progress, the primary action from
+  `DailyStudyStore.setAction` ("Learn set" when entries are available, "Review set · N" when only due words
+  remain, a done line otherwise) and every word with its status; a tap opens a read-only preview. "Learn set" is a
+  `.set` session: up to a goal-sized batch of that topic's intro cards, then the set's due words; graded words count
+  toward today's plan. Today shows the sets as a carousel (selected topics, started sets, the rest; a vertical card at
+  accessibility sizes) with "All ›" opening `CatalogSetListView`. Sets never filter the Dictionary. No schema change.
 - **Known path.** `SRSEngine.knownState`: learned, interval 21 d (`StudyProgress.learnedThresholdDays`), FSRS memory
   derived by `FSRSMigration`, no review log. It is a deferred commit: `CatalogUndoController` writes the word when
   the undo window ends (4 s, 10 s with VoiceOver, `UITEST_UNDO_SECONDS` in tests), another known word replaces it,
@@ -403,10 +428,12 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
 
 **Set folders.** Catalog words go into auto "Sets" folders (`WordFolder.catalogSetRawValue` = `<level>.<topic>`,
 e.g. `a1.food`; `CatalogFolderID` = uuid v5 of workspace and set, so two devices converge on one row; display name
-"A1 · Food & drinks"; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
+"Food & drinks" — the level stays in data but is not shown in the UI until level selection exists; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
 with the first word (a soft-deleted one is revived), never renamed, deleted, reordered or edited by hand
-(`FolderStore.requireUserFolder`, `StoreError.setFolderManaged`), listed only in the Today and Dictionary filters
-(`FolderPicker(showsSets:)`, section "Sets · A1", hidden in edit mode) and never in Add Word, the scanner or the word-row menu.
+(`FolderStore.requireUserFolder`, `StoreError.setFolderManaged`), listed only as navigation rows
+(never a filter) in the Today and Dictionary folder sheets (`FolderPicker(sets:openSet:)`, section "Sets": the
+rows come from the catalog, not from folders; a tap pushes the Set screen; hidden in edit mode) and never in Add Word,
+the scanner or the word-row menu.
 `removeFromAllFolders` keeps set memberships; deleting a word still tombstones all of them. A remote tombstone of a
 set folder is ignored (the row stays active and dirty so the next push undeletes it). The folder achievement counts
 user folders only (`AchievementMetrics.userFolderCount`).

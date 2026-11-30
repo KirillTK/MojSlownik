@@ -30,7 +30,7 @@ final class UITestSupportTests: XCTestCase {
         // The UI-test E2ETestCase.Fixture enum mirrors these raw values.
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
-                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart"])
+                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -149,6 +149,52 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(workspaces.first?.dailyMinutes, 5)
         XCTAssertEqual(try words(container).count, 0)
         XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<WordFolder>()).count, 0)
+    }
+
+    func testCatalogSetsSeedsTheFoodSetWithKnownLearningAndOwnWords() throws {
+        let container = try seeded(.catalogSets)
+        let workspace = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Workspace>()).first)
+        XCTAssertEqual(workspace.dailyMinutes, 5)
+        XCTAssertEqual(workspace.catalogTopicIDs, ["travel"])
+        let all = try words(container)
+        XCTAssertEqual(Set(all.map(\.polish)), ["woda", "chleb", "kot", "książka", "mleko"])
+        XCTAssertEqual(all.filter { $0.catalogEntryID != nil }.map { $0.catalogEntryID! }.sorted(),
+                       ["bread.noun", "water.noun"])
+        let folders = try container.mainContext.fetch(FetchDescriptor<WordFolder>())
+        XCTAssertEqual(folders.count, 1)
+        let food = CatalogSetKey(level: .a1, topic: .food)
+        XCTAssertEqual(folders.first?.id, CatalogFolderID.make(workspaceID: workspace.id, set: food))
+        XCTAssertEqual(folders.first?.catalogSet, food)
+        let memberships = try container.mainContext.fetch(FetchDescriptor<FolderMembership>())
+        XCTAssertEqual(memberships.count, 2)
+        XCTAssertTrue(memberships.allSatisfy { $0.folderID == folders.first?.id })
+    }
+
+    func testCatalogSetsWithTheSampleCatalogHasTheExpectedPlanAndSets() throws {
+        let container = try seeded(.catalogSets)
+        let workspace = try XCTUnwrap(WorkspaceCatalog.workspaces(in: container.mainContext).first)
+        let option = WorkspaceStore.Option(id: workspace.id, termCode: workspace.termLanguageCode,
+                                           translationCode: workspace.translationLanguageCode,
+                                           sortOrder: workspace.sortOrder, dailyMinutes: workspace.dailyMinutes,
+                                           catalogTopicIDs: workspace.catalogTopicIDs)
+        let all = try words(container)
+        let catalog = CatalogStore(source: UITestCatalog.sample.makeSource())
+        let study = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let plan = study.todayPlan(
+            goalMinutes: option.goalMinutes, workspaceWords: all, includesCatalog: true,
+            catalogEntries: { catalog.entries(for: option, storedWords: all, excluding: [], limit: $0) }, now: now)
+        XCTAssertEqual(plan.quota, DailyPlan.NewWordQuota(own: 2, catalog: 3))
+        XCTAssertEqual(plan.intros.first?.term, "pociąg", "the selected topic comes first")
+        let sets = catalog.setSummaries(for: option, storedWords: all)
+        let food = try XCTUnwrap(sets.first { $0.set.topic == .food })
+        XCTAssertEqual([food.met, food.total, food.known, food.learning], [2, 3, 1, 1])
+        let nature = CatalogSetKey(level: .a1, topic: .nature)
+        XCTAssertEqual(study.setAction(setWords: catalog.setWords(for: option, set: nature, storedWords: all),
+                                       availableEntries: catalog.setEntries(for: option, set: nature, storedWords: all,
+                                                                            excluding: [], limit: 1).count, now: now),
+                       .done)
+        XCTAssertEqual(CatalogSetProgress.carouselOrder(sets, selected: option.catalogTopics).map(\.set.topic),
+                       [.travel, .food, .nature, .home, .people])
     }
 
     func testParsesCatalogAndUndoSeconds() throws {

@@ -57,8 +57,9 @@ struct CatalogSetKey: Hashable, Sendable {
 
     var rawValue: String { "\(level.key).\(topic.stableID)" }
 
-    /// "A1 · Food & drinks" (a verbatim join, never a localized key).
-    var displayName: String { "\(level.rawValue) · \(topic.title)" }
+    /// The topic title only ("Food & drinks"). The level stays in the data but is not shown in the UI
+    /// until level selection exists.
+    var displayName: String { topic.title }
 
     /// Sets sort by level, then in `WordCategory.allCases` order.
     static func isOrderedBefore(_ lhs: CatalogSetKey, _ rhs: CatalogSetKey) -> Bool {

@@ -18,35 +18,40 @@ struct TodayView: View {
     private var memberships: MembershipIndex { MembershipIndex(storedMemberships) }
     private var allWords: [Word] { WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID) }
     @State private var selectedFolderID: UUID?
+    /// Catalog screens pushed on this tab (see `CatalogRoute`).
+    @State private var path = NavigationPath()
     @State private var showAddSheet = false
     @State private var refreshDate = Date.now
     @ScaledMetric(relativeTo: .largeTitle) private var heroNumber: CGFloat = 40
     @ScaledMetric(relativeTo: .body) private var modeTile: CGFloat = 32
     @ScaledMetric(relativeTo: .body) private var achievementTile: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var setTileWidth: CGFloat = 128
 
     private var words: [Word] { FolderStore.words(allWords, in: selectedFolderID, memberships: memberships) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
-                let planned = dailyStudy.plannedNewWordCount(goalMinutes: workspaces.active?.goalMinutes,
-                                                             words: allWords, now: now)
-                // Catalog entries fill the plan's open new-word slots (whole workspace only).
-                let slots = selectedFolderID == nil
-                    ? dailyStudy.catalogSlots(for: allWords, plannedNewWords: planned, now: now) : 0
-                let candidates = selectedFolderID == nil
-                    ? workspaces.active.map {
-                        catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: slots + 1)
-                    } ?? [] : []
-                let catalogCount = min(slots, candidates.count)
-                let progress = dailyStudy.progress(for: words, plannedNewWords: planned,
+                // One plan for the hero and the session: the 50/50 quota and the catalog intros
+                // (whole workspace only).
+                let plan = dailyStudy.todayPlan(
+                    goalMinutes: workspaces.active?.goalMinutes, workspaceWords: allWords,
+                    includesCatalog: selectedFolderID == nil && workspaces.active != nil,
+                    catalogEntries: { limit in
+                        workspaces.active.map {
+                            catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
+                        } ?? []
+                    }, now: now)
+                let catalogCount = plan.catalogCount
+                let progress = dailyStudy.progress(for: words, plannedNewWords: plan.planned, quota: plan.quota,
                                                    catalogNewWords: catalogCount, now: now)
                 let hasExtraNewWords = dailyStudy.offersKeepGoing(
-                    for: words, plannedNewWords: planned, catalogNewWords: catalogCount,
-                    catalogHasMoreBeyondPlan: selectedFolderID == nil && candidates.count > slots, now: now)
-                let split = dailyStudy.planSplit(for: words, plannedNewWords: planned,
+                    for: words, plannedNewWords: plan.planned, quota: plan.quota, catalogNewWords: catalogCount,
+                    catalogHasMoreBeyondPlan: selectedFolderID == nil && plan.catalogHasMoreBeyondPlan, now: now)
+                let split = dailyStudy.planSplit(for: words, plannedNewWords: plan.planned, quota: plan.quota,
                                                  catalogNewWords: catalogCount, now: now)
+                let sets = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedAllWords) } ?? []
                 let breakdown = StudyProgress.breakdown(words)
                 let forecast = StudyProgress.forecast(words, now: now, calendar: .autoupdatingCurrent)
                 let hardWordCount = StudyProgress.hardWords(words).count
@@ -59,6 +64,7 @@ struct TodayView: View {
                             .accessibilityIdentifier("todayTitle")
                         if allWords.isEmpty && catalogCount == 0 {
                             emptyDayCard
+                            if !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "plus", title: "Add a word manually",
                                            subtitle: "The translation fills in by itself",
                                            identifier: "todayAddManuallyRow") { showAddSheet = true }
@@ -67,10 +73,11 @@ struct TodayView: View {
                             if !allWords.isEmpty {
                                 FolderPicker(selectedFolderID: $selectedFolderID, allowsAll: true, compact: true,
                                              progress: { StudyProgress.breakdown(FolderStore.words(allWords, in: $0, memberships: memberships)) },
-                                             showsSets: true)
+                                             sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
                             todayHero(progress: progress, split: split, keepGoing: hasExtraNewWords,
                                       catalogCount: catalogCount)
+                            if selectedFolderID == nil, !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
                                            identifier: "todayCameraCard") { openScanner() }
@@ -90,6 +97,7 @@ struct TodayView: View {
                 .floatingActionsBottomMargin()
             }
             .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
+            .catalogDestinations()
             .background(Color.appBackground)
             // The ScrollView sits inside a TimelineView, so the classic tab bar does not track it and
             // would stay transparent over the content; keep the system bar material visible.
@@ -103,6 +111,7 @@ struct TodayView: View {
             }
             .onChange(of: workspaces.activeID) {
                 selectedFolderID = nil
+                path = NavigationPath()
                 showAddSheet = false
             }
             .onAppear { refreshClock() }
@@ -275,6 +284,66 @@ struct TodayView: View {
         .accessibilityIdentifier("practiceStartButton")
     }
 
+    // MARK: Sets carousel
+
+    /// Header with "All" and the set tiles (a horizontal row), or a card of set rows at accessibility
+    /// sizes where tile titles would clip. Order: selected topics, started sets, the rest.
+    private func setsSection(_ sets: [CatalogSetSummary]) -> some View {
+        let ordered = CatalogSetProgress.carouselOrder(sets, selected: workspaces.active?.catalogTopics ?? [])
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        let headerLayout = isAX
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
+        return VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            headerLayout {
+                sectionHeader("Sets")
+                if !isAX { Spacer(minLength: 0) }
+                Button {
+                    path.append(CatalogRoute.allSets)
+                } label: {
+                    HStack(spacing: AppSpacing.xxs) {
+                        Text("See all")
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.appAccentText)
+                    .frame(minWidth: 44, minHeight: 44, alignment: isAX ? .leading : .trailing)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("todaySetsAllButton")
+            }
+            if isAX {
+                VStack(spacing: 0) {
+                    ForEach(Array(ordered.enumerated()), id: \.element.id) { offset, summary in
+                        if offset > 0 {
+                            Rectangle().fill(Color.appBorder).frame(height: 1).accessibilityHidden(true)
+                        }
+                        CatalogSetRow(summary: summary, identifier: "todaySetTile-\(summary.set.rawValue)") {
+                            path.append(CatalogRoute.set(summary.set))
+                        }
+                        .padding(.vertical, AppSpacing.s)
+                        .padding(.horizontal, AppSpacing.m)
+                    }
+                }
+                .cardStyle()
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: AppSpacing.s) {
+                        ForEach(ordered) { summary in
+                            SetTile(summary: summary, width: min(setTileWidth, 220)) { path.append(CatalogRoute.set(summary.set)) }
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .contentMargins(.horizontal, AppSpacing.l, for: .scrollContent)
+                .padding(.horizontal, -AppSpacing.l)
+            }
+        }
+    }
+
     // MARK: Modes
 
     private var modeList: some View {
@@ -363,6 +432,53 @@ struct TodayView: View {
         .buttonStyle(TileButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("achievementsRow")
+    }
+}
+
+/// One set in the Today carousel: topic tile, title, "3 of 6" and a knowledge bar. Tiles in a row
+/// share the tallest height.
+private struct SetTile: View {
+    let summary: CatalogSetSummary
+    let width: CGFloat
+    let action: () -> Void
+    @ScaledMetric(relativeTo: .body) private var tile: CGFloat = 32
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Image(systemName: summary.set.topic.catalogSymbol)
+                    .font(.body)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Color.appInk)
+                    .frame(width: tile, height: tile)
+                    .background(Color.appAccentSoft,
+                                in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(verbatim: summary.set.topic.title)
+                    .font(.headline)
+                    .foregroundStyle(Color.appInk)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.9)
+                Text("\(summary.met) of \(summary.total)")
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.subtleText)
+                Spacer(minLength: 0)
+                ProgressSegmentsBar(segments: summary.barSegments, height: 4)
+            }
+            .padding(AppSpacing.s)
+            .frame(width: width)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .cardStyle()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(TileButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary.set.topic.title)
+        .accessibilityValue(summary.accessibilityValueText)
+        .accessibilityHint("Open the set")
+        .accessibilityIdentifier("todaySetTile-\(summary.set.rawValue)")
     }
 }
 

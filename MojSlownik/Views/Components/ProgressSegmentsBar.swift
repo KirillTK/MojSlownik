@@ -41,3 +41,13 @@ struct ProgressSegmentsBar: View {
         .accessibilityHidden(true)
     }
 }
+
+extension ProgressSegmentsBar.Segment {
+    /// The learned / learning / new segments. The bar sizes segments against the sum of the visible
+    /// ones, so callers always pass `new`, or learned and learning alone would fill the whole bar.
+    static func knowledge(learned: Int, learning: Int, new: Int) -> [ProgressSegmentsBar.Segment] {
+        [.init(id: "learned", value: learned, color: .appMastery),
+         .init(id: "learning", value: learning, color: .appLearning),
+         .init(id: "new", value: max(0, new), color: .appRingTrack)]
+    }
+}

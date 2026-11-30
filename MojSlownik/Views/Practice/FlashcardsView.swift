@@ -1,16 +1,6 @@
 import SwiftUI
 import SwiftData
 
-/// What a flashcard session draws from.
-enum FlashcardSession {
-    /// Today's due words (or ten random words when nothing is due).
-    case review
-    /// Only the scope's hard words (forgotten many times, not yet learned).
-    case hardWords
-    /// Today's plan, then further never-reviewed words (a goal-sized batch).
-    case keepGoing
-}
-
 struct FlashcardsView: View {
     var folderID: UUID? = nil
     var session: FlashcardSession = .review
@@ -43,6 +33,14 @@ struct FlashcardsView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var cardWordSize: CGFloat = 38
     @ScaledMetric(relativeTo: .largeTitle) private var completedIconSize: CGFloat = 40
 
+    /// An intro card whose entry another session already met (or a manual word now blocks) is skipped.
+    /// Reads every word of the workspace, so it runs only when the queue moves (`skipUnresolved`),
+    /// never from `body`: there it faulted in every stored word on each render and froze the session.
+    private func introAvailability() -> (CatalogEntry) -> Bool {
+        guard let active = workspaces.active else { return { _ in true } }
+        return catalog.availability(for: active, storedWords: storedAllWords)
+    }
+
     /// A queue word, looked up in the view's own context (not in `allWords`, which lags behind a
     /// word `CatalogWordStore` just saved through another context). Soft-deleted or foreign words
     /// do not resolve and are skipped.
@@ -66,7 +64,7 @@ struct FlashcardsView: View {
         .background(Color.appBackground)
         .foregroundStyle(Color.appInk)
         .tint(Color.appAccentText)
-        .navigationTitle(session == .hardWords ? LocalizedStringKey("Hard words") : LocalizedStringKey("Flashcards"))
+        .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert(title: "Couldn’t save the answer", error: $reviewError)
         // On the whole body, so the banner also shows over the completed screen after the last card.
@@ -74,7 +72,7 @@ struct FlashcardsView: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: undoController?.bannerEntry?.id)
         .onChange(of: undoController?.bannerEntry?.id) { announceBanner() }
         .onAppear(perform: startSession)
-        .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord) }
+        .onChange(of: queue.index) { queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability()) }
         // Every way out of the undo window commits the pending "already known" word.
         .onDisappear { undoController?.commitPending() }
         .onChange(of: scenePhase) {
@@ -88,39 +86,37 @@ struct FlashcardsView: View {
         }
     }
 
+    private var navigationTitle: Text {
+        switch session {
+        case .hardWords: Text("Hard words")
+        case .set(let key): Text(verbatim: key.topic.title)
+        case .review, .keepGoing: Text("Flashcards")
+        }
+    }
+
     private func startSession() {
         guard queue.isEmpty else { return }
-        let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
-        if session == .hardWords {
-            let hard = StudyProgress.hardWords(words).shuffled()
-            guard !hard.isEmpty else { return }
-            queue = FlashcardQueue(words: hard.map(\.persistentModelID))
-            sessionStarted = true
-            return
-        }
         dailyStudy.refresh()
-        let goal = workspaces.active?.goalMinutes
-        let planned = dailyStudy.plannedNewWordCount(goalMinutes: goal, words: allWords)
-        // Catalog entries join the plan for the whole workspace only (no folder selected).
-        var intros: [CatalogEntry] = []
-        if folderID == nil, let active = workspaces.active {
-            var slots = dailyStudy.catalogSlots(for: words, plannedNewWords: planned)
-            if session == .keepGoing {
-                slots += dailyStudy.extraCatalogSlots(for: words, plannedNewWords: planned, goalMinutes: goal)
-            }
-            intros = catalog.entries(for: active, storedWords: storedAllWords, excluding: [], limit: slots)
-        }
-        guard !words.isEmpty || !intros.isEmpty else { return }
-        let due: [Word]
-        if session == .keepGoing {
-            due = dailyStudy.keepGoingWords(for: words, plannedNewWords: planned, goalMinutes: goal).shuffled()
-        } else {
-            due = dailyStudy.reviewWords(for: words, plannedNewWords: planned).shuffled()
-        }
+        let active = workspaces.active
+        let plan = dailyStudy.sessionPlan(
+            session, workspaceWords: allWords,
+            scopeWords: FolderStore.words(allWords, in: folderID, memberships: memberships),
+            includesCatalog: folderID == nil && active != nil, goalMinutes: active?.goalMinutes,
+            catalogEntries: { set, limit in
+                guard let active else { return [] }
+                return catalog.nextEntries(for: active, set: set, storedWords: storedAllWords,
+                                           excluding: [], limit: limit)
+            },
+            setWords: { set in
+                guard let active else { return [] }
+                return catalog.setWords(for: active, set: set, storedWords: storedAllWords)
+            })
+        guard !plan.words.isEmpty || !plan.intros.isEmpty else { return }
         // Free practice stays available even after today's repetitions are complete.
-        let plan = due.isEmpty && intros.isEmpty ? Array(words.shuffled().prefix(10)) : due
-        queue = FlashcardQueue(words: plan.map(\.persistentModelID), intros: intros)
-        if !intros.isEmpty { makeUndoController() }
+        let shuffled = plan.words.shuffled()
+        let words = plan.isFreePractice ? Array(shuffled.prefix(10)) : shuffled
+        queue = FlashcardQueue(words: words.map(\.persistentModelID), intros: plan.intros, order: plan.order)
+        if !plan.intros.isEmpty { makeUndoController() }
         sessionStarted = true
     }
 
@@ -146,7 +142,7 @@ struct FlashcardsView: View {
     }
 
     private func learn(_ entry: CatalogEntry) {
-        queue.skipUnresolved(using: resolveWord)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         do {
             let result = try vocabulary.addCatalogWord(entry, known: false)
             reviewedCount += 1
@@ -157,9 +153,10 @@ struct FlashcardsView: View {
     }
 
     private func markKnown(_ entry: CatalogEntry) {
-        queue.skipUnresolved(using: resolveWord)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         let replacement = workspaces.active.flatMap {
-            catalog.entries(for: $0, storedWords: storedAllWords, excluding: queue.introEntryIDs, limit: 1).first
+            catalog.nextEntries(for: $0, set: session.replacementSet, storedWords: storedAllWords,
+                                excluding: queue.introEntryIDs, limit: 1).first
         }
         undoController?.markKnown(entry)
         reviewedCount += 1
@@ -402,7 +399,7 @@ struct FlashcardsView: View {
             return
         }
         achievements.record(.answer(mode: .flashcards, isCorrect: grade != .again))
-        queue.skipUnresolved(using: resolveWord)
+        queue.skipUnresolved(using: resolveWord, isIntroAvailable: introAvailability())
         if grade == .again {
             queue.appendAgain(.word(word.persistentModelID))
         }
@@ -437,7 +434,9 @@ struct FlashcardsView: View {
                     .padding(.vertical, 10)
                     .background(Color.cardBackground, in: Capsule())
                     .overlay { Capsule().strokeBorder(Color.appCardEdge, lineWidth: 1) }
-                Button("Back to Today") { dismiss() }
+                Button { dismiss() } label: {
+                    if session.replacementSet != nil { Text("Back to the set") } else { Text("Back to Today") }
+                }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("backToPracticeButton")
                     .padding(.top, AppSpacing.xs)
