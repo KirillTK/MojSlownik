@@ -18,7 +18,7 @@ enum TranslationError: LocalizedError {
     }
 }
 
-/// Single entry point: on iOS 18+ tries Apple's offline translation first,
+/// Single entry point: on iOS 18+ tries Apple's offline translation first (installed packs only),
 /// then Google (web, best quality), then MyMemory (web, fallback).
 enum Translator {
     static func translate(_ text: String, from source: Language, to target: Language) async throws -> String {
@@ -30,7 +30,8 @@ enum Translator {
         // The Translation framework does not work in the simulator and shows
         // a system error screen over the app, so this path is disabled entirely.
         #if canImport(Translation) && !targetEnvironment(simulator)
-        if #available(iOS 18.0, *), source.appleIdentifier != nil, target.appleIdentifier != nil {
+        if #available(iOS 18.0, *),
+           await AppleTranslationAvailability.canTranslateSilently(from: source, to: target) {
             do {
                 return try await withTimeout(seconds: 4) {
                     try await AppleTranslationModel.shared.translate(text, from: source, to: target)
