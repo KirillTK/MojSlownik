@@ -223,7 +223,8 @@ final class RemoteRecordValidatorTests: XCTestCase {
     /// Review finding: ids are persisted on the server and must never drift with case names.
     func testCategoryStableIDsArePinned() {
         XCTAssertEqual(WordCategory.allCases.map(\.stableID),
-                       ["food", "home", "travel", "nature", "people", "work", "health", "other"])
+                       ["basics", "time", "food", "home", "travel", "nature", "people", "shopping", "leisure",
+                        "work", "health", "other"])
     }
 
     func testCategoryStableIDsRoundTrip() {

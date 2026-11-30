@@ -3,14 +3,14 @@
   "language": "pl",
   "entries": [
     {
-      "id": "good.adjective",
-      "term": "dobry",
-      "example": "To jest dobry film."
+      "id": "hello.phrase",
+      "term": "cześć",
+      "example": "Cześć, jak się masz?"
     },
     {
-      "id": "thanks.phrase",
-      "term": "dziękuję",
-      "example": "Dziękuję za pomoc."
+      "id": "one.numeral",
+      "term": "jeden",
+      "example": "Jeden bilet, proszę."
     },
     {
       "id": "water.noun",
@@ -18,29 +18,9 @@
       "example": "Piję wodę."
     },
     {
-      "id": "house.noun",
-      "term": "dom",
-      "example": "To jest nasz dom."
-    },
-    {
       "id": "mother.noun",
       "term": "mama",
       "example": "Moja mama jest w domu."
-    },
-    {
-      "id": "eat.verb",
-      "term": "jeść / zjeść",
-      "example": "Lubimy jeść razem."
-    },
-    {
-      "id": "work.noun",
-      "term": "praca",
-      "example": "Mam dużo pracy."
-    },
-    {
-      "id": "child.noun",
-      "term": "dziecko",
-      "example": "Dziecko śpi."
     },
     {
       "id": "city.noun",
@@ -48,34 +28,34 @@
       "example": "To duże miasto."
     },
     {
-      "id": "bread.noun",
-      "term": "chleb",
-      "example": "Kupuję chleb."
+      "id": "shop.noun",
+      "term": "sklep",
+      "example": "Sklep jest otwarty do ósmej."
     },
     {
-      "id": "friend.noun",
-      "term": "przyjaciel",
-      "example": "To mój przyjaciel."
+      "id": "house.noun",
+      "term": "dom",
+      "example": "To jest nasz dom."
     },
     {
-      "id": "book.noun",
-      "term": "książka",
-      "example": "Czytam książkę."
+      "id": "thanks.phrase",
+      "term": "dziękuję",
+      "example": "Dziękuję za pomoc."
     },
     {
-      "id": "street.noun",
-      "term": "ulica",
-      "example": "Ta ulica jest długa."
+      "id": "film.noun",
+      "term": "film",
+      "example": "Ten film jest bardzo śmieszny."
     },
     {
-      "id": "father.noun",
-      "term": "tata",
-      "example": "Mój tata pracuje."
+      "id": "work.noun",
+      "term": "praca",
+      "example": "Mam dużo pracy."
     },
     {
-      "id": "room.noun",
-      "term": "pokój",
-      "example": "Ten pokój jest mały."
+      "id": "doctor.noun",
+      "term": "lekarz",
+      "example": "Lekarz pracuje w szpitalu."
     },
     {
       "id": "dog.noun",
@@ -83,29 +63,179 @@
       "example": "Pies biegnie do domu."
     },
     {
+      "id": "two.numeral",
+      "term": "dwa",
+      "example": "Mam dwa koty."
+    },
+    {
+      "id": "please.phrase",
+      "term": "proszę",
+      "example": "Kawę, proszę."
+    },
+    {
+      "id": "eat.verb",
+      "term": "jeść / zjeść",
+      "example": "Lubimy jeść razem."
+    },
+    {
+      "id": "yes.phrase",
+      "term": "tak",
+      "example": "Tak, to mój dom."
+    },
+    {
+      "id": "father.noun",
+      "term": "tata",
+      "example": "Mój tata pracuje."
+    },
+    {
+      "id": "today.adverb",
+      "term": "dzisiaj",
+      "example": "Dzisiaj jest poniedziałek."
+    },
+    {
+      "id": "street.noun",
+      "term": "ulica",
+      "example": "Ta ulica jest długa."
+    },
+    {
+      "id": "buy.verb",
+      "term": "kupować / kupić",
+      "example": "Co chcesz kupić?"
+    },
+    {
+      "id": "room.noun",
+      "term": "pokój",
+      "example": "Ten pokój jest mały."
+    },
+    {
+      "id": "no.phrase",
+      "term": "nie",
+      "example": "Nie, dziękuję."
+    },
+    {
+      "id": "music.noun",
+      "term": "muzyka",
+      "example": "Muzyka jest za głośna."
+    },
+    {
+      "id": "work.verb",
+      "term": "pracować",
+      "example": "Pracuję od dziewiątej do piątej."
+    },
+    {
+      "id": "head.noun",
+      "term": "głowa",
+      "example": "Boli mnie głowa."
+    },
+    {
       "id": "cat.noun",
       "term": "kot",
       "example": "Kot siedzi przy oknie."
     },
     {
-      "id": "sun.noun",
-      "term": "słońce",
-      "example": "Słońce świeci."
+      "id": "drink.verb",
+      "term": "pić / wypić",
+      "example": "Co chcesz pić?"
     },
     {
-      "id": "table.noun",
-      "term": "stół",
-      "example": "Książka leży na stole."
+      "id": "good.adjective",
+      "term": "dobry",
+      "example": "To jest dobry film."
     },
     {
-      "id": "window.noun",
-      "term": "okno",
-      "example": "Otwórz okno, proszę."
+      "id": "day.noun",
+      "term": "dzień",
+      "example": "Miłego dnia!"
     },
     {
-      "id": "train.noun",
-      "term": "pociąg",
-      "example": "Pociąg jedzie szybko."
+      "id": "i.pronoun",
+      "term": "ja",
+      "example": "Ja też lubię kawę."
+    },
+    {
+      "id": "child.noun",
+      "term": "dziecko",
+      "example": "Dziecko śpi."
+    },
+    {
+      "id": "car.noun",
+      "term": "samochód",
+      "example": "Samochód stoi przed domem."
+    },
+    {
+      "id": "how_much.adverb",
+      "term": "ile",
+      "example": "Ile kosztuje bilet?"
+    },
+    {
+      "id": "flat.noun",
+      "term": "mieszkanie",
+      "example": "Mamy nowe mieszkanie."
+    },
+    {
+      "id": "three.numeral",
+      "term": "trzy",
+      "example": "Pracuję trzy dni w tygodniu."
+    },
+    {
+      "id": "bread.noun",
+      "term": "chleb",
+      "example": "Kupuję chleb."
+    },
+    {
+      "id": "be.verb",
+      "term": "być",
+      "example": "Jestem w domu."
+    },
+    {
+      "id": "play.verb",
+      "term": "grać / zagrać",
+      "example": "Gramy w karty."
+    },
+    {
+      "id": "school.noun",
+      "term": "szkoła",
+      "example": "Moja szkoła jest duża."
+    },
+    {
+      "id": "ill.adjective",
+      "term": "chory",
+      "example": "Jestem chory i zostaję w domu."
+    },
+    {
+      "id": "weather.noun",
+      "term": "pogoda",
+      "example": "Jaka jest dzisiaj pogoda?"
+    },
+    {
+      "id": "have.verb",
+      "term": "mieć",
+      "example": "Mam brata."
+    },
+    {
+      "id": "tomorrow.adverb",
+      "term": "jutro",
+      "example": "Jutro jadę do Gdańska."
+    },
+    {
+      "id": "friend.noun",
+      "term": "przyjaciel",
+      "example": "To mój przyjaciel."
+    },
+    {
+      "id": "bus.noun",
+      "term": "autobus",
+      "example": "Jeżdżę do pracy autobusem."
+    },
+    {
+      "id": "money.noun",
+      "term": "pieniądze",
+      "example": "Nie mam pieniędzy."
+    },
+    {
+      "id": "excuse_me.phrase",
+      "term": "przepraszam",
+      "example": "Przepraszam, gdzie jest dworzec?"
     },
     {
       "id": "coffee.noun",
@@ -113,19 +243,119 @@
       "example": "Rano piję kawę."
     },
     {
+      "id": "table.noun",
+      "term": "stół",
+      "example": "Książka leży na stole."
+    },
+    {
+      "id": "you.pronoun",
+      "term": "ty",
+      "example": "Gdzie ty mieszkasz?"
+    },
+    {
+      "id": "read.verb",
+      "term": "czytać / przeczytać",
+      "example": "Czytam gazetę."
+    },
+    {
+      "id": "book.noun",
+      "term": "książka",
+      "example": "Czytam książkę."
+    },
+    {
+      "id": "now.adverb",
+      "term": "teraz",
+      "example": "Teraz nie mam czasu."
+    },
+    {
+      "id": "hospital.noun",
+      "term": "szpital",
+      "example": "Babcia jest w szpitalu."
+    },
+    {
+      "id": "what.pronoun",
+      "term": "co",
+      "example": "Co to jest?"
+    },
+    {
+      "id": "tea.noun",
+      "term": "herbata",
+      "example": "Herbata jest gorąca."
+    },
+    {
+      "id": "family.noun",
+      "term": "rodzina",
+      "example": "Moja rodzina jest duża."
+    },
+    {
+      "id": "sun.noun",
+      "term": "słońce",
+      "example": "Słońce świeci."
+    },
+    {
+      "id": "four.numeral",
+      "term": "cztery",
+      "example": "Stół ma cztery nogi."
+    },
+    {
+      "id": "train.noun",
+      "term": "pociąg",
+      "example": "Pociąg jedzie szybko."
+    },
+    {
+      "id": "cost.verb",
+      "term": "kosztować",
+      "example": "Ile to kosztuje?"
+    },
+    {
+      "id": "good_morning.phrase",
+      "term": "dzień dobry",
+      "example": "Dzień dobry, mamo!"
+    },
+    {
+      "id": "door.noun",
+      "term": "drzwi",
+      "example": "Ktoś puka do drzwi."
+    },
+    {
+      "id": "goodbye.phrase",
+      "term": "do widzenia",
+      "example": "Do widzenia, do jutra!"
+    },
+    {
+      "id": "cinema.noun",
+      "term": "kino",
+      "example": "Idziemy do kina?"
+    },
+    {
+      "id": "learn.verb",
+      "term": "uczyć się / nauczyć się",
+      "example": "Uczę się nowych słów."
+    },
+    {
+      "id": "time.noun",
+      "term": "czas",
+      "example": "Czas szybko leci."
+    },
+    {
       "id": "milk.noun",
       "term": "mleko",
       "example": "Dziecko pije mleko."
     },
     {
-      "id": "apple.noun",
-      "term": "jabłko",
-      "example": "Jem czerwone jabłko."
+      "id": "name.noun",
+      "term": "imię",
+      "example": "Jak masz na imię?"
     },
     {
-      "id": "kitchen.noun",
-      "term": "kuchnia",
-      "example": "Mama jest w kuchni."
+      "id": "want.verb",
+      "term": "chcieć",
+      "example": "Chcę spać."
+    },
+    {
+      "id": "feel.verb",
+      "term": "czuć się",
+      "example": "Jak się czujesz?"
     },
     {
       "id": "ticket.noun",
@@ -133,9 +363,1599 @@
       "example": "Potrzebuję biletu."
     },
     {
-      "id": "doctor.noun",
-      "term": "lekarz",
-      "example": "Lekarz pracuje w szpitalu."
+      "id": "pay.verb",
+      "term": "płacić / zapłacić",
+      "example": "Gdzie mam zapłacić?"
+    },
+    {
+      "id": "rain.noun",
+      "term": "deszcz",
+      "example": "Deszcz pada cały dzień."
+    },
+    {
+      "id": "yesterday.adverb",
+      "term": "wczoraj",
+      "example": "Wczoraj byliśmy w kinie."
+    },
+    {
+      "id": "can.verb",
+      "term": "móc",
+      "example": "Czy możesz mi pomóc?"
+    },
+    {
+      "id": "window.noun",
+      "term": "okno",
+      "example": "Otwórz okno, proszę."
+    },
+    {
+      "id": "breakfast.noun",
+      "term": "śniadanie",
+      "example": "Śniadanie jest gotowe."
+    },
+    {
+      "id": "where.adverb",
+      "term": "gdzie",
+      "example": "Gdzie jest toaleta?"
+    },
+    {
+      "id": "park.noun",
+      "term": "park",
+      "example": "Spacerujemy w parku."
+    },
+    {
+      "id": "teacher.noun",
+      "term": "nauczyciel",
+      "example": "Nauczyciel pisze na tablicy."
+    },
+    {
+      "id": "man.noun",
+      "term": "mężczyzna",
+      "example": "Ten mężczyzna to mój nauczyciel."
+    },
+    {
+      "id": "five.numeral",
+      "term": "pięć",
+      "example": "Czekam już pięć minut."
+    },
+    {
+      "id": "he.pronoun",
+      "term": "on",
+      "example": "On jest lekarzem."
+    },
+    {
+      "id": "station.noun",
+      "term": "dworzec",
+      "example": "Dworzec jest blisko."
+    },
+    {
+      "id": "clothes.noun",
+      "term": "ubrania",
+      "example": "Kupuję ubrania w internecie."
+    },
+    {
+      "id": "hand.noun",
+      "term": "ręka",
+      "example": "Daj mi rękę."
+    },
+    {
+      "id": "apple.noun",
+      "term": "jabłko",
+      "example": "Jem czerwone jabłko."
+    },
+    {
+      "id": "she.pronoun",
+      "term": "ona",
+      "example": "Ona ma kota."
+    },
+    {
+      "id": "cold.adjective",
+      "term": "zimny",
+      "example": "Dzisiaj jest zimny dzień."
+    },
+    {
+      "id": "week.noun",
+      "term": "tydzień",
+      "example": "Za tydzień mam urlop."
+    },
+    {
+      "id": "kitchen.noun",
+      "term": "kuchnia",
+      "example": "Mama jest w kuchni."
+    },
+    {
+      "id": "go.verb",
+      "term": "iść / pójść",
+      "example": "Idę do domu."
+    },
+    {
+      "id": "sport.noun",
+      "term": "sport",
+      "example": "Uprawiam sport."
+    },
+    {
+      "id": "student.noun",
+      "term": "student",
+      "example": "Jestem studentem."
+    },
+    {
+      "id": "woman.noun",
+      "term": "kobieta",
+      "example": "Ta kobieta jest nauczycielką."
+    },
+    {
+      "id": "hour.noun",
+      "term": "godzina",
+      "example": "Film trwa dwie godziny."
+    },
+    {
+      "id": "meat.noun",
+      "term": "mięso",
+      "example": "Kupuję mięso na obiad."
+    },
+    {
+      "id": "go_by_transport.verb",
+      "term": "jechać / pojechać",
+      "example": "Jutro jedziemy nad morze."
+    },
+    {
+      "id": "expensive.adjective",
+      "term": "drogi",
+      "example": "To mieszkanie jest za drogie."
+    },
+    {
+      "id": "do.verb",
+      "term": "robić / zrobić",
+      "example": "Co robisz?"
+    },
+    {
+      "id": "pharmacy.noun",
+      "term": "apteka",
+      "example": "Gdzie jest apteka?"
+    },
+    {
+      "id": "know.verb",
+      "term": "wiedzieć",
+      "example": "Nie wiem."
+    },
+    {
+      "id": "bed.noun",
+      "term": "łóżko",
+      "example": "Kładę się do łóżka."
+    },
+    {
+      "id": "six.numeral",
+      "term": "sześć",
+      "example": "Mamy sześć jajek."
+    },
+    {
+      "id": "warm.adjective",
+      "term": "ciepły",
+      "example": "Woda jest ciepła."
+    },
+    {
+      "id": "brother.noun",
+      "term": "brat",
+      "example": "Mój brat ma dziesięć lat."
+    },
+    {
+      "id": "lunch.noun",
+      "term": "obiad",
+      "example": "Jemy obiad o drugiej."
+    },
+    {
+      "id": "like.verb",
+      "term": "lubić",
+      "example": "Lubię muzykę."
+    },
+    {
+      "id": "watch.verb",
+      "term": "oglądać / obejrzeć",
+      "example": "Oglądamy film."
+    },
+    {
+      "id": "write.verb",
+      "term": "pisać / napisać",
+      "example": "Piszę list do babci."
+    },
+    {
+      "id": "hotel.noun",
+      "term": "hotel",
+      "example": "Nasz hotel jest w centrum."
+    },
+    {
+      "id": "cheap.adjective",
+      "term": "tani",
+      "example": "Ten sweter jest tani."
+    },
+    {
+      "id": "morning.noun",
+      "term": "ranek",
+      "example": "To był piękny ranek."
+    },
+    {
+      "id": "big.adjective",
+      "term": "duży",
+      "example": "Mamy duży dom."
+    },
+    {
+      "id": "hurt.verb",
+      "term": "boleć",
+      "example": "Co cię boli?"
+    },
+    {
+      "id": "small.adjective",
+      "term": "mały",
+      "example": "Mam mały pokój."
+    },
+    {
+      "id": "egg.noun",
+      "term": "jajko",
+      "example": "Na śniadanie jem jajko."
+    },
+    {
+      "id": "sleep.verb",
+      "term": "spać",
+      "example": "Dobrze spałeś?"
+    },
+    {
+      "id": "sister.noun",
+      "term": "siostra",
+      "example": "Moja siostra mieszka w Londynie."
+    },
+    {
+      "id": "evening.noun",
+      "term": "wieczór",
+      "example": "Wieczorem oglądam telewizję."
+    },
+    {
+      "id": "snow.noun",
+      "term": "śnieg",
+      "example": "Dzieci lubią śnieg."
+    },
+    {
+      "id": "and.conjunction",
+      "term": "i",
+      "example": "Mam brata i siostrę."
+    },
+    {
+      "id": "listen.verb",
+      "term": "słuchać",
+      "example": "Słuchaj uważnie!"
+    },
+    {
+      "id": "word.noun",
+      "term": "słowo",
+      "example": "Co znaczy to słowo?"
+    },
+    {
+      "id": "left.adverb",
+      "term": "w lewo",
+      "example": "Proszę skręcić w lewo."
+    },
+    {
+      "id": "colour.noun",
+      "term": "kolor",
+      "example": "Jaki jest twój ulubiony kolor?"
+    },
+    {
+      "id": "we.pronoun",
+      "term": "my",
+      "example": "My mieszkamy razem."
+    },
+    {
+      "id": "fish.noun",
+      "term": "ryba",
+      "example": "W piątek jemy rybę."
+    },
+    {
+      "id": "seven.numeral",
+      "term": "siedem",
+      "example": "Tydzień ma siedem dni."
+    },
+    {
+      "id": "person.noun",
+      "term": "człowiek",
+      "example": "To dobry człowiek."
+    },
+    {
+      "id": "chair.noun",
+      "term": "krzesło",
+      "example": "Usiądź na krześle."
+    },
+    {
+      "id": "who.pronoun",
+      "term": "kto",
+      "example": "Kto to jest?"
+    },
+    {
+      "id": "medicine.noun",
+      "term": "lekarstwo",
+      "example": "To lekarstwo jest bardzo dobre."
+    },
+    {
+      "id": "monday.noun",
+      "term": "poniedziałek",
+      "example": "W poniedziałek idę do pracy."
+    },
+    {
+      "id": "right.adverb",
+      "term": "w prawo",
+      "example": "Na skrzyżowaniu idź w prawo."
+    },
+    {
+      "id": "red.adjective",
+      "term": "czerwony",
+      "example": "Lubię czerwony kolor."
+    },
+    {
+      "id": "understand.verb",
+      "term": "rozumieć / zrozumieć",
+      "example": "Nie rozumiem."
+    },
+    {
+      "id": "walk.noun",
+      "term": "spacer",
+      "example": "Idziemy na spacer z psem."
+    },
+    {
+      "id": "question.noun",
+      "term": "pytanie",
+      "example": "Mam pytanie."
+    },
+    {
+      "id": "tree.noun",
+      "term": "drzewo",
+      "example": "W ogrodzie rośnie stare drzewo."
+    },
+    {
+      "id": "dinner.noun",
+      "term": "kolacja",
+      "example": "Kolacja jest o siódmej."
+    },
+    {
+      "id": "very.adverb",
+      "term": "bardzo",
+      "example": "Jestem bardzo zmęczony."
+    },
+    {
+      "id": "minute.noun",
+      "term": "minuta",
+      "example": "Poczekaj minutę!"
+    },
+    {
+      "id": "people.noun",
+      "term": "ludzie",
+      "example": "Na ulicy jest dużo ludzi."
+    },
+    {
+      "id": "phone.noun",
+      "term": "telefon",
+      "example": "Gdzie jest mój telefon?"
+    },
+    {
+      "id": "new.adjective",
+      "term": "nowy",
+      "example": "Mam nowy telefon."
+    },
+    {
+      "id": "tired.adjective",
+      "term": "zmęczony",
+      "example": "Po pracy jestem zmęczony."
+    },
+    {
+      "id": "cheese.noun",
+      "term": "ser",
+      "example": "Kupuję ser i masło."
+    },
+    {
+      "id": "plane.noun",
+      "term": "samolot",
+      "example": "Samolot startuje o ósmej."
+    },
+    {
+      "id": "price.noun",
+      "term": "cena",
+      "example": "Cena jest dobra."
+    },
+    {
+      "id": "bad.adjective",
+      "term": "zły",
+      "example": "To był zły dzień."
+    },
+    {
+      "id": "football.noun",
+      "term": "piłka nożna",
+      "example": "Lubisz piłkę nożną?"
+    },
+    {
+      "id": "office.noun",
+      "term": "biuro",
+      "example": "Pracuję w biurze."
+    },
+    {
+      "id": "eight.numeral",
+      "term": "osiem",
+      "example": "Śpię osiem godzin."
+    },
+    {
+      "id": "hot.adjective",
+      "term": "gorący",
+      "example": "Lato jest gorące."
+    },
+    {
+      "id": "they.pronoun",
+      "term": "oni",
+      "example": "Oni są w domu."
+    },
+    {
+      "id": "son.noun",
+      "term": "syn",
+      "example": "Nasz syn chodzi do szkoły."
+    },
+    {
+      "id": "juice.noun",
+      "term": "sok",
+      "example": "Dzieci piją sok pomarańczowy."
+    },
+    {
+      "id": "always.adverb",
+      "term": "zawsze",
+      "example": "Zawsze piję herbatę."
+    },
+    {
+      "id": "key.noun",
+      "term": "klucz",
+      "example": "Gdzie są moje klucze?"
+    },
+    {
+      "id": "how.adverb",
+      "term": "jak",
+      "example": "Jak się masz?"
+    },
+    {
+      "id": "straight_on.adverb",
+      "term": "prosto",
+      "example": "Idź prosto do parku."
+    },
+    {
+      "id": "shoes.noun",
+      "term": "buty",
+      "example": "Te buty są wygodne."
+    },
+    {
+      "id": "leg.noun",
+      "term": "noga",
+      "example": "Złamałem nogę."
+    },
+    {
+      "id": "my.pronoun",
+      "term": "mój",
+      "example": "To jest mój pokój."
+    },
+    {
+      "id": "birthday.noun",
+      "term": "urodziny",
+      "example": "Wszystkiego najlepszego z okazji urodzin!"
+    },
+    {
+      "id": "language.noun",
+      "term": "język",
+      "example": "Ile języków znasz?"
+    },
+    {
+      "id": "night.noun",
+      "term": "noc",
+      "example": "W nocy pada śnieg."
+    },
+    {
+      "id": "cook.verb",
+      "term": "gotować / ugotować",
+      "example": "Tata dobrze gotuje."
+    },
+    {
+      "id": "daughter.noun",
+      "term": "córka",
+      "example": "Mają małą córkę."
+    },
+    {
+      "id": "sea.noun",
+      "term": "morze",
+      "example": "Morze jest dziś spokojne."
+    },
+    {
+      "id": "speak.verb",
+      "term": "mówić",
+      "example": "Czy mówisz po angielsku?"
+    },
+    {
+      "id": "bathroom.noun",
+      "term": "łazienka",
+      "example": "Łazienka jest na górze."
+    },
+    {
+      "id": "tuesday.noun",
+      "term": "wtorek",
+      "example": "We wtorek mam lekcję."
+    },
+    {
+      "id": "far.adverb",
+      "term": "daleko",
+      "example": "Czy to daleko stąd?"
+    },
+    {
+      "id": "white.adjective",
+      "term": "biały",
+      "example": "Śnieg jest biały."
+    },
+    {
+      "id": "live.verb",
+      "term": "mieszkać",
+      "example": "Mieszkam w Krakowie."
+    },
+    {
+      "id": "eye.noun",
+      "term": "oko",
+      "example": "Zamknij oczy."
+    },
+    {
+      "id": "hungry.adjective",
+      "term": "głodny",
+      "example": "Jestem głodny."
+    },
+    {
+      "id": "need.verb",
+      "term": "potrzebować",
+      "example": "Potrzebuję pomocy."
+    },
+    {
+      "id": "swim.verb",
+      "term": "pływać",
+      "example": "Umiesz pływać?"
+    },
+    {
+      "id": "lesson.noun",
+      "term": "lekcja",
+      "example": "Lekcja trwa godzinę."
+    },
+    {
+      "id": "parents.noun",
+      "term": "rodzice",
+      "example": "Moi rodzice mieszkają w Lublinie."
+    },
+    {
+      "id": "nine.numeral",
+      "term": "dziewięć",
+      "example": "Mój syn ma dziewięć lat."
+    },
+    {
+      "id": "old.adjective",
+      "term": "stary",
+      "example": "To bardzo stary samochód."
+    },
+    {
+      "id": "flower.noun",
+      "term": "kwiat",
+      "example": "Kupuję mamie kwiaty."
+    },
+    {
+      "id": "open.verb",
+      "term": "otwierać / otworzyć",
+      "example": "Otwieram drzwi."
+    },
+    {
+      "id": "near.adverb",
+      "term": "blisko",
+      "example": "Szkoła jest bardzo blisko."
+    },
+    {
+      "id": "black.adjective",
+      "term": "czarny",
+      "example": "Piję czarną kawę."
+    },
+    {
+      "id": "soup.noun",
+      "term": "zupa",
+      "example": "Zupa jest za gorąca."
+    },
+    {
+      "id": "but.conjunction",
+      "term": "ale",
+      "example": "Jest zimno, ale słonecznie."
+    },
+    {
+      "id": "year.noun",
+      "term": "rok",
+      "example": "Szczęśliwego Nowego Roku!"
+    },
+    {
+      "id": "here.adverb",
+      "term": "tu",
+      "example": "Mieszkam tu od roku."
+    },
+    {
+      "id": "husband.noun",
+      "term": "mąż",
+      "example": "Mój mąż jest kucharzem."
+    },
+    {
+      "id": "song.noun",
+      "term": "piosenka",
+      "example": "To moja ulubiona piosenka."
+    },
+    {
+      "id": "answer.noun",
+      "term": "odpowiedź",
+      "example": "To dobra odpowiedź."
+    },
+    {
+      "id": "healthy.adjective",
+      "term": "zdrowy",
+      "example": "Mój dziadek jest zdrowy."
+    },
+    {
+      "id": "often.adverb",
+      "term": "często",
+      "example": "Często chodzę na spacer."
+    },
+    {
+      "id": "see.verb",
+      "term": "widzieć / zobaczyć",
+      "example": "Widzę morze."
+    },
+    {
+      "id": "vegetables.noun",
+      "term": "warzywa",
+      "example": "Warzywa są zdrowe."
+    },
+    {
+      "id": "stop.noun",
+      "term": "przystanek",
+      "example": "Przystanek jest za rogiem."
+    },
+    {
+      "id": "card.noun",
+      "term": "karta",
+      "example": "Płacę kartą."
+    },
+    {
+      "id": "close.verb",
+      "term": "zamykać / zamknąć",
+      "example": "Zamknij okno, jest zimno."
+    },
+    {
+      "id": "wind.noun",
+      "term": "wiatr",
+      "example": "Dzisiaj wieje silny wiatr."
+    },
+    {
+      "id": "good_evening.phrase",
+      "term": "dobry wieczór",
+      "example": "Dobry wieczór, jak minął dzień?"
+    },
+    {
+      "id": "wednesday.noun",
+      "term": "środa",
+      "example": "Spotkajmy się w środę."
+    },
+    {
+      "id": "wife.noun",
+      "term": "żona",
+      "example": "Moja żona pracuje w banku."
+    },
+    {
+      "id": "when.adverb",
+      "term": "kiedy",
+      "example": "Kiedy masz czas?"
+    },
+    {
+      "id": "game.noun",
+      "term": "gra",
+      "example": "To jest łatwa gra."
+    },
+    {
+      "id": "computer.noun",
+      "term": "komputer",
+      "example": "Mój komputer jest stary."
+    },
+    {
+      "id": "fruit.noun",
+      "term": "owoce",
+      "example": "Codziennie jem owoce."
+    },
+    {
+      "id": "tooth.noun",
+      "term": "ząb",
+      "example": "Myję zęby dwa razy dziennie."
+    },
+    {
+      "id": "give.verb",
+      "term": "dawać / dać",
+      "example": "Daj mi wody, proszę."
+    },
+    {
+      "id": "ten.numeral",
+      "term": "dziesięć",
+      "example": "Autobus przyjedzie za dziesięć minut."
+    },
+    {
+      "id": "airport.noun",
+      "term": "lotnisko",
+      "example": "Jedziemy taksówką na lotnisko."
+    },
+    {
+      "id": "supermarket.noun",
+      "term": "supermarket",
+      "example": "Supermarket jest obok domu."
+    },
+    {
+      "id": "living_room.noun",
+      "term": "salon",
+      "example": "Salon jest duży i jasny."
+    },
+    {
+      "id": "much.adverb",
+      "term": "dużo",
+      "example": "Ona dużo czyta."
+    },
+    {
+      "id": "animal.noun",
+      "term": "zwierzę",
+      "example": "Jakie jest twoje ulubione zwierzę?"
+    },
+    {
+      "id": "boy.noun",
+      "term": "chłopiec",
+      "example": "Chłopiec gra w piłkę."
+    },
+    {
+      "id": "tasty.adjective",
+      "term": "smaczny",
+      "example": "Ta zupa jest bardzo smaczna."
+    },
+    {
+      "id": "month.noun",
+      "term": "miesiąc",
+      "example": "Ten miesiąc jest bardzo zimny."
+    },
+    {
+      "id": "in.preposition",
+      "term": "w",
+      "example": "Klucze są w torbie."
+    },
+    {
+      "id": "present.noun",
+      "term": "prezent",
+      "example": "To prezent dla ciebie."
+    },
+    {
+      "id": "university.noun",
+      "term": "uniwersytet",
+      "example": "Studiuję na uniwersytecie."
+    },
+    {
+      "id": "cold.noun",
+      "term": "przeziębienie",
+      "example": "Mam przeziębienie."
+    },
+    {
+      "id": "way.noun",
+      "term": "droga",
+      "example": "Czy to dobra droga do centrum?"
+    },
+    {
+      "id": "jacket.noun",
+      "term": "kurtka",
+      "example": "Weź kurtkę, jest zimno."
+    },
+    {
+      "id": "with.preposition",
+      "term": "z",
+      "example": "Idę do kina z przyjacielem."
+    },
+    {
+      "id": "wash.verb",
+      "term": "myć / umyć",
+      "example": "Myję ręce."
+    },
+    {
+      "id": "thursday.noun",
+      "term": "czwartek",
+      "example": "W czwartek gram w tenisa."
+    },
+    {
+      "id": "sugar.noun",
+      "term": "cukier",
+      "example": "Pijesz kawę z cukrem?"
+    },
+    {
+      "id": "girl.noun",
+      "term": "dziewczynka",
+      "example": "Dziewczynka czyta książkę."
+    },
+    {
+      "id": "come.verb",
+      "term": "przychodzić / przyjść",
+      "example": "Przyjdź do mnie jutro."
+    },
+    {
+      "id": "forest.noun",
+      "term": "las",
+      "example": "W lesie jest cicho."
+    },
+    {
+      "id": "late.adverb",
+      "term": "późno",
+      "example": "Jest już późno."
+    },
+    {
+      "id": "good_night.phrase",
+      "term": "dobranoc",
+      "example": "Dobranoc, śpij dobrze."
+    },
+    {
+      "id": "sing.verb",
+      "term": "śpiewać",
+      "example": "Dzieci śpiewają piosenkę."
+    },
+    {
+      "id": "exam.noun",
+      "term": "egzamin",
+      "example": "Jutro mam egzamin."
+    },
+    {
+      "id": "holiday.noun",
+      "term": "wakacje",
+      "example": "Gdzie jedziesz na wakacje?"
+    },
+    {
+      "id": "blue.adjective",
+      "term": "niebieski",
+      "example": "Mam niebieskie oczy."
+    },
+    {
+      "id": "salt.noun",
+      "term": "sól",
+      "example": "Podaj mi sól, proszę."
+    },
+    {
+      "id": "fever.noun",
+      "term": "gorączka",
+      "example": "Dziecko ma gorączkę."
+    },
+    {
+      "id": "must.verb",
+      "term": "musieć",
+      "example": "Muszę iść do pracy."
+    },
+    {
+      "id": "garden.noun",
+      "term": "ogród",
+      "example": "Dzieci bawią się w ogrodzie."
+    },
+    {
+      "id": "meet.verb",
+      "term": "poznawać / poznać",
+      "example": "Miło cię poznać!"
+    },
+    {
+      "id": "friday.noun",
+      "term": "piątek",
+      "example": "W piątek idziemy do kina."
+    },
+    {
+      "id": "beautiful.adjective",
+      "term": "piękny",
+      "example": "Jaki piękny dzień!"
+    },
+    {
+      "id": "butter.noun",
+      "term": "masło",
+      "example": "Chleb z masłem."
+    },
+    {
+      "id": "mountain.noun",
+      "term": "góra",
+      "example": "Zimą jeździmy w góry."
+    },
+    {
+      "id": "there.adverb",
+      "term": "tam",
+      "example": "Tam jest sklep."
+    },
+    {
+      "id": "photo.noun",
+      "term": "zdjęcie",
+      "example": "Zrób nam zdjęcie, proszę."
+    },
+    {
+      "id": "pen.noun",
+      "term": "długopis",
+      "example": "Masz długopis?"
+    },
+    {
+      "id": "early.adverb",
+      "term": "wcześnie",
+      "example": "Wstaję wcześnie."
+    },
+    {
+      "id": "travel.verb",
+      "term": "podróżować",
+      "example": "Lubię podróżować."
+    },
+    {
+      "id": "trousers.noun",
+      "term": "spodnie",
+      "example": "Szukam czarnych spodni."
+    },
+    {
+      "id": "stomach.noun",
+      "term": "brzuch",
+      "example": "Boli mnie brzuch."
+    },
+    {
+      "id": "why.adverb",
+      "term": "dlaczego",
+      "example": "Dlaczego jesteś smutny?"
+    },
+    {
+      "id": "television.noun",
+      "term": "telewizor",
+      "example": "Telewizor jest w salonie."
+    },
+    {
+      "id": "nice.adjective",
+      "term": "miły",
+      "example": "Ona jest bardzo miła."
+    },
+    {
+      "id": "saturday.noun",
+      "term": "sobota",
+      "example": "W sobotę śpię długo."
+    },
+    {
+      "id": "potato.noun",
+      "term": "ziemniak",
+      "example": "Lubię ziemniaki."
+    },
+    {
+      "id": "love.verb",
+      "term": "kochać",
+      "example": "Kocham cię."
+    },
+    {
+      "id": "country.noun",
+      "term": "kraj",
+      "example": "Polska to piękny kraj."
+    },
+    {
+      "id": "wear.verb",
+      "term": "nosić",
+      "example": "Ona nosi okulary."
+    },
+    {
+      "id": "this.pronoun",
+      "term": "ten",
+      "example": "Ten pociąg jedzie do Krakowa."
+    },
+    {
+      "id": "dance.verb",
+      "term": "tańczyć",
+      "example": "Ona pięknie tańczy."
+    },
+    {
+      "id": "notebook.noun",
+      "term": "zeszyt",
+      "example": "Piszę w zeszycie."
+    },
+    {
+      "id": "river.noun",
+      "term": "rzeka",
+      "example": "Wisła to długa rzeka."
+    },
+    {
+      "id": "twenty.numeral",
+      "term": "dwadzieścia",
+      "example": "Mam dwadzieścia lat."
+    },
+    {
+      "id": "grandmother.noun",
+      "term": "babcia",
+      "example": "Babcia mieszka na wsi."
+    },
+    {
+      "id": "fridge.noun",
+      "term": "lodówka",
+      "example": "Mleko jest w lodówce."
+    },
+    {
+      "id": "rice.noun",
+      "term": "ryż",
+      "example": "Gotuję ryż."
+    },
+    {
+      "id": "take.verb",
+      "term": "brać / wziąć",
+      "example": "Wezmę parasol."
+    },
+    {
+      "id": "rest.verb",
+      "term": "odpoczywać / odpocząć",
+      "example": "Musisz odpocząć."
+    },
+    {
+      "id": "well.adverb",
+      "term": "dobrze",
+      "example": "Dobrze śpiewasz."
+    },
+    {
+      "id": "sunday.noun",
+      "term": "niedziela",
+      "example": "W niedzielę odwiedzam babcię."
+    },
+    {
+      "id": "passport.noun",
+      "term": "paszport",
+      "example": "Nie zapomnij paszportu!"
+    },
+    {
+      "id": "green.adjective",
+      "term": "zielony",
+      "example": "Trawa jest zielona."
+    },
+    {
+      "id": "too.adverb",
+      "term": "też",
+      "example": "Ja też chcę iść."
+    },
+    {
+      "id": "party.noun",
+      "term": "impreza",
+      "example": "W sobotę jest impreza."
+    },
+    {
+      "id": "boss.noun",
+      "term": "szef",
+      "example": "Mój szef jest miły."
+    },
+    {
+      "id": "chicken.noun",
+      "term": "kurczak",
+      "example": "Na obiad jest kurczak z ryżem."
+    },
+    {
+      "id": "grandfather.noun",
+      "term": "dziadek",
+      "example": "Dziadek lubi czytać gazety."
+    },
+    {
+      "id": "bird.noun",
+      "term": "ptak",
+      "example": "Ptak śpiewa na drzewie."
+    },
+    {
+      "id": "never.adverb",
+      "term": "nigdy",
+      "example": "Nigdy nie jem mięsa."
+    },
+    {
+      "id": "clean.verb",
+      "term": "sprzątać / posprzątać",
+      "example": "W sobotę sprzątam mieszkanie."
+    },
+    {
+      "id": "or.conjunction",
+      "term": "albo",
+      "example": "Kawa albo herbata?"
+    },
+    {
+      "id": "pain.noun",
+      "term": "ból",
+      "example": "Czy czuje pan ból?"
+    },
+    {
+      "id": "on.preposition",
+      "term": "na",
+      "example": "Kot śpi na łóżku."
+    },
+    {
+      "id": "weekend.noun",
+      "term": "weekend",
+      "example": "Co robisz w weekend?"
+    },
+    {
+      "id": "restaurant.noun",
+      "term": "restauracja",
+      "example": "Idziemy dziś do restauracji."
+    },
+    {
+      "id": "taxi.noun",
+      "term": "taksówka",
+      "example": "Zamówię taksówkę."
+    },
+    {
+      "id": "dress.noun",
+      "term": "sukienka",
+      "example": "Masz piękną sukienkę!"
+    },
+    {
+      "id": "young.adjective",
+      "term": "młody",
+      "example": "To jest młody nauczyciel."
+    },
+    {
+      "id": "say.verb",
+      "term": "powiedzieć",
+      "example": "Powiedz coś!"
+    },
+    {
+      "id": "run.verb",
+      "term": "biegać",
+      "example": "Codziennie rano biegam."
+    },
+    {
+      "id": "colleague.noun",
+      "term": "kolega",
+      "example": "To mój kolega z pracy."
+    },
+    {
+      "id": "address.noun",
+      "term": "adres",
+      "example": "Jaki jest twój adres?"
+    },
+    {
+      "id": "hundred.numeral",
+      "term": "sto",
+      "example": "W szkole jest stu uczniów."
+    },
+    {
+      "id": "sky.noun",
+      "term": "niebo",
+      "example": "Niebo jest niebieskie."
+    },
+    {
+      "id": "help.verb",
+      "term": "pomagać / pomóc",
+      "example": "Pomagam mamie w kuchni."
+    },
+    {
+      "id": "cup.noun",
+      "term": "filiżanka",
+      "example": "Filiżanka kawy, proszę."
+    },
+    {
+      "id": "dentist.noun",
+      "term": "dentysta",
+      "example": "Jutro idę do dentysty."
+    },
+    {
+      "id": "centre.noun",
+      "term": "centrum",
+      "example": "Mieszkam w centrum."
+    },
+    {
+      "id": "bag.noun",
+      "term": "torba",
+      "example": "Masz torbę na zakupy?"
+    },
+    {
+      "id": "think.verb",
+      "term": "myśleć",
+      "example": "Myślę, że to dobry pomysł."
+    },
+    {
+      "id": "summer.noun",
+      "term": "lato",
+      "example": "Latem jeździmy nad morze."
+    },
+    {
+      "id": "happy.adjective",
+      "term": "szczęśliwy",
+      "example": "Jestem bardzo szczęśliwy."
+    },
+    {
+      "id": "little.adverb",
+      "term": "mało",
+      "example": "Mam mało czasu."
+    },
+    {
+      "id": "hobby.noun",
+      "term": "hobby",
+      "example": "Moje hobby to fotografia."
+    },
+    {
+      "id": "company.noun",
+      "term": "firma",
+      "example": "Pracuję w dużej firmie."
+    },
+    {
+      "id": "cake.noun",
+      "term": "ciasto",
+      "example": "Babcia piecze ciasto."
+    },
+    {
+      "id": "floor.noun",
+      "term": "piętro",
+      "example": "Mieszkam na trzecim piętrze."
+    },
+    {
+      "id": "everything.pronoun",
+      "term": "wszystko",
+      "example": "Wszystko w porządku?"
+    },
+    {
+      "id": "winter.noun",
+      "term": "zima",
+      "example": "Zimą jest zimno."
+    },
+    {
+      "id": "lake.noun",
+      "term": "jezioro",
+      "example": "Pływamy w jeziorze."
+    },
+    {
+      "id": "fly.verb",
+      "term": "lecieć / polecieć",
+      "example": "Lecimy do Rzymu."
+    },
+    {
+      "id": "shirt.noun",
+      "term": "koszula",
+      "example": "Ta koszula jest za mała."
+    },
+    {
+      "id": "body.noun",
+      "term": "ciało",
+      "example": "Sport jest dobry dla ciała."
+    },
+    {
+      "id": "nothing.pronoun",
+      "term": "nic",
+      "example": "W lodówce nie ma nic."
+    },
+    {
+      "id": "sad.adjective",
+      "term": "smutny",
+      "example": "Jestem dzisiaj smutny."
+    },
+    {
+      "id": "tomato.noun",
+      "term": "pomidor",
+      "example": "Robię sałatkę z pomidorów."
+    },
+    {
+      "id": "sometimes.adverb",
+      "term": "czasami",
+      "example": "Czasami gotuję obiad."
+    },
+    {
+      "id": "because.conjunction",
+      "term": "ponieważ",
+      "example": "Zostaję w domu, ponieważ pada deszcz."
+    },
+    {
+      "id": "concert.noun",
+      "term": "koncert",
+      "example": "Mamy bilety na koncert."
+    },
+    {
+      "id": "study.verb",
+      "term": "studiować",
+      "example": "Mój brat studiuje medycynę."
+    },
+    {
+      "id": "sofa.noun",
+      "term": "kanapa",
+      "example": "Siedzimy na kanapie i rozmawiamy."
+    },
+    {
+      "id": "wait.verb",
+      "term": "czekać / poczekać",
+      "example": "Czekam na autobus."
+    },
+    {
+      "id": "spring.noun",
+      "term": "wiosna",
+      "example": "Wiosną kwitną kwiaty."
+    },
+    {
+      "id": "bike.noun",
+      "term": "rower",
+      "example": "Jeżdżę rowerem do parku."
+    },
+    {
+      "id": "yellow.adjective",
+      "term": "żółty",
+      "example": "Banan jest żółty."
+    },
+    {
+      "id": "cloud.noun",
+      "term": "chmura",
+      "example": "Na niebie nie ma chmur."
+    },
+    {
+      "id": "tall.adjective",
+      "term": "wysoki",
+      "example": "Mój tata jest wysoki."
+    },
+    {
+      "id": "banana.noun",
+      "term": "banan",
+      "example": "Dziecko je banana."
+    },
+    {
+      "id": "easy.adjective",
+      "term": "łatwy",
+      "example": "To zadanie jest łatwe."
+    },
+    {
+      "id": "heart.noun",
+      "term": "serce",
+      "example": "Serce bije szybko."
+    },
+    {
+      "id": "autumn.noun",
+      "term": "jesień",
+      "example": "Jesienią często pada deszcz."
+    },
+    {
+      "id": "difficult.adjective",
+      "term": "trudny",
+      "example": "Ten test jest trudny."
+    },
+    {
+      "id": "museum.noun",
+      "term": "muzeum",
+      "example": "W niedzielę idziemy do muzeum."
+    },
+    {
+      "id": "meeting.noun",
+      "term": "spotkanie",
+      "example": "Spotkanie jest o dziesiątej."
+    },
+    {
+      "id": "shower.noun",
+      "term": "prysznic",
+      "example": "Biorę prysznic rano."
+    },
+    {
+      "id": "orange.noun",
+      "term": "pomarańcza",
+      "example": "Ta pomarańcza jest słodka."
+    },
+    {
+      "id": "know_person.verb",
+      "term": "znać",
+      "example": "Znasz moją siostrę?"
+    },
+    {
+      "id": "map.noun",
+      "term": "mapa",
+      "example": "Masz mapę miasta?"
+    },
+    {
+      "id": "size.noun",
+      "term": "rozmiar",
+      "example": "Jaki masz rozmiar?"
+    },
+    {
+      "id": "neighbour.noun",
+      "term": "sąsiad",
+      "example": "Nasz sąsiad jest bardzo miły."
+    },
+    {
+      "id": "later.adverb",
+      "term": "później",
+      "example": "Porozmawiamy później."
+    },
+    {
+      "id": "find.verb",
+      "term": "znajdować / znaleźć",
+      "example": "Nie mogę znaleźć kluczy."
+    },
+    {
+      "id": "horse.noun",
+      "term": "koń",
+      "example": "Dziadek ma konia."
+    },
+    {
+      "id": "mouth.noun",
+      "term": "usta",
+      "example": "Otwórz usta, proszę."
+    },
+    {
+      "id": "look_for.verb",
+      "term": "szukać",
+      "example": "Szukam pracy."
+    },
+    {
+      "id": "ball.noun",
+      "term": "piłka",
+      "example": "Rzuć mi piłkę!"
+    },
+    {
+      "id": "email.noun",
+      "term": "e-mail",
+      "example": "Wyślę ci e-mail."
+    },
+    {
+      "id": "beer.noun",
+      "term": "piwo",
+      "example": "Jedno piwo, proszę."
+    },
+    {
+      "id": "first.numeral",
+      "term": "pierwszy",
+      "example": "To mój pierwszy dzień w pracy."
+    },
+    {
+      "id": "lamp.noun",
+      "term": "lampa",
+      "example": "Lampa stoi przy łóżku."
+    },
+    {
+      "id": "suitcase.noun",
+      "term": "walizka",
+      "example": "Walizka jest ciężka."
+    },
+    {
+      "id": "market.noun",
+      "term": "targ",
+      "example": "W sobotę kupuję warzywa na targu."
+    },
+    {
+      "id": "visit.verb",
+      "term": "odwiedzać / odwiedzić",
+      "example": "W sobotę odwiedzamy przyjaciół."
+    },
+    {
+      "id": "ask.verb",
+      "term": "pytać / zapytać",
+      "example": "Zapytaj nauczyciela."
+    },
+    {
+      "id": "soon.adverb",
+      "term": "zaraz",
+      "example": "Zaraz wracam."
+    },
+    {
+      "id": "call.verb",
+      "term": "dzwonić / zadzwonić",
+      "example": "Zadzwoń do mnie wieczorem."
+    },
+    {
+      "id": "wine.noun",
+      "term": "wino",
+      "example": "Lubisz czerwone wino?"
+    },
+    {
+      "id": "moon.noun",
+      "term": "księżyc",
+      "example": "Księżyc świeci w nocy."
+    },
+    {
+      "id": "nose.noun",
+      "term": "nos",
+      "example": "Dziecko ma czerwony nos."
+    },
+    {
+      "id": "start.verb",
+      "term": "zaczynać / zacząć",
+      "example": "Film zaczyna się o ósmej."
+    },
+    {
+      "id": "guitar.noun",
+      "term": "gitara",
+      "example": "Mój brat gra na gitarze."
+    },
+    {
+      "id": "waiter.noun",
+      "term": "kelner",
+      "example": "Kelner przynosi menu."
+    },
+    {
+      "id": "wardrobe.noun",
+      "term": "szafa",
+      "example": "Ubrania są w szafie."
+    },
+    {
+      "id": "clock.noun",
+      "term": "zegar",
+      "example": "Zegar wisi na ścianie."
+    },
+    {
+      "id": "bridge.noun",
+      "term": "most",
+      "example": "Idziemy przez most."
+    },
+    {
+      "id": "jumper.noun",
+      "term": "sweter",
+      "example": "Babcia zrobiła mi sweter na drutach."
+    },
+    {
+      "id": "aunt.noun",
+      "term": "ciocia",
+      "example": "Moja ciocia mieszka w Berlinie."
+    },
+    {
+      "id": "sit.verb",
+      "term": "siedzieć",
+      "example": "Siedzę w ogrodzie."
+    },
+    {
+      "id": "pasta.noun",
+      "term": "makaron",
+      "example": "Dzieci lubią makaron."
+    },
+    {
+      "id": "without.preposition",
+      "term": "bez",
+      "example": "Piję kawę bez cukru."
+    },
+    {
+      "id": "half.numeral",
+      "term": "pół",
+      "example": "Daj mi pół jabłka."
+    },
+    {
+      "id": "grass.noun",
+      "term": "trawa",
+      "example": "Dzieci siedzą na trawie."
+    },
+    {
+      "id": "ambulance.noun",
+      "term": "karetka",
+      "example": "Zadzwoń po karetkę!"
+    },
+    {
+      "id": "of_course.phrase",
+      "term": "oczywiście",
+      "example": "Oczywiście, że ci pomogę."
+    },
+    {
+      "id": "theatre.noun",
+      "term": "teatr",
+      "example": "Lubię chodzić do teatru."
+    },
+    {
+      "id": "class.noun",
+      "term": "klasa",
+      "example": "W mojej klasie jest dwudziestu uczniów."
+    },
+    {
+      "id": "wall.noun",
+      "term": "ściana",
+      "example": "Ściany są białe."
+    },
+    {
+      "id": "village.noun",
+      "term": "wieś",
+      "example": "To mała wieś."
+    },
+    {
+      "id": "hat.noun",
+      "term": "czapka",
+      "example": "Zimą noszę czapkę."
+    },
+    {
+      "id": "uncle.noun",
+      "term": "wujek",
+      "example": "Mój wujek ma duży samochód."
+    },
+    {
+      "id": "ice_cream.noun",
+      "term": "lody",
+      "example": "Latem jemy lody."
+    },
+    {
+      "id": "thousand.numeral",
+      "term": "tysiąc",
+      "example": "Mój dziadek ma tysiąc książek."
+    },
+    {
+      "id": "maybe.adverb",
+      "term": "może",
+      "example": "Może jutro będzie słońce."
     }
   ]
 }

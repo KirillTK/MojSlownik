@@ -2,30 +2,23 @@
   "version": 1,
   "concepts": [
     {
-      "id": "good.adjective",
+      "id": "hello.phrase",
       "level": "A1",
-      "topic": "other",
-      "pos": "adjective",
+      "topic": "basics",
+      "pos": "phrase",
       "rank": 10
     },
     {
-      "id": "thanks.phrase",
+      "id": "one.numeral",
       "level": "A1",
-      "topic": "other",
-      "pos": "phrase",
-      "rank": 15
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 20
     },
     {
       "id": "water.noun",
       "level": "A1",
       "topic": "food",
-      "pos": "noun",
-      "rank": 20
-    },
-    {
-      "id": "house.noun",
-      "level": "A1",
-      "topic": "home",
       "pos": "noun",
       "rank": 30
     },
@@ -37,158 +30,2713 @@
       "rank": 40
     },
     {
-      "id": "eat.verb",
+      "id": "city.noun",
       "level": "A1",
-      "topic": "food",
-      "pos": "verb",
+      "topic": "travel",
+      "pos": "noun",
       "rank": 50
+    },
+    {
+      "id": "shop.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 60
+    },
+    {
+      "id": "house.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 70
+    },
+    {
+      "id": "thanks.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 80
+    },
+    {
+      "id": "film.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 90
     },
     {
       "id": "work.noun",
       "level": "A1",
       "topic": "work",
       "pos": "noun",
-      "rank": 60
-    },
-    {
-      "id": "child.noun",
-      "level": "A1",
-      "topic": "people",
-      "pos": "noun",
-      "rank": 70
-    },
-    {
-      "id": "city.noun",
-      "level": "A1",
-      "topic": "travel",
-      "pos": "noun",
-      "rank": 80
-    },
-    {
-      "id": "bread.noun",
-      "level": "A1",
-      "topic": "food",
-      "pos": "noun",
-      "rank": 90
-    },
-    {
-      "id": "friend.noun",
-      "level": "A1",
-      "topic": "people",
-      "pos": "noun",
       "rank": 100
-    },
-    {
-      "id": "book.noun",
-      "level": "A1",
-      "topic": "work",
-      "pos": "noun",
-      "rank": 110
-    },
-    {
-      "id": "street.noun",
-      "level": "A1",
-      "topic": "travel",
-      "pos": "noun",
-      "rank": 120
-    },
-    {
-      "id": "father.noun",
-      "level": "A1",
-      "topic": "people",
-      "pos": "noun",
-      "rank": 130
-    },
-    {
-      "id": "room.noun",
-      "level": "A1",
-      "topic": "home",
-      "pos": "noun",
-      "rank": 140
-    },
-    {
-      "id": "dog.noun",
-      "level": "A1",
-      "topic": "nature",
-      "pos": "noun",
-      "rank": 150
-    },
-    {
-      "id": "cat.noun",
-      "level": "A1",
-      "topic": "nature",
-      "pos": "noun",
-      "rank": 160
-    },
-    {
-      "id": "sun.noun",
-      "level": "A1",
-      "topic": "nature",
-      "pos": "noun",
-      "rank": 170
-    },
-    {
-      "id": "table.noun",
-      "level": "A1",
-      "topic": "home",
-      "pos": "noun",
-      "rank": 180
-    },
-    {
-      "id": "window.noun",
-      "level": "A1",
-      "topic": "home",
-      "pos": "noun",
-      "rank": 190
-    },
-    {
-      "id": "train.noun",
-      "level": "A1",
-      "topic": "travel",
-      "pos": "noun",
-      "rank": 200
-    },
-    {
-      "id": "coffee.noun",
-      "level": "A1",
-      "topic": "food",
-      "pos": "noun",
-      "rank": 210
-    },
-    {
-      "id": "milk.noun",
-      "level": "A1",
-      "topic": "food",
-      "pos": "noun",
-      "rank": 220
-    },
-    {
-      "id": "apple.noun",
-      "level": "A1",
-      "topic": "food",
-      "pos": "noun",
-      "rank": 230
-    },
-    {
-      "id": "kitchen.noun",
-      "level": "A1",
-      "topic": "home",
-      "pos": "noun",
-      "rank": 240
-    },
-    {
-      "id": "ticket.noun",
-      "level": "A1",
-      "topic": "travel",
-      "pos": "noun",
-      "rank": 250
     },
     {
       "id": "doctor.noun",
       "level": "A1",
       "topic": "health",
       "pos": "noun",
+      "rank": 110
+    },
+    {
+      "id": "dog.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 120
+    },
+    {
+      "id": "two.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 130
+    },
+    {
+      "id": "please.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 140
+    },
+    {
+      "id": "eat.verb",
+      "level": "A1",
+      "topic": "food",
+      "pos": "verb",
+      "rank": 150
+    },
+    {
+      "id": "yes.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 160
+    },
+    {
+      "id": "father.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 170
+    },
+    {
+      "id": "today.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 180
+    },
+    {
+      "id": "street.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 190
+    },
+    {
+      "id": "buy.verb",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "verb",
+      "rank": 200
+    },
+    {
+      "id": "room.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 210
+    },
+    {
+      "id": "no.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 220
+    },
+    {
+      "id": "music.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 230
+    },
+    {
+      "id": "work.verb",
+      "level": "A1",
+      "topic": "work",
+      "pos": "verb",
+      "rank": 240
+    },
+    {
+      "id": "head.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 250
+    },
+    {
+      "id": "cat.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
       "rank": 260
+    },
+    {
+      "id": "drink.verb",
+      "level": "A1",
+      "topic": "food",
+      "pos": "verb",
+      "rank": 270
+    },
+    {
+      "id": "good.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 280
+    },
+    {
+      "id": "day.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 290
+    },
+    {
+      "id": "i.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 300
+    },
+    {
+      "id": "child.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 310
+    },
+    {
+      "id": "car.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 320
+    },
+    {
+      "id": "how_much.adverb",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adverb",
+      "rank": 330
+    },
+    {
+      "id": "flat.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 340
+    },
+    {
+      "id": "three.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 350
+    },
+    {
+      "id": "bread.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 360
+    },
+    {
+      "id": "be.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 370
+    },
+    {
+      "id": "play.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 380
+    },
+    {
+      "id": "school.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 390
+    },
+    {
+      "id": "ill.adjective",
+      "level": "A1",
+      "topic": "health",
+      "pos": "adjective",
+      "rank": 400
+    },
+    {
+      "id": "weather.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 410
+    },
+    {
+      "id": "have.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 420
+    },
+    {
+      "id": "tomorrow.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 430
+    },
+    {
+      "id": "friend.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 440
+    },
+    {
+      "id": "bus.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 450
+    },
+    {
+      "id": "money.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 460
+    },
+    {
+      "id": "excuse_me.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 470
+    },
+    {
+      "id": "coffee.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 480
+    },
+    {
+      "id": "table.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 490
+    },
+    {
+      "id": "you.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 500
+    },
+    {
+      "id": "read.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 510
+    },
+    {
+      "id": "book.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 520
+    },
+    {
+      "id": "now.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 530
+    },
+    {
+      "id": "hospital.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 540
+    },
+    {
+      "id": "what.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 550
+    },
+    {
+      "id": "tea.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 560
+    },
+    {
+      "id": "family.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 570
+    },
+    {
+      "id": "sun.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 580
+    },
+    {
+      "id": "four.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 590
+    },
+    {
+      "id": "train.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 600
+    },
+    {
+      "id": "cost.verb",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "verb",
+      "rank": 610
+    },
+    {
+      "id": "good_morning.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 620
+    },
+    {
+      "id": "door.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 630
+    },
+    {
+      "id": "goodbye.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 640
+    },
+    {
+      "id": "cinema.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 650
+    },
+    {
+      "id": "learn.verb",
+      "level": "A1",
+      "topic": "work",
+      "pos": "verb",
+      "rank": 660
+    },
+    {
+      "id": "time.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 670
+    },
+    {
+      "id": "milk.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 680
+    },
+    {
+      "id": "name.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 690
+    },
+    {
+      "id": "want.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 700
+    },
+    {
+      "id": "feel.verb",
+      "level": "A1",
+      "topic": "health",
+      "pos": "verb",
+      "rank": 710
+    },
+    {
+      "id": "ticket.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 720
+    },
+    {
+      "id": "pay.verb",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "verb",
+      "rank": 730
+    },
+    {
+      "id": "rain.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 740
+    },
+    {
+      "id": "yesterday.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 750
+    },
+    {
+      "id": "can.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 760
+    },
+    {
+      "id": "window.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 770
+    },
+    {
+      "id": "breakfast.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 780
+    },
+    {
+      "id": "where.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 790
+    },
+    {
+      "id": "park.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 800
+    },
+    {
+      "id": "teacher.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 810
+    },
+    {
+      "id": "man.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 820
+    },
+    {
+      "id": "five.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 830
+    },
+    {
+      "id": "he.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 840
+    },
+    {
+      "id": "station.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 850
+    },
+    {
+      "id": "clothes.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 860
+    },
+    {
+      "id": "hand.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 870
+    },
+    {
+      "id": "apple.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 880
+    },
+    {
+      "id": "she.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 890
+    },
+    {
+      "id": "cold.adjective",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "adjective",
+      "rank": 900
+    },
+    {
+      "id": "week.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 910
+    },
+    {
+      "id": "kitchen.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 920
+    },
+    {
+      "id": "go.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 930
+    },
+    {
+      "id": "sport.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 940
+    },
+    {
+      "id": "student.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 950
+    },
+    {
+      "id": "woman.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 960
+    },
+    {
+      "id": "hour.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 970
+    },
+    {
+      "id": "meat.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 980
+    },
+    {
+      "id": "go_by_transport.verb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "verb",
+      "rank": 990
+    },
+    {
+      "id": "expensive.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 1000
+    },
+    {
+      "id": "do.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1010
+    },
+    {
+      "id": "pharmacy.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 1020
+    },
+    {
+      "id": "know.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1030
+    },
+    {
+      "id": "bed.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 1040
+    },
+    {
+      "id": "six.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 1050
+    },
+    {
+      "id": "warm.adjective",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "adjective",
+      "rank": 1060
+    },
+    {
+      "id": "brother.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1070
+    },
+    {
+      "id": "lunch.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1080
+    },
+    {
+      "id": "like.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1090
+    },
+    {
+      "id": "watch.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 1100
+    },
+    {
+      "id": "write.verb",
+      "level": "A1",
+      "topic": "work",
+      "pos": "verb",
+      "rank": 1110
+    },
+    {
+      "id": "hotel.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 1120
+    },
+    {
+      "id": "cheap.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 1130
+    },
+    {
+      "id": "morning.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1140
+    },
+    {
+      "id": "big.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 1150
+    },
+    {
+      "id": "hurt.verb",
+      "level": "A1",
+      "topic": "health",
+      "pos": "verb",
+      "rank": 1160
+    },
+    {
+      "id": "small.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 1170
+    },
+    {
+      "id": "egg.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1180
+    },
+    {
+      "id": "sleep.verb",
+      "level": "A1",
+      "topic": "home",
+      "pos": "verb",
+      "rank": 1190
+    },
+    {
+      "id": "sister.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1200
+    },
+    {
+      "id": "evening.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1210
+    },
+    {
+      "id": "snow.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 1220
+    },
+    {
+      "id": "and.conjunction",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "conjunction",
+      "rank": 1230
+    },
+    {
+      "id": "listen.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 1240
+    },
+    {
+      "id": "word.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1250
+    },
+    {
+      "id": "left.adverb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "adverb",
+      "rank": 1260
+    },
+    {
+      "id": "colour.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 1270
+    },
+    {
+      "id": "we.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 1280
+    },
+    {
+      "id": "fish.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1290
+    },
+    {
+      "id": "seven.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 1300
+    },
+    {
+      "id": "person.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1310
+    },
+    {
+      "id": "chair.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 1320
+    },
+    {
+      "id": "who.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 1330
+    },
+    {
+      "id": "medicine.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 1340
+    },
+    {
+      "id": "monday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1350
+    },
+    {
+      "id": "right.adverb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "adverb",
+      "rank": 1360
+    },
+    {
+      "id": "red.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 1370
+    },
+    {
+      "id": "understand.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1380
+    },
+    {
+      "id": "walk.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 1390
+    },
+    {
+      "id": "question.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1400
+    },
+    {
+      "id": "tree.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 1410
+    },
+    {
+      "id": "dinner.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1420
+    },
+    {
+      "id": "very.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 1430
+    },
+    {
+      "id": "minute.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1440
+    },
+    {
+      "id": "people.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1450
+    },
+    {
+      "id": "phone.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 1460
+    },
+    {
+      "id": "new.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 1470
+    },
+    {
+      "id": "tired.adjective",
+      "level": "A1",
+      "topic": "health",
+      "pos": "adjective",
+      "rank": 1480
+    },
+    {
+      "id": "cheese.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1490
+    },
+    {
+      "id": "plane.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 1500
+    },
+    {
+      "id": "price.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 1510
+    },
+    {
+      "id": "bad.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 1520
+    },
+    {
+      "id": "football.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 1530
+    },
+    {
+      "id": "office.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1540
+    },
+    {
+      "id": "eight.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 1550
+    },
+    {
+      "id": "hot.adjective",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "adjective",
+      "rank": 1560
+    },
+    {
+      "id": "they.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 1570
+    },
+    {
+      "id": "son.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1580
+    },
+    {
+      "id": "juice.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1590
+    },
+    {
+      "id": "always.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 1600
+    },
+    {
+      "id": "key.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 1610
+    },
+    {
+      "id": "how.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 1620
+    },
+    {
+      "id": "straight_on.adverb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "adverb",
+      "rank": 1630
+    },
+    {
+      "id": "shoes.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 1640
+    },
+    {
+      "id": "leg.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 1650
+    },
+    {
+      "id": "my.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 1660
+    },
+    {
+      "id": "birthday.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 1670
+    },
+    {
+      "id": "language.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1680
+    },
+    {
+      "id": "night.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1690
+    },
+    {
+      "id": "cook.verb",
+      "level": "A1",
+      "topic": "food",
+      "pos": "verb",
+      "rank": 1700
+    },
+    {
+      "id": "daughter.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1710
+    },
+    {
+      "id": "sea.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 1720
+    },
+    {
+      "id": "speak.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1730
+    },
+    {
+      "id": "bathroom.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 1740
+    },
+    {
+      "id": "tuesday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1750
+    },
+    {
+      "id": "far.adverb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "adverb",
+      "rank": 1760
+    },
+    {
+      "id": "white.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 1770
+    },
+    {
+      "id": "live.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1780
+    },
+    {
+      "id": "eye.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 1790
+    },
+    {
+      "id": "hungry.adjective",
+      "level": "A1",
+      "topic": "food",
+      "pos": "adjective",
+      "rank": 1800
+    },
+    {
+      "id": "need.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 1810
+    },
+    {
+      "id": "swim.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 1820
+    },
+    {
+      "id": "lesson.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1830
+    },
+    {
+      "id": "parents.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1840
+    },
+    {
+      "id": "nine.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 1850
+    },
+    {
+      "id": "old.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 1860
+    },
+    {
+      "id": "flower.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 1870
+    },
+    {
+      "id": "open.verb",
+      "level": "A1",
+      "topic": "home",
+      "pos": "verb",
+      "rank": 1880
+    },
+    {
+      "id": "near.adverb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "adverb",
+      "rank": 1890
+    },
+    {
+      "id": "black.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 1900
+    },
+    {
+      "id": "soup.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 1910
+    },
+    {
+      "id": "but.conjunction",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "conjunction",
+      "rank": 1920
+    },
+    {
+      "id": "year.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 1930
+    },
+    {
+      "id": "here.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 1940
+    },
+    {
+      "id": "husband.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 1950
+    },
+    {
+      "id": "song.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 1960
+    },
+    {
+      "id": "answer.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 1970
+    },
+    {
+      "id": "healthy.adjective",
+      "level": "A1",
+      "topic": "health",
+      "pos": "adjective",
+      "rank": 1980
+    },
+    {
+      "id": "often.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 1990
+    },
+    {
+      "id": "see.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2000
+    },
+    {
+      "id": "vegetables.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2010
+    },
+    {
+      "id": "stop.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2020
+    },
+    {
+      "id": "card.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 2030
+    },
+    {
+      "id": "close.verb",
+      "level": "A1",
+      "topic": "home",
+      "pos": "verb",
+      "rank": 2040
+    },
+    {
+      "id": "wind.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2050
+    },
+    {
+      "id": "good_evening.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 2060
+    },
+    {
+      "id": "wednesday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2070
+    },
+    {
+      "id": "wife.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 2080
+    },
+    {
+      "id": "when.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2090
+    },
+    {
+      "id": "game.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 2100
+    },
+    {
+      "id": "computer.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2110
+    },
+    {
+      "id": "fruit.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2120
+    },
+    {
+      "id": "tooth.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 2130
+    },
+    {
+      "id": "give.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2140
+    },
+    {
+      "id": "ten.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 2150
+    },
+    {
+      "id": "airport.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2160
+    },
+    {
+      "id": "supermarket.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 2170
+    },
+    {
+      "id": "living_room.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 2180
+    },
+    {
+      "id": "much.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2190
+    },
+    {
+      "id": "animal.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2200
+    },
+    {
+      "id": "boy.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 2210
+    },
+    {
+      "id": "tasty.adjective",
+      "level": "A1",
+      "topic": "food",
+      "pos": "adjective",
+      "rank": 2220
+    },
+    {
+      "id": "month.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2230
+    },
+    {
+      "id": "in.preposition",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "preposition",
+      "rank": 2240
+    },
+    {
+      "id": "present.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 2250
+    },
+    {
+      "id": "university.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2260
+    },
+    {
+      "id": "cold.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 2270
+    },
+    {
+      "id": "way.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2280
+    },
+    {
+      "id": "jacket.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 2290
+    },
+    {
+      "id": "with.preposition",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "preposition",
+      "rank": 2300
+    },
+    {
+      "id": "wash.verb",
+      "level": "A1",
+      "topic": "home",
+      "pos": "verb",
+      "rank": 2310
+    },
+    {
+      "id": "thursday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2320
+    },
+    {
+      "id": "sugar.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2330
+    },
+    {
+      "id": "girl.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 2340
+    },
+    {
+      "id": "come.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2350
+    },
+    {
+      "id": "forest.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2360
+    },
+    {
+      "id": "late.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 2370
+    },
+    {
+      "id": "good_night.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 2380
+    },
+    {
+      "id": "sing.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 2390
+    },
+    {
+      "id": "exam.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2400
+    },
+    {
+      "id": "holiday.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2410
+    },
+    {
+      "id": "blue.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 2420
+    },
+    {
+      "id": "salt.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2430
+    },
+    {
+      "id": "fever.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 2440
+    },
+    {
+      "id": "must.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2450
+    },
+    {
+      "id": "garden.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 2460
+    },
+    {
+      "id": "meet.verb",
+      "level": "A1",
+      "topic": "people",
+      "pos": "verb",
+      "rank": 2470
+    },
+    {
+      "id": "friday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2480
+    },
+    {
+      "id": "beautiful.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 2490
+    },
+    {
+      "id": "butter.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2500
+    },
+    {
+      "id": "mountain.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2510
+    },
+    {
+      "id": "there.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2520
+    },
+    {
+      "id": "photo.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 2530
+    },
+    {
+      "id": "pen.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2540
+    },
+    {
+      "id": "early.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 2550
+    },
+    {
+      "id": "travel.verb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "verb",
+      "rank": 2560
+    },
+    {
+      "id": "trousers.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 2570
+    },
+    {
+      "id": "stomach.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 2580
+    },
+    {
+      "id": "why.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2590
+    },
+    {
+      "id": "television.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 2600
+    },
+    {
+      "id": "nice.adjective",
+      "level": "A1",
+      "topic": "people",
+      "pos": "adjective",
+      "rank": 2610
+    },
+    {
+      "id": "saturday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2620
+    },
+    {
+      "id": "potato.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2630
+    },
+    {
+      "id": "love.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2640
+    },
+    {
+      "id": "country.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2650
+    },
+    {
+      "id": "wear.verb",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "verb",
+      "rank": 2660
+    },
+    {
+      "id": "this.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 2670
+    },
+    {
+      "id": "dance.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 2680
+    },
+    {
+      "id": "notebook.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2690
+    },
+    {
+      "id": "river.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2700
+    },
+    {
+      "id": "twenty.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 2710
+    },
+    {
+      "id": "grandmother.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 2720
+    },
+    {
+      "id": "fridge.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 2730
+    },
+    {
+      "id": "rice.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2740
+    },
+    {
+      "id": "take.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2750
+    },
+    {
+      "id": "rest.verb",
+      "level": "A1",
+      "topic": "health",
+      "pos": "verb",
+      "rank": 2760
+    },
+    {
+      "id": "well.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2770
+    },
+    {
+      "id": "sunday.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2780
+    },
+    {
+      "id": "passport.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2790
+    },
+    {
+      "id": "green.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 2800
+    },
+    {
+      "id": "too.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 2810
+    },
+    {
+      "id": "party.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 2820
+    },
+    {
+      "id": "boss.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2830
+    },
+    {
+      "id": "chicken.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2840
+    },
+    {
+      "id": "grandfather.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 2850
+    },
+    {
+      "id": "bird.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 2860
+    },
+    {
+      "id": "never.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 2870
+    },
+    {
+      "id": "clean.verb",
+      "level": "A1",
+      "topic": "home",
+      "pos": "verb",
+      "rank": 2880
+    },
+    {
+      "id": "or.conjunction",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "conjunction",
+      "rank": 2890
+    },
+    {
+      "id": "pain.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 2900
+    },
+    {
+      "id": "on.preposition",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "preposition",
+      "rank": 2910
+    },
+    {
+      "id": "weekend.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 2920
+    },
+    {
+      "id": "restaurant.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 2930
+    },
+    {
+      "id": "taxi.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 2940
+    },
+    {
+      "id": "dress.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 2950
+    },
+    {
+      "id": "young.adjective",
+      "level": "A1",
+      "topic": "people",
+      "pos": "adjective",
+      "rank": 2960
+    },
+    {
+      "id": "say.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 2970
+    },
+    {
+      "id": "run.verb",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "verb",
+      "rank": 2980
+    },
+    {
+      "id": "colleague.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 2990
+    },
+    {
+      "id": "address.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3000
+    },
+    {
+      "id": "hundred.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 3010
+    },
+    {
+      "id": "sky.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3020
+    },
+    {
+      "id": "help.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3030
+    },
+    {
+      "id": "cup.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3040
+    },
+    {
+      "id": "dentist.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3050
+    },
+    {
+      "id": "centre.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3060
+    },
+    {
+      "id": "bag.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3070
+    },
+    {
+      "id": "think.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3080
+    },
+    {
+      "id": "summer.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 3090
+    },
+    {
+      "id": "happy.adjective",
+      "level": "A1",
+      "topic": "people",
+      "pos": "adjective",
+      "rank": 3100
+    },
+    {
+      "id": "little.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 3110
+    },
+    {
+      "id": "hobby.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3120
+    },
+    {
+      "id": "company.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 3130
+    },
+    {
+      "id": "cake.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3140
+    },
+    {
+      "id": "floor.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3150
+    },
+    {
+      "id": "everything.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 3160
+    },
+    {
+      "id": "winter.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 3170
+    },
+    {
+      "id": "lake.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3180
+    },
+    {
+      "id": "fly.verb",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "verb",
+      "rank": 3190
+    },
+    {
+      "id": "shirt.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3200
+    },
+    {
+      "id": "body.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3210
+    },
+    {
+      "id": "nothing.pronoun",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "pronoun",
+      "rank": 3220
+    },
+    {
+      "id": "sad.adjective",
+      "level": "A1",
+      "topic": "people",
+      "pos": "adjective",
+      "rank": 3230
+    },
+    {
+      "id": "tomato.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3240
+    },
+    {
+      "id": "sometimes.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 3250
+    },
+    {
+      "id": "because.conjunction",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "conjunction",
+      "rank": 3260
+    },
+    {
+      "id": "concert.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3270
+    },
+    {
+      "id": "study.verb",
+      "level": "A1",
+      "topic": "work",
+      "pos": "verb",
+      "rank": 3280
+    },
+    {
+      "id": "sofa.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3290
+    },
+    {
+      "id": "wait.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3300
+    },
+    {
+      "id": "spring.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 3310
+    },
+    {
+      "id": "bike.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3320
+    },
+    {
+      "id": "yellow.adjective",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "adjective",
+      "rank": 3330
+    },
+    {
+      "id": "cloud.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3340
+    },
+    {
+      "id": "tall.adjective",
+      "level": "A1",
+      "topic": "people",
+      "pos": "adjective",
+      "rank": 3350
+    },
+    {
+      "id": "banana.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3360
+    },
+    {
+      "id": "easy.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 3370
+    },
+    {
+      "id": "heart.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3380
+    },
+    {
+      "id": "autumn.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 3390
+    },
+    {
+      "id": "difficult.adjective",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adjective",
+      "rank": 3400
+    },
+    {
+      "id": "museum.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3410
+    },
+    {
+      "id": "meeting.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 3420
+    },
+    {
+      "id": "shower.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3430
+    },
+    {
+      "id": "orange.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3440
+    },
+    {
+      "id": "know_person.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3450
+    },
+    {
+      "id": "map.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3460
+    },
+    {
+      "id": "size.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3470
+    },
+    {
+      "id": "neighbour.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 3480
+    },
+    {
+      "id": "later.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 3490
+    },
+    {
+      "id": "find.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3500
+    },
+    {
+      "id": "horse.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3510
+    },
+    {
+      "id": "mouth.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3520
+    },
+    {
+      "id": "look_for.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3530
+    },
+    {
+      "id": "ball.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3540
+    },
+    {
+      "id": "email.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 3550
+    },
+    {
+      "id": "beer.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3560
+    },
+    {
+      "id": "first.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 3570
+    },
+    {
+      "id": "lamp.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3580
+    },
+    {
+      "id": "suitcase.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3590
+    },
+    {
+      "id": "market.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3600
+    },
+    {
+      "id": "visit.verb",
+      "level": "A1",
+      "topic": "people",
+      "pos": "verb",
+      "rank": 3610
+    },
+    {
+      "id": "ask.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3620
+    },
+    {
+      "id": "soon.adverb",
+      "level": "A1",
+      "topic": "time",
+      "pos": "adverb",
+      "rank": 3630
+    },
+    {
+      "id": "call.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3640
+    },
+    {
+      "id": "wine.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3650
+    },
+    {
+      "id": "moon.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3660
+    },
+    {
+      "id": "nose.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3670
+    },
+    {
+      "id": "start.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3680
+    },
+    {
+      "id": "guitar.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3690
+    },
+    {
+      "id": "waiter.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 3700
+    },
+    {
+      "id": "wardrobe.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3710
+    },
+    {
+      "id": "clock.noun",
+      "level": "A1",
+      "topic": "time",
+      "pos": "noun",
+      "rank": 3720
+    },
+    {
+      "id": "bridge.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3730
+    },
+    {
+      "id": "jumper.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3740
+    },
+    {
+      "id": "aunt.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 3750
+    },
+    {
+      "id": "sit.verb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "verb",
+      "rank": 3760
+    },
+    {
+      "id": "pasta.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3770
+    },
+    {
+      "id": "without.preposition",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "preposition",
+      "rank": 3780
+    },
+    {
+      "id": "half.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 3790
+    },
+    {
+      "id": "grass.noun",
+      "level": "A1",
+      "topic": "nature",
+      "pos": "noun",
+      "rank": 3800
+    },
+    {
+      "id": "ambulance.noun",
+      "level": "A1",
+      "topic": "health",
+      "pos": "noun",
+      "rank": 3810
+    },
+    {
+      "id": "of_course.phrase",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "phrase",
+      "rank": 3820
+    },
+    {
+      "id": "theatre.noun",
+      "level": "A1",
+      "topic": "leisure",
+      "pos": "noun",
+      "rank": 3830
+    },
+    {
+      "id": "class.noun",
+      "level": "A1",
+      "topic": "work",
+      "pos": "noun",
+      "rank": 3840
+    },
+    {
+      "id": "wall.noun",
+      "level": "A1",
+      "topic": "home",
+      "pos": "noun",
+      "rank": 3850
+    },
+    {
+      "id": "village.noun",
+      "level": "A1",
+      "topic": "travel",
+      "pos": "noun",
+      "rank": 3860
+    },
+    {
+      "id": "hat.noun",
+      "level": "A1",
+      "topic": "shopping",
+      "pos": "noun",
+      "rank": 3870
+    },
+    {
+      "id": "uncle.noun",
+      "level": "A1",
+      "topic": "people",
+      "pos": "noun",
+      "rank": 3880
+    },
+    {
+      "id": "ice_cream.noun",
+      "level": "A1",
+      "topic": "food",
+      "pos": "noun",
+      "rank": 3890
+    },
+    {
+      "id": "thousand.numeral",
+      "level": "A1",
+      "topic": "time",
+      "pos": "numeral",
+      "rank": 3900
+    },
+    {
+      "id": "maybe.adverb",
+      "level": "A1",
+      "topic": "basics",
+      "pos": "adverb",
+      "rank": 3910
     }
   ]
 }

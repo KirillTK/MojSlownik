@@ -1320,6 +1320,22 @@
       },
       "comment" : "Completion button of a set session"
     },
+    "Basics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основы"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -2803,6 +2819,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свободная практика"
+          }
+        }
+      }
+    },
+    "Free time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободное время"
           }
         }
       }
@@ -5073,6 +5105,22 @@
         }
       }
     },
+    "Shopping & clothes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping & clothes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупки и одежда"
+          }
+        }
+      }
+    },
     "Show all words" : {
       "localizations" : {
         "en" : {
@@ -5837,6 +5885,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Три дня подряд"
+          }
+        }
+      }
+    },
+    "Time & numbers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time & numbers"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время и числа"
           }
         }
       }

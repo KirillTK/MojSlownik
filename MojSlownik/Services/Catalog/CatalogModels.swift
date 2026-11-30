@@ -119,11 +119,15 @@ extension WordCategory {
     /// SF Symbol of the topic (outline, monochrome).
     var catalogSymbol: String {
         switch self {
+        case .basics: "textformat.abc"
+        case .time: "clock"
         case .food: "fork.knife"
         case .home: "house"
         case .travel: "airplane"
         case .nature: "leaf"
         case .people: "person.2"
+        case .shopping: "bag"
+        case .leisure: "figure.run"
         case .work: "briefcase"
         case .health: "cross.case"
         case .other: "square.grid.2x2"

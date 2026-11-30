@@ -9,7 +9,7 @@ set -euo pipefail
 # Keep in sync with Services/Catalog/CatalogModels.swift and WordCategory.stableID
 # (CatalogScriptSyncTests compares these lines with the Swift enums).
 LEVELS="A1 A2"
-TOPICS="food home travel nature people work health other"
+TOPICS="basics time food home travel nature people shopping leisure work health other"
 POS="noun verb adjective adverb pronoun numeral preposition conjunction phrase other"
 TERM_LANGUAGES="pl de en"
 GLOSS_LANGUAGES="ru uk en"
