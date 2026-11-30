@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import MojSlownik
 
@@ -49,5 +50,41 @@ final class DailyPlanTests: XCTestCase {
         early.uuid = UUID(uuidString: "00000000-0000-0000-0000-000000000009")
         let sorted = DailyPlan.oldestFirst([late, tieB, early, tieA])
         XCTAssertEqual(sorted.map(\.polish), ["c", "d", "b", "a"])
+    }
+
+    // MARK: Guided session review cap
+
+    private func due(_ name: String, daysOverdue: Double, created: Double = 0) -> Word {
+        let base = Date(timeIntervalSince1970: 1_700_000_000)
+        let word = Word(russian: name, polish: name, side: .term, createdAt: base.addingTimeInterval(created))
+        word.repetitions = 2
+        word.dueDate = base.addingTimeInterval(-daysOverdue * 86_400)
+        return word
+    }
+
+    func testSessionReviewLimitIsTheGoalOrTheDefault() {
+        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: nil), 10)
+        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 5), 5)
+        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 20), 20)
+        XCTAssertEqual(DailyPlan.sessionReviewLimit(goalMinutes: 7), 10, "an unknown value uses the default")
+    }
+
+    func testReviewBatchTakesPendingFirstThenTheMostOverdue() {
+        let a = due("a", daysOverdue: 1)
+        let b = due("b", daysOverdue: 9)
+        let c = due("c", daysOverdue: 5)
+        let d = due("d", daysOverdue: 2)
+        let batch = DailyPlan.reviewBatch([a, b, c, d], pendingIDs: [d.persistentModelID], limit: 3)
+        XCTAssertEqual(batch.map(\.polish), ["d", "b", "c"])
+    }
+
+    func testReviewBatchBreaksTiesByCreatedAtAndHandlesTheLimits() {
+        let newer = due("newer", daysOverdue: 3, created: 60)
+        let older = due("older", daysOverdue: 3, created: 0)
+        XCTAssertEqual(DailyPlan.reviewBatch([newer, older], pendingIDs: [], limit: 1).map(\.polish), ["older"])
+        XCTAssertTrue(DailyPlan.reviewBatch([newer, older], pendingIDs: [], limit: 0).isEmpty)
+        XCTAssertTrue(DailyPlan.reviewBatch([newer, older], pendingIDs: [], limit: -2).isEmpty)
+        XCTAssertEqual(DailyPlan.reviewBatch([newer, older], pendingIDs: [], limit: 9).map(\.polish),
+                       ["older", "newer"])
     }
 }

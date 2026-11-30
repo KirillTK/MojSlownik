@@ -121,6 +121,23 @@ final class CatalogFlowTests: E2ETestCase {
         waitForIntro(containing: "woda")
     }
 
+    /// Known on the very last card: the guided session waits for the undo banner instead of moving
+    /// on, and Undo brings the card back.
+    @MainActor
+    func testIKnowItOnTheLastCardStaysUndoable() {
+        launch(.guidedCatalog, catalog: .sample, undoSeconds: Self.catalogUndoSeconds)
+        waitForToday()
+        tap("practiceStartButton")
+        waitForIntro(containing: "woda")
+        tap("catalogKnownButton")
+        XCTAssertTrue(element("catalogUndoBanner").waitForExistence(timeout: Self.defaultTimeout),
+                      "the undo banner appears")
+        XCTAssertFalse(element("quizPrompt").exists, "the session did not move on while the banner is up")
+        XCTAssertFalse(element("guidedDone").exists, "the session did not finish while the banner is up")
+        tap("catalogUndoButton")
+        waitForIntro(containing: "woda")
+    }
+
     @MainActor
     func testIKnowItCommitsWhenLeavingTheSession() {
         launch(.catalogStart, catalog: .sample, undoSeconds: Self.catalogUndoSeconds)

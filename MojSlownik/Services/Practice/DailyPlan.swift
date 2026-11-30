@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// The daily study plan: a daily new-word goal, never a cap. Pure rules; stores supply the counts.
 enum DailyPlan {
@@ -18,6 +19,23 @@ enum DailyPlan {
     static func newWordGoal(minutes: Int?) -> Int? {
         guard let minutes, isAllowed(minutes) else { return nil }
         return minutes
+    }
+
+    /// The most reviews one guided Today session takes: the daily goal (the default without a plan).
+    static func sessionReviewLimit(goalMinutes: Int?) -> Int {
+        newWordGoal(minutes: goalMinutes) ?? defaultMinutes
+    }
+
+    /// A capped batch of reviews: pending words first (input order), then the most overdue
+    /// (`dueDate` ascending, oldest created first on ties).
+    static func reviewBatch(_ reviews: [Word], pendingIDs: [PersistentIdentifier], limit: Int) -> [Word] {
+        // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
+        let pending = reviews.filter { pendingIDs.contains($0.persistentModelID) }
+        let others = reviews.filter { !pendingIDs.contains($0.persistentModelID) }.sorted {
+            if $0.dueDate != $1.dueDate { return $0.dueDate < $1.dueDate }
+            return isOlder($0, than: $1)
+        }
+        return Array((pending + others).prefix(max(0, limit)))
     }
 
     static func isNew(_ word: Word) -> Bool {
@@ -73,9 +91,11 @@ enum DailyPlan {
 
     /// Oldest first by `(createdAt, uuid)`.
     static func oldestFirst(_ words: [Word]) -> [Word] {
-        words.sorted {
-            if $0.createdAt != $1.createdAt { return $0.createdAt < $1.createdAt }
-            return ($0.uuid?.uuidString ?? "") < ($1.uuid?.uuidString ?? "")
-        }
+        words.sorted(by: isOlder)
+    }
+
+    private static func isOlder(_ lhs: Word, than rhs: Word) -> Bool {
+        if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
+        return (lhs.uuid?.uuidString ?? "") < (rhs.uuid?.uuidString ?? "")
     }
 }

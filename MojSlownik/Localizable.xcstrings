@@ -120,59 +120,6 @@
       },
       "comment" : "A bare number"
     },
-    "%lld d" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld дн."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld дн."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld дн."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld дн."
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Grade button caption: next review in days"
-    },
     "%lld folders" : {
       "comment" : "Folder count",
       "localizations" : {
@@ -2528,6 +2475,23 @@
         }
       }
     },
+    "Finishing the cards" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finishing the cards"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершаем карточки"
+          }
+        }
+      },
+      "comment" : "Accessibility label of the spinner shown while the last undo banner is up"
+    },
     "First word" : {
       "localizations" : {
         "en" : {
@@ -2623,6 +2587,23 @@
           }
         }
       }
+    },
+    "Flashcards, then a quiz, spelling and listening with the same words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flashcards, then a quiz, spelling and listening with the same words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточки, потом викторина, написание и «На слух» с теми же словами"
+          }
+        }
+      },
+      "comment" : "Accessibility hint of the Today start button"
     },
     "Flawless" : {
       "localizations" : {
@@ -3459,6 +3440,23 @@
         }
       }
     },
+    "Listening: %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening: %1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На слух: %1$lld из %2$lld"
+          }
+        }
+      },
+      "comment" : "Guided session summary: listening score"
+    },
     "Loading dictionary…" : {
       "localizations" : {
         "en" : {
@@ -3732,112 +3730,6 @@
         }
       }
     },
-    "Next review in %lld days" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Next review in %lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Next review in %lld days"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld день"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld дня"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld дней"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld дня"
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Accessibility value of a grade button"
-    },
-    "Next review in %lld minutes" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Next review in %lld minute"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Next review in %lld minutes"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld минуту"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld минуты"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld минут"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Следующий показ через %lld минуты"
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Accessibility value of a grade button"
-    },
     "No email" : {
       "localizations" : {
         "en" : {
@@ -4063,22 +3955,6 @@
         }
       },
       "comment" : "Dictionary empty state action: selects the Today tab"
-    },
-    "Open flashcards for review" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open flashcards for review"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть карточки для повторения"
-          }
-        }
-      }
     },
     "Open the set" : {
       "localizations" : {
@@ -4469,6 +4345,23 @@
           }
         }
       }
+    },
+    "Quiz: %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiz: %1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Викторина: %1$lld из %2$lld"
+          }
+        }
+      },
+      "comment" : "Guided session summary: quiz score"
     },
     "Recall the translation" : {
       "localizations" : {
@@ -5299,6 +5192,40 @@
           }
         }
       }
+    },
+    "Spelling" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelling"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написание"
+          }
+        }
+      },
+      "comment" : "Guided session stage: see the translation, type the word"
+    },
+    "Spelling: %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelling: %1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написание: %1$lld из %2$lld"
+          }
+        }
+      },
+      "comment" : "Guided session summary: spelling score"
     },
     "Start" : {
       "localizations" : {

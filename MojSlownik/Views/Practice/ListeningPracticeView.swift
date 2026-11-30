@@ -3,6 +3,8 @@ import SwiftData
 
 struct ListeningPracticeView: View {
     var folderID: UUID? = nil
+    /// A guided run: practise exactly these words in a forced format, report the score, no result screen.
+    var run: PracticeRun? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceStore.self) private var workspaces
@@ -22,6 +24,7 @@ struct ListeningPracticeView: View {
     @State private var sessionStarted = false
     @State private var answerError: String?
     @State private var advanceTask: Task<Void, Never>?
+    @State private var didFinishRun = false
     @FocusState private var answerFocused: Bool
     @ScaledMetric(relativeTo: .largeTitle) private var resultIconSize: CGFloat = 40
     @ScaledMetric(relativeTo: .title) private var replaySize: CGFloat = 64
@@ -34,7 +37,7 @@ struct ListeningPracticeView: View {
         Group {
             if let question = currentQuestion {
                 questionView(question)
-            } else if sessionStarted {
+            } else if sessionStarted, run == nil {
                 resultView
             } else {
                 ProgressView()
@@ -44,7 +47,7 @@ struct ListeningPracticeView: View {
         .background(Color.appBackground)
         .foregroundStyle(Color.appInk)
         .tint(Color.appAccentText)
-        .navigationTitle("Listening")
+        .navigationTitle(run?.format == .typing ? Text("Spelling") : Text("Listening"))
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
         .onAppear {
@@ -65,7 +68,38 @@ struct ListeningPracticeView: View {
         reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.98))
     }
 
+    /// A queue word looked up in the view's own context (`allWords` can lag behind a word saved
+    /// through another context). Soft-deleted or foreign words do not resolve.
+    private func resolveWord(_ id: PersistentIdentifier) -> Word? {
+        guard let word = modelContext.model(for: id) as? Word, word.isActive,
+              word.effectiveWorkspaceID == workspaces.activeID else { return nil }
+        return word
+    }
+
+    private func startRun(_ run: PracticeRun) {
+        guard questions.isEmpty, !didFinishRun else { return }
+        dailyStudy.refresh()
+        let asked = run.wordIDs.compactMap(resolveWord)
+        var pool = FolderStore.words(allWords, in: folderID, memberships: memberships)
+        for word in asked where !pool.contains(where: { $0.persistentModelID == word.persistentModelID }) {
+            pool.append(word)
+        }
+        questions = ListeningQuestion.generate(questions: asked, pool: pool, count: asked.count,
+                                               format: run.format == .typing ? .typing : .audio)
+        sessionStarted = true
+        if questions.isEmpty {
+            didFinishRun = true
+            run.finish(0, 0)
+        } else {
+            speakCurrentQuestion()
+        }
+    }
+
     private func startSession() {
+        if let run {
+            startRun(run)
+            return
+        }
         let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
         guard questions.isEmpty, !words.isEmpty else { return }
         dailyStudy.refresh()
@@ -80,7 +114,7 @@ struct ListeningPracticeView: View {
                 SessionProgress(completed: currentIndex + (submittedAnswer == nil ? 0 : 1), total: questions.count)
 
                 VStack(spacing: AppSpacing.m) {
-                    if let word = allWords.first(where: { $0.persistentModelID == question.wordID }) {
+                    if let word = resolveWord(question.wordID) {
                         HStack {
                             Spacer(minLength: 0)
                             KnowledgeTierBadge(word: word,
@@ -121,6 +155,7 @@ struct ListeningPracticeView: View {
                         Text(currentIndex == questions.count - 1 ? "To results" : "Next question")
                     }
                     .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("listeningNextButton")
                     .transition(.opacity)
                 }
             }
@@ -161,7 +196,7 @@ struct ListeningPracticeView: View {
 
     private func choiceAnswers(_ question: ListeningQuestion) -> some View {
         VStack(spacing: AppSpacing.s) {
-            ForEach(question.options, id: \.self) { option in
+            ForEach(Array(question.options.enumerated()), id: \.element) { offset, option in
                 Button {
                     submit(option, for: question)
                 } label: {
@@ -198,6 +233,7 @@ struct ListeningPracticeView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(submittedAnswer != nil)
+                .accessibilityIdentifier("listeningOption-\(offset)")
             }
         }
     }
@@ -236,6 +272,7 @@ struct ListeningPracticeView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(submittedAnswer != nil || answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityIdentifier("listeningCheckButton")
         }
     }
 
@@ -264,7 +301,7 @@ struct ListeningPracticeView: View {
     private func submit(_ answer: String, for question: ListeningQuestion) {
         guard submittedAnswer == nil else { return }
         answerFocused = false
-        guard let word = allWords.first(where: { $0.persistentModelID == question.wordID }) else {
+        guard let word = resolveWord(question.wordID) else {
             answerError = String(localized: "The word is no longer in the dictionary.")
             return
         }
@@ -274,7 +311,8 @@ struct ListeningPracticeView: View {
         let isCorrect = KnowledgeProgressService.isCorrect(knowledgeAnswer)
         do {
             try dailyStudy.recordPracticeAnswer(word: word, answer: knowledgeAnswer,
-                                                context: modelContext, mode: .listening)
+                                                context: modelContext, mode: .listening,
+                                                affectsPlan: run == nil)
         } catch {
             answerError = error.localizedDescription
             return
@@ -310,6 +348,13 @@ struct ListeningPracticeView: View {
         answerIsCorrect = nil
         answer = ""
         currentIndex += 1
+        if let run, currentIndex >= questions.count {
+            if !didFinishRun {
+                didFinishRun = true
+                run.finish(score, questions.count)
+            }
+            return
+        }
         speakCurrentQuestion()
     }
 

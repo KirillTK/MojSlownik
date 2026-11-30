@@ -110,30 +110,6 @@ struct ReviewTransition: Equatable {
     let elapsedDays: Double
 }
 
-/// The delay until the next review, for the grade buttons.
-enum ScheduleDelay: Equatable {
-    case minutes(Int)
-    case days(Int)
-}
-
-extension ScheduleDelay {
-    /// Short caption under a grade button ("10 min", "3 d").
-    var caption: String {
-        switch self {
-        case .minutes(let count): String(localized: "\(count) min")
-        case .days(let count): String(localized: "\(count) d")
-        }
-    }
-
-    /// Spoken value for VoiceOver.
-    var accessibilityText: String {
-        switch self {
-        case .minutes(let count): String(localized: "Next review in \(count) minutes")
-        case .days(let count): String(localized: "Next review in \(count) days")
-        }
-    }
-}
-
 /// FSRS scheduling through `FSRSScheduler` (the package is never called from anywhere else).
 /// After each review the fields the app still reads are written: `dueDate`, `intervalDays` (the
 /// package's scheduled days, 0 while (re)learning), `repetitions` (0 after Again, else +1),
@@ -167,15 +143,6 @@ enum SRSEngine {
                              lastReviewGradeRawValue: ReviewGrade.easy.rawValue, lapseCount: 0)
         state.memory = FSRSMigration.derive(from: state, now: now)
         return state
-    }
-
-    /// What the next review delay would be; nothing is mutated.
-    static func preview(_ grade: ReviewGrade, for word: Word, now: Date = .now) -> ScheduleDelay {
-        let state = next(grade, from: SRSState(word: word), now: now)
-        if state.intervalDays == 0 {
-            return .minutes(Int((state.dueDate.timeIntervalSince(now) / 60).rounded()))
-        }
-        return .days(Int(state.intervalDays))
     }
 
     /// Pure scheduling: the state after answering with `grade`.

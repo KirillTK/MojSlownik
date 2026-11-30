@@ -110,8 +110,10 @@ final class DailyStudyStore {
     /// words are limited to the planned count, oldest first; every other word is kept as is. With a
     /// `quota` the never-reviewed words are limited per side instead: the oldest own words up to
     /// `quota.own`, then the oldest catalog words (with a `catalogEntryID`) up to `quota.catalog`.
+    /// With a plan and a `reviewLimit` the reviews (`rest`) are capped: pending first, then the most
+    /// overdue (the guided Today session).
     func reviewWords(for words: [Word], plannedNewWords: Int? = nil, quota: DailyPlan.NewWordQuota? = nil,
-                     now: Date = .now) -> [Word] {
+                     reviewLimit: Int? = nil, now: Date = .now) -> [Word] {
         let words = words.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let pendingIDs = isToday ? activity.pendingIDs : []
@@ -120,9 +122,15 @@ final class DailyStudyStore {
             pendingIDs.contains($0.persistentModelID)
                 || ($0.dueDate <= now && !doneIDs.contains($0.persistentModelID))
         }
-        guard let plannedNewWords else { return current }
+        guard let plannedNewWords else {
+            guard let reviewLimit else { return current }
+            return DailyPlan.reviewBatch(current, pendingIDs: pendingIDs, limit: reviewLimit)
+        }
         let isPlannedNew: (Word) -> Bool = { DailyPlan.isNew($0) && !pendingIDs.contains($0.persistentModelID) }
-        let rest = current.filter { !isPlannedNew($0) }
+        var rest = current.filter { !isPlannedNew($0) }
+        if let reviewLimit {
+            rest = DailyPlan.reviewBatch(rest, pendingIDs: pendingIDs, limit: reviewLimit)
+        }
         let planned = current.filter(isPlannedNew)
         guard let quota else {
             return rest + DailyPlan.oldestFirst(planned).prefix(max(0, plannedNewWords))
@@ -297,7 +305,7 @@ final class DailyStudyStore {
             let limit = DailyPlan.newWordGoal(minutes: goalMinutes) ?? DailyPlan.defaultMinutes
             return SessionPlan(words: reviewWords(for: setWords(key), plannedNewWords: nil, now: now),
                                intros: catalogEntries(key, limit), order: .introsFirst, isFreePractice: false)
-        case .review, .keepGoing:
+        case .review, .today, .keepGoing:
             let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
                                  includesCatalog: includesCatalog, catalogEntries: { catalogEntries(nil, $0) },
                                  now: now)
@@ -313,7 +321,9 @@ final class DailyStudyStore {
                 words = batch.words
                 intros = Array(fetched.prefix(plan.intros.count + batch.catalogEntries))
             } else {
-                words = reviewWords(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota, now: now)
+                let reviewLimit = session == .today ? DailyPlan.sessionReviewLimit(goalMinutes: goalMinutes) : nil
+                words = reviewWords(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota,
+                                    reviewLimit: reviewLimit, now: now)
             }
             let free = words.isEmpty && intros.isEmpty && !scopeWords.isEmpty
             return SessionPlan(words: free ? scopeWords : words, intros: intros, order: .interleaved,
@@ -354,8 +364,11 @@ final class DailyStudyStore {
 
     @discardableResult
     func recordPracticeAnswer(word: Word, answer: KnowledgeAnswer, context: ModelContext,
-                              mode: PracticeMode,
+                              mode: PracticeMode, affectsPlan: Bool = true,
                               now: Date = .now) throws -> KnowledgeProgressService.Assessment {
+        if !affectsPlan {
+            return try recordAnswerOnly(word: word, answer: answer, context: context, mode: mode, now: now)
+        }
         // Quiz and listening count toward quiz completion; derived so the two cannot disagree.
         let isQuiz = mode != .flashcards
         let isCorrect = KnowledgeProgressService.isCorrect(answer)
@@ -394,6 +407,45 @@ final class DailyStudyStore {
         logAnswer(mode, isCorrect: isCorrect)
         changeSignal?.notify()
         return assessment
+    }
+
+    /// Reinforcement (guided session): the answer is logged and counted, nothing else changes. The
+    /// word, its schedule and tier, and today's completed/pending/introduced sets stay as they are.
+    private func recordAnswerOnly(word: Word, answer: KnowledgeAnswer, context: ModelContext,
+                                  mode: PracticeMode, now: Date) throws -> KnowledgeProgressService.Assessment {
+        let isCorrect = KnowledgeProgressService.isCorrect(answer)
+        let next = answerOnlyActivity(wordID: word.persistentModelID, isCorrect: isCorrect, now: now)
+        let commit = try repository.prepareSave(next)
+        let state = SRSState(word: word)
+        let entry = makeLogEntry(for: word, mode: mode, transition: SRSEngine.observation(state, now: now),
+                                 rating: SRSEngine.wouldBeGrade(for: answer), affectsSchedule: false, now: now)
+        if let entry { context.insert(entry) }
+        do {
+            try logger.logged("word_progress.save") { try context.save() }
+        } catch {
+            if let entry { discard(entry, in: context) }
+            throw error
+        }
+        activity = next
+        commit()
+        logAnswer(mode, isCorrect: isCorrect)
+        changeSignal?.notify()
+        var similarity: Double?
+        if case .typed(let expected, let submitted) = answer {
+            similarity = KnowledgeProgressService.similarity(expected: expected, submitted: submitted)
+        }
+        return KnowledgeProgressService.Assessment(isCorrect: isCorrect, similarity: similarity,
+                                                   tier: KnowledgeProgressService.tier(for: word),
+                                                   tierChanged: false)
+    }
+
+    /// Today's activity with only one more answer; every other set is copied unchanged.
+    private func answerOnlyActivity(wordID: PersistentIdentifier, isCorrect: Bool, now: Date) -> DailyActivity {
+        var next = calendar.isDate(activity.day, inSameDayAs: now) ? activity : DailyActivity(day: now)
+        var answers = next.answers ?? []
+        answers.append(DailyActivityAnswer(wordID: wordID, isCorrect: isCorrect))
+        next.answers = answers
+        return next
     }
 
     func record(wordID: PersistentIdentifier, grade: ReviewGrade, now: Date = .now) throws {

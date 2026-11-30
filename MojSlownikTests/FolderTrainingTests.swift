@@ -27,4 +27,29 @@ final class FolderTrainingTests: XCTestCase {
         }
         XCTAssertTrue(QuizQuestion.generate(from: FolderStore.words(members, in: UUID(), memberships: index), count: 10).isEmpty)
     }
+
+    @MainActor
+    func testGuidedQuizMakesOneQuestionPerWordInOrderWithDistractorsFromThePool() {
+        let pairs = [("вода", "woda"), ("хлеб", "chleb"), ("чай", "herbata"), ("кофе", "kawa"), ("сыр", "ser")]
+        let pool = pairs.map { Word(russian: $0.0, polish: $0.1, side: .term) }
+        let asked = [pool[3], pool[0]]
+        let questions = QuizQuestion.generate(questions: asked, pool: pool, count: 10)
+        XCTAssertEqual(questions.map(\.wordID), asked.map(\.persistentModelID))
+        for (question, word) in zip(questions, asked) {
+            XCTAssertEqual(word.text(on: question.promptSide), question.prompt)
+            XCTAssertEqual(word.text(on: question.promptSide.other), question.correctAnswer)
+            XCTAssertEqual(question.options.count, 4)
+            XCTAssertEqual(question.options.filter { $0 == question.correctAnswer }.count, 1)
+            let allowed = Set(pool.map { $0.text(on: question.promptSide.other) })
+            XCTAssertTrue(Set(question.options).isSubset(of: allowed))
+        }
+        XCTAssertEqual(QuizQuestion.generate(questions: asked, pool: pool, count: 1).count, 1)
+    }
+
+    @MainActor
+    func testGuidedQuizNeedsAPoolOfFour() {
+        let pool = [("вода", "woda"), ("хлеб", "chleb"), ("чай", "herbata")]
+            .map { Word(russian: $0.0, polish: $0.1, side: .term) }
+        XCTAssertTrue(QuizQuestion.generate(questions: pool, pool: pool, count: 10).isEmpty)
+    }
 }

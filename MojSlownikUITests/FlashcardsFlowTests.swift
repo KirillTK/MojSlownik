@@ -37,12 +37,9 @@ final class FlashcardsFlowTests: E2ETestCase {
             }
         }
 
-        XCTAssertTrue(element("flashcardsCompleted").waitForExistence(timeout: 10), "Completion view missing")
-        XCTAssertTrue(app.staticTexts["Повторено слов: 2"].waitForExistence(timeout: 5))
-
-        let back = element("backToPracticeButton")
-        waitForHittable(back)
-        back.tap()
+        // The cards flow straight into the quiz (the pool of 5 words allows it); the graded cards are saved.
+        waitForLabel(element("guidedStepHeader"), equals: "Шаг 2 из 4 · Викторина")
+        goBack()
 
         waitForLabel(element("practiceStartButton"), equals: "Свободная практика")
         waitForLabel(element("todayStatus"), equals: "Выполнен")

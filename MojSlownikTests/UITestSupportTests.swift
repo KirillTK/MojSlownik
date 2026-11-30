@@ -30,7 +30,8 @@ final class UITestSupportTests: XCTestCase {
         // The UI-test E2ETestCase.Fixture enum mirrors these raw values.
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
-                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets"])
+                        "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
+                        "guidedCatalog"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -97,9 +98,6 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(StudyProgress.hardWords(all).map(\.polish), ["przyzwyczajenie"])
         let hard = try XCTUnwrap(all.first { $0.polish == "przyzwyczajenie" })
         XCTAssertEqual(hard.dueDate, now.addingTimeInterval(-86_400), "exactly one day overdue")
-        XCTAssertEqual(SRSEngine.preview(.hard, for: hard, now: now), .days(2))
-        XCTAssertEqual(SRSEngine.preview(.good, for: hard, now: now), .days(3))
-        XCTAssertEqual(SRSEngine.preview(.easy, for: hard, now: now), .days(4))
         XCTAssertEqual(all.filter { $0.dueDate <= now }.count, 5)
 
         let lesson1 = FolderStore.words(all, in: UITestFixture.lesson1ID, memberships: memberships)
@@ -195,6 +193,44 @@ final class UITestSupportTests: XCTestCase {
                        .done)
         XCTAssertEqual(CatalogSetProgress.carouselOrder(sets, selected: option.catalogTopics).map(\.set.topic),
                        [.travel, .food, .nature, .home, .people])
+    }
+
+    func testGuidedSessionPlansExactlyTheFreshWord() throws {
+        let container = try seeded(.guidedSession)
+        let workspace = try XCTUnwrap(WorkspaceCatalog.workspaces(in: container.mainContext).first)
+        XCTAssertEqual(workspace.dailyMinutes, 5)
+        let all = try words(container)
+        XCTAssertEqual(all.filter(\.isActive).count, 4)
+        XCTAssertEqual(all.filter(DailyPlan.isNew).map(\.polish), ["kot"])
+        XCTAssertEqual(all.filter { $0.dueDate <= now && !DailyPlan.isNew($0) }.count, 0, "nothing is due")
+        let study = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let plan = study.sessionPlan(.today, workspaceWords: all, scopeWords: all, includesCatalog: false,
+                                     goalMinutes: 5, catalogEntries: { _, _ in [] }, setWords: { _ in [] },
+                                     now: now)
+        XCTAssertEqual(plan.words.map(\.polish), ["kot"])
+        XCTAssertTrue(plan.intros.isEmpty)
+        XCTAssertFalse(plan.isFreePractice)
+    }
+
+    func testGuidedCatalogLeavesOnlyWaterAsTheIntro() throws {
+        let container = try seeded(.guidedCatalog)
+        let workspace = try XCTUnwrap(WorkspaceCatalog.workspaces(in: container.mainContext).first)
+        XCTAssertEqual(workspace.dailyMinutes, 5)
+        let option = WorkspaceStore.Option(id: workspace.id, termCode: workspace.termLanguageCode,
+                                           translationCode: workspace.translationLanguageCode,
+                                           sortOrder: workspace.sortOrder, dailyMinutes: workspace.dailyMinutes,
+                                           catalogTopicIDs: workspace.catalogTopicIDs)
+        let all = try words(container)
+        XCTAssertEqual(all.filter(\.isActive).map(\.polish).sorted(), ["chleb", "dom", "kot"])
+        XCTAssertEqual(all.filter { !$0.isActive }.compactMap(\.catalogEntryID).sorted(),
+                       ["apple.noun", "mother.noun", "train.noun"])
+        let catalog = CatalogStore(source: UITestCatalog.sample.makeSource())
+        let study = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
+        let plan = study.todayPlan(
+            goalMinutes: option.goalMinutes, workspaceWords: all, includesCatalog: true,
+            catalogEntries: { catalog.entries(for: option, storedWords: all, excluding: [], limit: $0) }, now: now)
+        XCTAssertEqual(plan.intros.map(\.id), ["water.noun"])
+        XCTAssertFalse(plan.catalogHasMoreBeyondPlan)
     }
 
     func testParsesCatalogAndUndoSeconds() throws {

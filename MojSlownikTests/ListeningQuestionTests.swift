@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import MojSlownik
 
 final class ListeningQuestionTests: XCTestCase {
@@ -104,5 +105,67 @@ final class ListeningQuestionTests: XCTestCase {
         let choices = ListeningQuestion.question(for: word, among: words)
         XCTAssertEqual(choices.mode, .choices)
         XCTAssertEqual(Set(choices.options), Set(words.map(\.term)))
+    }
+
+    // MARK: Guided formats
+
+    private func fourWords(tier: Int? = nil) -> [Word] {
+        let words = ["dom", "kot", "pies", "woda"].map { makeWord("слово \($0)", $0) }
+        if let tier { words.forEach { $0.knowledgeTier = tier } }
+        return words
+    }
+
+    func testTypingFormatIsAlwaysTheTranslationTaskAtEveryTier() {
+        for tier in 0...3 {
+            let words = fourWords(tier: tier)
+            let question = ListeningQuestion.question(for: words[0], among: words, format: .typing)
+            XCTAssertEqual(question.mode, .translation, "tier \(tier)")
+            XCTAssertEqual(question.prompt, words[0].translation)
+            XCTAssertEqual(question.correctAnswer, "dom")
+            XCTAssertTrue(question.options.isEmpty)
+        }
+    }
+
+    func testAudioFormatChoosesAtLowTiersAndDictatesFromTierTwo() {
+        for tier in 0...1 {
+            let words = fourWords(tier: tier)
+            let question = ListeningQuestion.question(for: words[0], among: words, format: .audio)
+            XCTAssertEqual(question.mode, .choices, "tier \(tier)")
+            XCTAssertEqual(question.options.count, 4)
+            XCTAssertEqual(question.prompt, "dom")
+        }
+        for tier in 2...3 {
+            let words = fourWords(tier: tier)
+            let question = ListeningQuestion.question(for: words[0], among: words, format: .audio)
+            XCTAssertEqual(question.mode, .dictation, "tier \(tier), never the typing task")
+            XCTAssertTrue(question.options.isEmpty)
+        }
+    }
+
+    func testAudioFormatFallsBackToDictationWithFewerThanFourOptions() {
+        let words = Array(fourWords(tier: 0).prefix(3))
+        let question = ListeningQuestion.question(for: words[0], among: words, format: .audio)
+        XCTAssertEqual(question.mode, .dictation)
+        XCTAssertEqual(question.prompt, "dom")
+        XCTAssertTrue(question.options.isEmpty)
+        let adaptive = ListeningQuestion.question(for: words[0], among: words)
+        XCTAssertEqual(adaptive.mode, .translation, "the adaptive format keeps its old fallback")
+    }
+
+    func testAdaptiveFormatIsUnchanged() {
+        let words = fourWords()
+        for (tier, expected) in [(0, ListeningAnswerMode.choices), (1, .choices), (2, .translation), (3, .dictation)] {
+            words[0].knowledgeTier = tier
+            XCTAssertEqual(ListeningQuestion.question(for: words[0], among: words, format: .adaptive).mode, expected)
+            XCTAssertEqual(ListeningQuestion.mode(for: words[0]), expected)
+        }
+    }
+
+    func testGenerateKeepsTheOrderOfTheQuestionWords() {
+        let words = fourWords(tier: 2)
+        let ordered = [words[2], words[0], words[3]]
+        let questions = ListeningQuestion.generate(questions: ordered, pool: words, count: 10, format: .typing)
+        XCTAssertEqual(questions.map(\.wordID), ordered.map(\.persistentModelID))
+        XCTAssertEqual(ListeningQuestion.generate(questions: ordered, pool: words, count: 2, format: .audio).count, 2)
     }
 }

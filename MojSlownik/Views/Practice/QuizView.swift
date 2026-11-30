@@ -3,6 +3,8 @@ import SwiftData
 
 struct QuizView: View {
     var folderID: UUID? = nil
+    /// A guided run: practise exactly these words, report the score, no result screen.
+    var run: PracticeRun? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceStore.self) private var workspaces
@@ -20,6 +22,7 @@ struct QuizView: View {
     @State private var quizStarted = false
     @State private var answerError: String?
     @State private var advanceTask: Task<Void, Never>?
+    @State private var didFinishRun = false
     @ScaledMetric(relativeTo: .largeTitle) private var resultIconSize: CGFloat = 40
 
     private var currentQuestion: QuizQuestion? {
@@ -30,7 +33,7 @@ struct QuizView: View {
         VStack {
             if let question = currentQuestion {
                 questionView(question)
-            } else if quizStarted {
+            } else if quizStarted, run == nil {
                 resultView
             } else {
                 ProgressView()
@@ -48,6 +51,7 @@ struct QuizView: View {
             if selectedAnswer != nil { scheduleAdvance() }
         }
         .onDisappear { advanceTask?.cancel() }
+        .onChange(of: currentIndex) { finishRunIfDone() }
         .sensoryFeedback(trigger: selectedAnswer) { _, new -> SensoryFeedback? in
             guard let new else { return nil }
             return new == currentQuestion?.correctAnswer ? .success : .error
@@ -58,11 +62,44 @@ struct QuizView: View {
         reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.98))
     }
 
+    /// A queue word looked up in the view's own context (`allWords` can lag behind a word saved
+    /// through another context). Soft-deleted or foreign words do not resolve.
+    private func resolveWord(_ id: PersistentIdentifier) -> Word? {
+        guard let word = modelContext.model(for: id) as? Word, word.isActive,
+              word.effectiveWorkspaceID == workspaces.activeID else { return nil }
+        return word
+    }
+
+    private func finishRunIfDone() {
+        guard let run, quizStarted, !didFinishRun, currentIndex >= questions.count else { return }
+        didFinishRun = true
+        run.finish(score, questions.count)
+    }
+
     private func startQuiz() {
+        if let run {
+            startRun(run)
+            return
+        }
         let words = FolderStore.words(allWords, in: folderID, memberships: memberships)
         guard questions.isEmpty, words.count >= 4 else { return }
         questions = QuizQuestion.generate(from: words, count: 10)
         quizStarted = true
+    }
+
+    private func startRun(_ run: PracticeRun) {
+        guard questions.isEmpty, !didFinishRun else { return }
+        let asked = run.wordIDs.compactMap(resolveWord)
+        var pool = FolderStore.words(allWords, in: folderID, memberships: memberships)
+        for word in asked where !pool.contains(where: { $0.persistentModelID == word.persistentModelID }) {
+            pool.append(word)
+        }
+        questions = QuizQuestion.generate(questions: asked, pool: pool, count: asked.count)
+        quizStarted = true
+        if questions.isEmpty {
+            didFinishRun = true
+            run.finish(0, 0)
+        }
     }
 
     private func questionView(_ question: QuizQuestion) -> some View {
@@ -71,7 +108,7 @@ struct QuizView: View {
                 SessionProgress(completed: currentIndex + (selectedAnswer == nil ? 0 : 1), total: questions.count)
 
                 VStack(spacing: AppSpacing.m) {
-                    if let word = allWords.first(where: { $0.persistentModelID == question.wordID }) {
+                    if let word = resolveWord(question.wordID) {
                         HStack {
                             Spacer(minLength: 0)
                             KnowledgeTierBadge(word: word,
@@ -153,13 +190,14 @@ struct QuizView: View {
     private func select(_ option: String, in question: QuizQuestion) {
         guard selectedAnswer == nil else { return }
         let isCorrect = option == question.correctAnswer
-        guard let word = allWords.first(where: { $0.persistentModelID == question.wordID }) else {
+        guard let word = resolveWord(question.wordID) else {
             answerError = String(localized: "The word is no longer in the dictionary.")
             return
         }
         do {
             try dailyStudy.recordPracticeAnswer(word: word, answer: .choice(isCorrect: isCorrect),
-                                                context: modelContext, mode: .quiz)
+                                                context: modelContext, mode: .quiz,
+                                                affectsPlan: run == nil)
         } catch {
             answerError = error.localizedDescription
             return
@@ -168,8 +206,12 @@ struct QuizView: View {
         if isCorrect {
             score += 1
         }
-        AchievementEvent.quizAnswer(index: currentIndex, count: questions.count, scoreAfter: score,
-                                    isCorrect: isCorrect).forEach { achievements.record($0) }
+        if run == nil {
+            AchievementEvent.quizAnswer(index: currentIndex, count: questions.count, scoreAfter: score,
+                                        isCorrect: isCorrect).forEach { achievements.record($0) }
+        } else {
+            achievements.record(.answer(mode: .quiz, isCorrect: isCorrect))
+        }
         scheduleAdvance()
     }
 
@@ -254,42 +296,6 @@ struct QuizView: View {
         case 0.7...: return String(localized: "Excellent result")
         case 0.4...: return String(localized: "Not bad, keep practicing")
         default: return String(localized: "Flashcards will help you remember better")
-        }
-    }
-}
-
-struct QuizQuestion {
-    let wordID: PersistentIdentifier
-    let prompt: String
-    let promptSide: WordSide
-    let correctAnswer: String
-    let options: [String]
-
-    static func generate(from words: [Word], count: Int) -> [QuizQuestion] {
-        guard words.count >= 4 else { return [] }
-        return words.shuffled().prefix(count).compactMap { word in
-            let promptSide: WordSide = Bool.random() ? .translation : .term
-            let answerSide = promptSide.other
-            let correct = word.text(on: answerSide)
-            // Deduplicate by text: words with the same translation must not
-            // produce two identical answer options.
-            var seen: Set<String> = [correct]
-            var distractors: [String] = []
-            for candidate in words.shuffled() where distractors.count < 3 {
-                guard candidate.persistentModelID != word.persistentModelID else { continue }
-                let text = candidate.text(on: answerSide)
-                if seen.insert(text).inserted {
-                    distractors.append(text)
-                }
-            }
-            guard !distractors.isEmpty else { return nil }
-            return QuizQuestion(
-                wordID: word.persistentModelID,
-                prompt: word.text(on: promptSide),
-                promptSide: promptSide,
-                correctAnswer: correct,
-                options: ([correct] + distractors).shuffled()
-            )
         }
     }
 }

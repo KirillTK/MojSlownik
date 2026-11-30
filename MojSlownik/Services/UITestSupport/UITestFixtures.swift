@@ -29,6 +29,14 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// term) and two never-reviewed manual words (książka, mleko). Plan 3 catalog + 2 own; food 2 of 3 met
     /// (1 known, 1 learning), nature done, carousel order travel, food, nature, home, people.
     case catalogSets
+    /// pl ← ru with a daily goal of 5 for the guided Today session: one never-reviewed word (kot) and
+    /// three learned ones (dom, woda, chleb). The plan is exactly kot and the quiz pool is 4.
+    case guidedSession
+    /// pl ← ru with goal 5 for `UITEST_CATALOG=sample`: learned own words dom, chleb and kot (they block
+    /// house, bread and cat by term) and soft-deleted words carrying the mother, train and apple entry
+    /// ids (blocked by id). Only water (woda) is left: the plan is exactly one intro, the quiz pool is
+    /// 3 before the cards and 4 after "Learn".
+    case guidedCatalog
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -114,6 +122,26 @@ enum UITestFixture: String, CaseIterable, Sendable {
             break
         case .catalogStart:
             workspace.dailyMinutes = 5
+        case .guidedSession:
+            workspace.dailyMinutes = 5
+            let fresh = word("кот", "kot", .translation) // l10n:data
+            fresh.repetitions = 0
+            fresh.intervalDays = 0
+            fresh.dueDate = fresh.createdAt
+            words = [fresh, word("дом", "dom", .term), // l10n:data
+                     word("вода", "woda", .term), word("хлеб", "chleb", .translation)] // l10n:data
+        case .guidedCatalog:
+            workspace.dailyMinutes = 5
+            let removed = [("мама", "mama", "mother.noun"), ("поезд", "pociąg", "train.noun"), // l10n:data
+                           ("яблоко", "jabłko", "apple.noun")] // l10n:data
+            let tombstones = removed.map { russian, polish, entryID -> Word in
+                let item = word(russian, polish, .translation)
+                item.catalogEntryID = entryID
+                item.deletedAt = now.addingTimeInterval(-86_400)
+                return item
+            }
+            words = [word("дом", "dom", .term), word("хлеб", "chleb", .translation), // l10n:data
+                     word("кот", "kot", .translation)] + tombstones // l10n:data
         case .catalogSets:
             workspace.dailyMinutes = 5
             workspace.catalogTopicIDs = ["travel"] // l10n:data
