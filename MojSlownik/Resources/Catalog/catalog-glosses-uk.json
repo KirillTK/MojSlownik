@@ -3,14 +3,14 @@
   "language": "uk",
   "entries": [
     {
-      "id": "good.adjective",
-      "gloss": "добрий",
-      "example": "Це добрий фільм."
+      "id": "hello.phrase",
+      "gloss": "привіт",
+      "example": "Привіт, як справи?"
     },
     {
-      "id": "thanks.phrase",
-      "gloss": "дякую",
-      "example": "Дякую за допомогу."
+      "id": "one.numeral",
+      "gloss": "один",
+      "example": "Один квиток, будь ласка."
     },
     {
       "id": "water.noun",
@@ -18,29 +18,9 @@
       "example": "Я п'ю воду."
     },
     {
-      "id": "house.noun",
-      "gloss": "будинок",
-      "example": "Це наш будинок."
-    },
-    {
       "id": "mother.noun",
       "gloss": "мама",
       "example": "Моя мама вдома."
-    },
-    {
-      "id": "eat.verb",
-      "gloss": "їсти",
-      "example": "Ми любимо їсти разом."
-    },
-    {
-      "id": "work.noun",
-      "gloss": "робота",
-      "example": "У мене багато роботи."
-    },
-    {
-      "id": "child.noun",
-      "gloss": "дитина",
-      "example": "Дитина спить."
     },
     {
       "id": "city.noun",
@@ -48,34 +28,34 @@
       "example": "Це велике місто."
     },
     {
-      "id": "bread.noun",
-      "gloss": "хліб",
-      "example": "Я купую хліб."
+      "id": "shop.noun",
+      "gloss": "магазин",
+      "example": "Магазин відчинений до восьмої."
     },
     {
-      "id": "friend.noun",
-      "gloss": "друг",
-      "example": "Це мій друг."
+      "id": "house.noun",
+      "gloss": "будинок",
+      "example": "Це наш будинок."
     },
     {
-      "id": "book.noun",
-      "gloss": "книжка",
-      "example": "Я читаю книжку."
+      "id": "thanks.phrase",
+      "gloss": "дякую",
+      "example": "Дякую за допомогу."
     },
     {
-      "id": "street.noun",
-      "gloss": "вулиця",
-      "example": "Ця вулиця довга."
+      "id": "film.noun",
+      "gloss": "фільм",
+      "example": "Цей фільм дуже смішний."
     },
     {
-      "id": "father.noun",
-      "gloss": "тато",
-      "example": "Мій тато працює."
+      "id": "work.noun",
+      "gloss": "робота",
+      "example": "У мене багато роботи."
     },
     {
-      "id": "room.noun",
-      "gloss": "кімната",
-      "example": "Ця кімната маленька."
+      "id": "doctor.noun",
+      "gloss": "лікар",
+      "example": "Лікар працює в лікарні."
     },
     {
       "id": "dog.noun",
@@ -83,29 +63,179 @@
       "example": "Собака біжить додому."
     },
     {
+      "id": "two.numeral",
+      "gloss": "два",
+      "example": "У мене дві кішки."
+    },
+    {
+      "id": "please.phrase",
+      "gloss": "будь ласка",
+      "example": "Каву, будь ласка."
+    },
+    {
+      "id": "eat.verb",
+      "gloss": "їсти",
+      "example": "Ми любимо їсти разом."
+    },
+    {
+      "id": "yes.phrase",
+      "gloss": "так",
+      "example": "Так, це мій будинок."
+    },
+    {
+      "id": "father.noun",
+      "gloss": "тато",
+      "example": "Мій тато працює."
+    },
+    {
+      "id": "today.adverb",
+      "gloss": "сьогодні",
+      "example": "Сьогодні понеділок."
+    },
+    {
+      "id": "street.noun",
+      "gloss": "вулиця",
+      "example": "Ця вулиця довга."
+    },
+    {
+      "id": "buy.verb",
+      "gloss": "купувати, купити",
+      "example": "Що ти хочеш купити?"
+    },
+    {
+      "id": "room.noun",
+      "gloss": "кімната",
+      "example": "Ця кімната маленька."
+    },
+    {
+      "id": "no.phrase",
+      "gloss": "ні",
+      "example": "Ні, дякую."
+    },
+    {
+      "id": "music.noun",
+      "gloss": "музика",
+      "example": "Музика занадто гучна."
+    },
+    {
+      "id": "work.verb",
+      "gloss": "працювати",
+      "example": "Я працюю з дев'ятої до п'ятої."
+    },
+    {
+      "id": "head.noun",
+      "gloss": "голова",
+      "example": "У мене болить голова."
+    },
+    {
       "id": "cat.noun",
       "gloss": "кіт",
       "example": "Кіт сидить біля вікна."
     },
     {
-      "id": "sun.noun",
-      "gloss": "сонце",
-      "example": "Сонце світить."
+      "id": "drink.verb",
+      "gloss": "пити",
+      "example": "Що ти хочеш пити?"
     },
     {
-      "id": "table.noun",
-      "gloss": "стіл",
-      "example": "Книжка лежить на столі."
+      "id": "good.adjective",
+      "gloss": "добрий",
+      "example": "Це добрий фільм."
     },
     {
-      "id": "window.noun",
-      "gloss": "вікно",
-      "example": "Відчини вікно, будь ласка."
+      "id": "day.noun",
+      "gloss": "день",
+      "example": "Гарного дня!"
     },
     {
-      "id": "train.noun",
-      "gloss": "потяг",
-      "example": "Потяг їде швидко."
+      "id": "i.pronoun",
+      "gloss": "я",
+      "example": "Я теж люблю каву."
+    },
+    {
+      "id": "child.noun",
+      "gloss": "дитина",
+      "example": "Дитина спить."
+    },
+    {
+      "id": "car.noun",
+      "gloss": "машина, автомобіль",
+      "example": "Машина стоїть перед будинком."
+    },
+    {
+      "id": "how_much.adverb",
+      "gloss": "скільки",
+      "example": "Скільки коштує квиток?"
+    },
+    {
+      "id": "flat.noun",
+      "gloss": "квартира",
+      "example": "У нас нова квартира."
+    },
+    {
+      "id": "three.numeral",
+      "gloss": "три",
+      "example": "Я працюю три дні на тиждень."
+    },
+    {
+      "id": "bread.noun",
+      "gloss": "хліб",
+      "example": "Я купую хліб."
+    },
+    {
+      "id": "be.verb",
+      "gloss": "бути",
+      "example": "Я вдома."
+    },
+    {
+      "id": "play.verb",
+      "gloss": "грати",
+      "example": "Ми граємо в карти."
+    },
+    {
+      "id": "school.noun",
+      "gloss": "школа",
+      "example": "Моя школа велика."
+    },
+    {
+      "id": "ill.adjective",
+      "gloss": "хворий",
+      "example": "Я хворий і залишаюся вдома."
+    },
+    {
+      "id": "weather.noun",
+      "gloss": "погода",
+      "example": "Яка сьогодні погода?"
+    },
+    {
+      "id": "have.verb",
+      "gloss": "мати",
+      "example": "У мене є брат."
+    },
+    {
+      "id": "tomorrow.adverb",
+      "gloss": "завтра",
+      "example": "Завтра я їду до Гданська."
+    },
+    {
+      "id": "friend.noun",
+      "gloss": "друг",
+      "example": "Це мій друг."
+    },
+    {
+      "id": "bus.noun",
+      "gloss": "автобус",
+      "example": "Я їжджу на роботу автобусом."
+    },
+    {
+      "id": "money.noun",
+      "gloss": "гроші",
+      "example": "У мене немає грошей."
+    },
+    {
+      "id": "excuse_me.phrase",
+      "gloss": "вибачте",
+      "example": "Вибачте, де вокзал?"
     },
     {
       "id": "coffee.noun",
@@ -113,19 +243,119 @@
       "example": "Вранці я п'ю каву."
     },
     {
+      "id": "table.noun",
+      "gloss": "стіл",
+      "example": "Книжка лежить на столі."
+    },
+    {
+      "id": "you.pronoun",
+      "gloss": "ти",
+      "example": "Де ти живеш?"
+    },
+    {
+      "id": "read.verb",
+      "gloss": "читати",
+      "example": "Я читаю газету."
+    },
+    {
+      "id": "book.noun",
+      "gloss": "книжка",
+      "example": "Я читаю книжку."
+    },
+    {
+      "id": "now.adverb",
+      "gloss": "зараз",
+      "example": "Зараз у мене немає часу."
+    },
+    {
+      "id": "hospital.noun",
+      "gloss": "лікарня",
+      "example": "Бабуся в лікарні."
+    },
+    {
+      "id": "what.pronoun",
+      "gloss": "що",
+      "example": "Що це?"
+    },
+    {
+      "id": "tea.noun",
+      "gloss": "чай",
+      "example": "Чай гарячий."
+    },
+    {
+      "id": "family.noun",
+      "gloss": "родина",
+      "example": "Моя родина велика."
+    },
+    {
+      "id": "sun.noun",
+      "gloss": "сонце",
+      "example": "Сонце світить."
+    },
+    {
+      "id": "four.numeral",
+      "gloss": "чотири",
+      "example": "Стіл має чотири ніжки."
+    },
+    {
+      "id": "train.noun",
+      "gloss": "потяг",
+      "example": "Потяг їде швидко."
+    },
+    {
+      "id": "cost.verb",
+      "gloss": "коштувати",
+      "example": "Скільки це коштує?"
+    },
+    {
+      "id": "good_morning.phrase",
+      "gloss": "доброго ранку",
+      "example": "Доброго ранку, мамо!"
+    },
+    {
+      "id": "door.noun",
+      "gloss": "двері",
+      "example": "Хтось стукає у двері."
+    },
+    {
+      "id": "goodbye.phrase",
+      "gloss": "до побачення",
+      "example": "До побачення, до завтра!"
+    },
+    {
+      "id": "cinema.noun",
+      "gloss": "кіно, кінотеатр",
+      "example": "Підемо в кіно?"
+    },
+    {
+      "id": "learn.verb",
+      "gloss": "вчити, вчитися",
+      "example": "Я вчу нові слова."
+    },
+    {
+      "id": "time.noun",
+      "gloss": "час",
+      "example": "Час швидко летить."
+    },
+    {
       "id": "milk.noun",
       "gloss": "молоко",
       "example": "Дитина п'є молоко."
     },
     {
-      "id": "apple.noun",
-      "gloss": "яблуко",
-      "example": "Я їм червоне яблуко."
+      "id": "name.noun",
+      "gloss": "ім'я",
+      "example": "Як тебе звати?"
     },
     {
-      "id": "kitchen.noun",
-      "gloss": "кухня",
-      "example": "Мама на кухні."
+      "id": "want.verb",
+      "gloss": "хотіти",
+      "example": "Я хочу спати."
+    },
+    {
+      "id": "feel.verb",
+      "gloss": "почуватися",
+      "example": "Як ти почуваєшся?"
     },
     {
       "id": "ticket.noun",
@@ -133,9 +363,1599 @@
       "example": "Мені потрібен квиток."
     },
     {
-      "id": "doctor.noun",
-      "gloss": "лікар",
-      "example": "Лікар працює в лікарні."
+      "id": "pay.verb",
+      "gloss": "платити, заплатити",
+      "example": "Де можна заплатити?"
+    },
+    {
+      "id": "rain.noun",
+      "gloss": "дощ",
+      "example": "Дощ іде весь день."
+    },
+    {
+      "id": "yesterday.adverb",
+      "gloss": "учора",
+      "example": "Учора ми були в кіно."
+    },
+    {
+      "id": "can.verb",
+      "gloss": "могти",
+      "example": "Ти можеш мені допомогти?"
+    },
+    {
+      "id": "window.noun",
+      "gloss": "вікно",
+      "example": "Відчини вікно, будь ласка."
+    },
+    {
+      "id": "breakfast.noun",
+      "gloss": "сніданок",
+      "example": "Сніданок готовий."
+    },
+    {
+      "id": "where.adverb",
+      "gloss": "де",
+      "example": "Де туалет?"
+    },
+    {
+      "id": "park.noun",
+      "gloss": "парк",
+      "example": "Ми гуляємо в парку."
+    },
+    {
+      "id": "teacher.noun",
+      "gloss": "учитель",
+      "example": "Учитель пише на дошці."
+    },
+    {
+      "id": "man.noun",
+      "gloss": "чоловік",
+      "example": "Цей чоловік — мій учитель."
+    },
+    {
+      "id": "five.numeral",
+      "gloss": "п'ять",
+      "example": "Я чекаю вже п'ять хвилин."
+    },
+    {
+      "id": "he.pronoun",
+      "gloss": "він",
+      "example": "Він лікар."
+    },
+    {
+      "id": "station.noun",
+      "gloss": "вокзал",
+      "example": "Вокзал поруч."
+    },
+    {
+      "id": "clothes.noun",
+      "gloss": "одяг",
+      "example": "Я купую одяг в інтернеті."
+    },
+    {
+      "id": "hand.noun",
+      "gloss": "рука",
+      "example": "Дай мені руку."
+    },
+    {
+      "id": "apple.noun",
+      "gloss": "яблуко",
+      "example": "Я їм червоне яблуко."
+    },
+    {
+      "id": "she.pronoun",
+      "gloss": "вона",
+      "example": "У неї є кішка."
+    },
+    {
+      "id": "cold.adjective",
+      "gloss": "холодний",
+      "example": "Сьогодні холодний день."
+    },
+    {
+      "id": "week.noun",
+      "gloss": "тиждень",
+      "example": "Через тиждень у мене відпустка."
+    },
+    {
+      "id": "kitchen.noun",
+      "gloss": "кухня",
+      "example": "Мама на кухні."
+    },
+    {
+      "id": "go.verb",
+      "gloss": "йти, ходити",
+      "example": "Я йду додому."
+    },
+    {
+      "id": "sport.noun",
+      "gloss": "спорт",
+      "example": "Я займаюся спортом."
+    },
+    {
+      "id": "student.noun",
+      "gloss": "студент",
+      "example": "Я студент."
+    },
+    {
+      "id": "woman.noun",
+      "gloss": "жінка",
+      "example": "Ця жінка — вчителька."
+    },
+    {
+      "id": "hour.noun",
+      "gloss": "година",
+      "example": "Фільм триває дві години."
+    },
+    {
+      "id": "meat.noun",
+      "gloss": "м'ясо",
+      "example": "Я купую м'ясо на обід."
+    },
+    {
+      "id": "go_by_transport.verb",
+      "gloss": "їхати",
+      "example": "Завтра ми їдемо на море."
+    },
+    {
+      "id": "expensive.adjective",
+      "gloss": "дорогий",
+      "example": "Ця квартира занадто дорога."
+    },
+    {
+      "id": "do.verb",
+      "gloss": "робити",
+      "example": "Що ти робиш?"
+    },
+    {
+      "id": "pharmacy.noun",
+      "gloss": "аптека",
+      "example": "Де аптека?"
+    },
+    {
+      "id": "know.verb",
+      "gloss": "знати",
+      "example": "Я не знаю."
+    },
+    {
+      "id": "bed.noun",
+      "gloss": "ліжко",
+      "example": "Я лягаю в ліжко."
+    },
+    {
+      "id": "six.numeral",
+      "gloss": "шість",
+      "example": "У нас шість яєць."
+    },
+    {
+      "id": "warm.adjective",
+      "gloss": "теплий",
+      "example": "Вода тепла."
+    },
+    {
+      "id": "brother.noun",
+      "gloss": "брат",
+      "example": "Моєму братові десять років."
+    },
+    {
+      "id": "lunch.noun",
+      "gloss": "обід",
+      "example": "Ми обідаємо о другій."
+    },
+    {
+      "id": "like.verb",
+      "gloss": "любити, подобатися",
+      "example": "Я люблю музику."
+    },
+    {
+      "id": "watch.verb",
+      "gloss": "дивитися",
+      "example": "Ми дивимося фільм."
+    },
+    {
+      "id": "write.verb",
+      "gloss": "писати",
+      "example": "Я пишу листа бабусі."
+    },
+    {
+      "id": "hotel.noun",
+      "gloss": "готель",
+      "example": "Наш готель у центрі."
+    },
+    {
+      "id": "cheap.adjective",
+      "gloss": "дешевий",
+      "example": "Цей светр дешевий."
+    },
+    {
+      "id": "morning.noun",
+      "gloss": "ранок",
+      "example": "Це був чудовий ранок."
+    },
+    {
+      "id": "big.adjective",
+      "gloss": "великий",
+      "example": "У нас великий будинок."
+    },
+    {
+      "id": "hurt.verb",
+      "gloss": "боліти",
+      "example": "Що в тебе болить?"
+    },
+    {
+      "id": "small.adjective",
+      "gloss": "маленький",
+      "example": "У мене маленька кімната."
+    },
+    {
+      "id": "egg.noun",
+      "gloss": "яйце",
+      "example": "На сніданок я їм яйце."
+    },
+    {
+      "id": "sleep.verb",
+      "gloss": "спати",
+      "example": "Ти добре спав?"
+    },
+    {
+      "id": "sister.noun",
+      "gloss": "сестра",
+      "example": "Моя сестра живе в Лондоні."
+    },
+    {
+      "id": "evening.noun",
+      "gloss": "вечір",
+      "example": "Увечері я дивлюся телевізор."
+    },
+    {
+      "id": "snow.noun",
+      "gloss": "сніг",
+      "example": "Діти люблять сніг."
+    },
+    {
+      "id": "and.conjunction",
+      "gloss": "і",
+      "example": "У мене є брат і сестра."
+    },
+    {
+      "id": "listen.verb",
+      "gloss": "слухати",
+      "example": "Слухай уважно!"
+    },
+    {
+      "id": "word.noun",
+      "gloss": "слово",
+      "example": "Що означає це слово?"
+    },
+    {
+      "id": "left.adverb",
+      "gloss": "ліворуч",
+      "example": "Поверніть, будь ласка, ліворуч."
+    },
+    {
+      "id": "colour.noun",
+      "gloss": "колір",
+      "example": "Який твій улюблений колір?"
+    },
+    {
+      "id": "we.pronoun",
+      "gloss": "ми",
+      "example": "Ми живемо разом."
+    },
+    {
+      "id": "fish.noun",
+      "gloss": "риба",
+      "example": "У п'ятницю ми їмо рибу."
+    },
+    {
+      "id": "seven.numeral",
+      "gloss": "сім",
+      "example": "У тижні сім днів."
+    },
+    {
+      "id": "person.noun",
+      "gloss": "людина",
+      "example": "Він хороша людина."
+    },
+    {
+      "id": "chair.noun",
+      "gloss": "стілець",
+      "example": "Сідай на стілець."
+    },
+    {
+      "id": "who.pronoun",
+      "gloss": "хто",
+      "example": "Хто це?"
+    },
+    {
+      "id": "medicine.noun",
+      "gloss": "ліки",
+      "example": "Ці ліки дуже добрі."
+    },
+    {
+      "id": "monday.noun",
+      "gloss": "понеділок",
+      "example": "У понеділок я йду на роботу."
+    },
+    {
+      "id": "right.adverb",
+      "gloss": "праворуч",
+      "example": "На перехресті йди праворуч."
+    },
+    {
+      "id": "red.adjective",
+      "gloss": "червоний",
+      "example": "Я люблю червоний колір."
+    },
+    {
+      "id": "understand.verb",
+      "gloss": "розуміти",
+      "example": "Я не розумію."
+    },
+    {
+      "id": "walk.noun",
+      "gloss": "прогулянка",
+      "example": "Ми йдемо на прогулянку із собакою."
+    },
+    {
+      "id": "question.noun",
+      "gloss": "питання",
+      "example": "У мене є питання."
+    },
+    {
+      "id": "tree.noun",
+      "gloss": "дерево",
+      "example": "У саду росте старе дерево."
+    },
+    {
+      "id": "dinner.noun",
+      "gloss": "вечеря",
+      "example": "Вечеря о сьомій."
+    },
+    {
+      "id": "very.adverb",
+      "gloss": "дуже",
+      "example": "Я дуже втомився."
+    },
+    {
+      "id": "minute.noun",
+      "gloss": "хвилина",
+      "example": "Зачекай хвилину!"
+    },
+    {
+      "id": "people.noun",
+      "gloss": "люди",
+      "example": "На вулиці багато людей."
+    },
+    {
+      "id": "phone.noun",
+      "gloss": "телефон",
+      "example": "Де мій телефон?"
+    },
+    {
+      "id": "new.adjective",
+      "gloss": "новий",
+      "example": "У мене новий телефон."
+    },
+    {
+      "id": "tired.adjective",
+      "gloss": "втомлений",
+      "example": "Після роботи я втомлююся."
+    },
+    {
+      "id": "cheese.noun",
+      "gloss": "сир",
+      "example": "Я купую сир і масло."
+    },
+    {
+      "id": "plane.noun",
+      "gloss": "літак",
+      "example": "Літак вилітає о восьмій."
+    },
+    {
+      "id": "price.noun",
+      "gloss": "ціна",
+      "example": "Ціна хороша."
+    },
+    {
+      "id": "bad.adjective",
+      "gloss": "поганий",
+      "example": "Це був поганий день."
+    },
+    {
+      "id": "football.noun",
+      "gloss": "футбол",
+      "example": "Ти любиш футбол?"
+    },
+    {
+      "id": "office.noun",
+      "gloss": "офіс",
+      "example": "Я працюю в офісі."
+    },
+    {
+      "id": "eight.numeral",
+      "gloss": "вісім",
+      "example": "Я сплю вісім годин."
+    },
+    {
+      "id": "hot.adjective",
+      "gloss": "гарячий, спекотний",
+      "example": "Літо спекотне."
+    },
+    {
+      "id": "they.pronoun",
+      "gloss": "вони",
+      "example": "Вони вдома."
+    },
+    {
+      "id": "son.noun",
+      "gloss": "син",
+      "example": "Наш син ходить до школи."
+    },
+    {
+      "id": "juice.noun",
+      "gloss": "сік",
+      "example": "Діти п'ють апельсиновий сік."
+    },
+    {
+      "id": "always.adverb",
+      "gloss": "завжди",
+      "example": "Я завжди п'ю чай."
+    },
+    {
+      "id": "key.noun",
+      "gloss": "ключ",
+      "example": "Де мої ключі?"
+    },
+    {
+      "id": "how.adverb",
+      "gloss": "як",
+      "example": "Як справи?"
+    },
+    {
+      "id": "straight_on.adverb",
+      "gloss": "прямо",
+      "example": "Йди прямо до парку."
+    },
+    {
+      "id": "shoes.noun",
+      "gloss": "взуття, черевики",
+      "example": "Ці черевики зручні."
+    },
+    {
+      "id": "leg.noun",
+      "gloss": "нога",
+      "example": "Я зламав ногу."
+    },
+    {
+      "id": "my.pronoun",
+      "gloss": "мій",
+      "example": "Це моя кімната."
+    },
+    {
+      "id": "birthday.noun",
+      "gloss": "день народження",
+      "example": "З днем народження!"
+    },
+    {
+      "id": "language.noun",
+      "gloss": "мова",
+      "example": "Скільки мов ти знаєш?"
+    },
+    {
+      "id": "night.noun",
+      "gloss": "ніч",
+      "example": "Уночі йде сніг."
+    },
+    {
+      "id": "cook.verb",
+      "gloss": "готувати",
+      "example": "Тато добре готує."
+    },
+    {
+      "id": "daughter.noun",
+      "gloss": "донька",
+      "example": "У них маленька донька."
+    },
+    {
+      "id": "sea.noun",
+      "gloss": "море",
+      "example": "Море сьогодні спокійне."
+    },
+    {
+      "id": "speak.verb",
+      "gloss": "розмовляти",
+      "example": "Ти розмовляєш англійською?"
+    },
+    {
+      "id": "bathroom.noun",
+      "gloss": "ванна кімната",
+      "example": "Ванна кімната нагорі."
+    },
+    {
+      "id": "tuesday.noun",
+      "gloss": "вівторок",
+      "example": "У вівторок у мене урок."
+    },
+    {
+      "id": "far.adverb",
+      "gloss": "далеко",
+      "example": "Це далеко звідси?"
+    },
+    {
+      "id": "white.adjective",
+      "gloss": "білий",
+      "example": "Сніг білий."
+    },
+    {
+      "id": "live.verb",
+      "gloss": "жити",
+      "example": "Я живу в Кракові."
+    },
+    {
+      "id": "eye.noun",
+      "gloss": "око",
+      "example": "Заплющ очі."
+    },
+    {
+      "id": "hungry.adjective",
+      "gloss": "голодний",
+      "example": "Я голодний."
+    },
+    {
+      "id": "need.verb",
+      "gloss": "потребувати",
+      "example": "Мені потрібна допомога."
+    },
+    {
+      "id": "swim.verb",
+      "gloss": "плавати",
+      "example": "Ти вмієш плавати?"
+    },
+    {
+      "id": "lesson.noun",
+      "gloss": "урок",
+      "example": "Урок триває годину."
+    },
+    {
+      "id": "parents.noun",
+      "gloss": "батьки",
+      "example": "Мої батьки живуть у Любліні."
+    },
+    {
+      "id": "nine.numeral",
+      "gloss": "дев'ять",
+      "example": "Моєму синові дев'ять років."
+    },
+    {
+      "id": "old.adjective",
+      "gloss": "старий",
+      "example": "Це дуже стара машина."
+    },
+    {
+      "id": "flower.noun",
+      "gloss": "квітка",
+      "example": "Я купую мамі квіти."
+    },
+    {
+      "id": "open.verb",
+      "gloss": "відчиняти, відчинити",
+      "example": "Я відчиняю двері."
+    },
+    {
+      "id": "near.adverb",
+      "gloss": "близько",
+      "example": "Школа зовсім близько."
+    },
+    {
+      "id": "black.adjective",
+      "gloss": "чорний",
+      "example": "Я п'ю чорну каву."
+    },
+    {
+      "id": "soup.noun",
+      "gloss": "суп",
+      "example": "Суп занадто гарячий."
+    },
+    {
+      "id": "but.conjunction",
+      "gloss": "але",
+      "example": "Холодно, але сонячно."
+    },
+    {
+      "id": "year.noun",
+      "gloss": "рік",
+      "example": "З Новим роком!"
+    },
+    {
+      "id": "here.adverb",
+      "gloss": "тут",
+      "example": "Я живу тут рік."
+    },
+    {
+      "id": "husband.noun",
+      "gloss": "чоловік",
+      "example": "Мій чоловік кухар."
+    },
+    {
+      "id": "song.noun",
+      "gloss": "пісня",
+      "example": "Це моя улюблена пісня."
+    },
+    {
+      "id": "answer.noun",
+      "gloss": "відповідь",
+      "example": "Це хороша відповідь."
+    },
+    {
+      "id": "healthy.adjective",
+      "gloss": "здоровий",
+      "example": "Мій дідусь здоровий."
+    },
+    {
+      "id": "often.adverb",
+      "gloss": "часто",
+      "example": "Я часто гуляю."
+    },
+    {
+      "id": "see.verb",
+      "gloss": "бачити",
+      "example": "Я бачу море."
+    },
+    {
+      "id": "vegetables.noun",
+      "gloss": "овочі",
+      "example": "Овочі корисні."
+    },
+    {
+      "id": "stop.noun",
+      "gloss": "зупинка",
+      "example": "Зупинка за рогом."
+    },
+    {
+      "id": "card.noun",
+      "gloss": "картка",
+      "example": "Я плачу карткою."
+    },
+    {
+      "id": "close.verb",
+      "gloss": "зачиняти, зачинити",
+      "example": "Зачини вікно, холодно."
+    },
+    {
+      "id": "wind.noun",
+      "gloss": "вітер",
+      "example": "Сьогодні дме сильний вітер."
+    },
+    {
+      "id": "good_evening.phrase",
+      "gloss": "добрий вечір",
+      "example": "Добрий вечір, як минув день?"
+    },
+    {
+      "id": "wednesday.noun",
+      "gloss": "середа",
+      "example": "Давай зустрінемося в середу."
+    },
+    {
+      "id": "wife.noun",
+      "gloss": "дружина",
+      "example": "Моя дружина працює в банку."
+    },
+    {
+      "id": "when.adverb",
+      "gloss": "коли",
+      "example": "Коли в тебе є час?"
+    },
+    {
+      "id": "game.noun",
+      "gloss": "гра",
+      "example": "Це проста гра."
+    },
+    {
+      "id": "computer.noun",
+      "gloss": "комп'ютер",
+      "example": "Мій комп'ютер старий."
+    },
+    {
+      "id": "fruit.noun",
+      "gloss": "фрукти",
+      "example": "Я щодня їм фрукти."
+    },
+    {
+      "id": "tooth.noun",
+      "gloss": "зуб",
+      "example": "Я чищу зуби двічі на день."
+    },
+    {
+      "id": "give.verb",
+      "gloss": "давати, дати",
+      "example": "Дай мені води, будь ласка."
+    },
+    {
+      "id": "ten.numeral",
+      "gloss": "десять",
+      "example": "Автобус приїде за десять хвилин."
+    },
+    {
+      "id": "airport.noun",
+      "gloss": "аеропорт",
+      "example": "Ми їдемо на таксі в аеропорт."
+    },
+    {
+      "id": "supermarket.noun",
+      "gloss": "супермаркет",
+      "example": "Супермаркет поруч із будинком."
+    },
+    {
+      "id": "living_room.noun",
+      "gloss": "вітальня",
+      "example": "Вітальня велика і світла."
+    },
+    {
+      "id": "much.adverb",
+      "gloss": "багато",
+      "example": "Вона багато читає."
+    },
+    {
+      "id": "animal.noun",
+      "gloss": "тварина",
+      "example": "Яка твоя улюблена тварина?"
+    },
+    {
+      "id": "boy.noun",
+      "gloss": "хлопчик",
+      "example": "Хлопчик грає у футбол."
+    },
+    {
+      "id": "tasty.adjective",
+      "gloss": "смачний",
+      "example": "Цей суп дуже смачний."
+    },
+    {
+      "id": "month.noun",
+      "gloss": "місяць",
+      "example": "Цей місяць дуже холодний."
+    },
+    {
+      "id": "in.preposition",
+      "gloss": "в, у",
+      "example": "Ключі в сумці."
+    },
+    {
+      "id": "present.noun",
+      "gloss": "подарунок",
+      "example": "Це подарунок для тебе."
+    },
+    {
+      "id": "university.noun",
+      "gloss": "університет",
+      "example": "Я навчаюся в університеті."
+    },
+    {
+      "id": "cold.noun",
+      "gloss": "застуда",
+      "example": "У мене застуда."
+    },
+    {
+      "id": "way.noun",
+      "gloss": "дорога",
+      "example": "Це правильна дорога до центру?"
+    },
+    {
+      "id": "jacket.noun",
+      "gloss": "куртка",
+      "example": "Візьми куртку, холодно."
+    },
+    {
+      "id": "with.preposition",
+      "gloss": "з",
+      "example": "Я йду в кіно з другом."
+    },
+    {
+      "id": "wash.verb",
+      "gloss": "мити",
+      "example": "Я мию руки."
+    },
+    {
+      "id": "thursday.noun",
+      "gloss": "четвер",
+      "example": "У четвер я граю в теніс."
+    },
+    {
+      "id": "sugar.noun",
+      "gloss": "цукор",
+      "example": "Ти п'єш каву з цукром?"
+    },
+    {
+      "id": "girl.noun",
+      "gloss": "дівчинка",
+      "example": "Дівчинка читає книжку."
+    },
+    {
+      "id": "come.verb",
+      "gloss": "приходити, прийти",
+      "example": "Приходь до мене завтра."
+    },
+    {
+      "id": "forest.noun",
+      "gloss": "ліс",
+      "example": "У лісі тихо."
+    },
+    {
+      "id": "late.adverb",
+      "gloss": "пізно",
+      "example": "Вже пізно."
+    },
+    {
+      "id": "good_night.phrase",
+      "gloss": "на добраніч",
+      "example": "На добраніч, спи добре."
+    },
+    {
+      "id": "sing.verb",
+      "gloss": "співати",
+      "example": "Діти співають пісню."
+    },
+    {
+      "id": "exam.noun",
+      "gloss": "іспит",
+      "example": "Завтра в мене іспит."
+    },
+    {
+      "id": "holiday.noun",
+      "gloss": "відпустка, канікули",
+      "example": "Куди ти їдеш у відпустку?"
+    },
+    {
+      "id": "blue.adjective",
+      "gloss": "синій, блакитний",
+      "example": "У мене блакитні очі."
+    },
+    {
+      "id": "salt.noun",
+      "gloss": "сіль",
+      "example": "Передай мені сіль, будь ласка."
+    },
+    {
+      "id": "fever.noun",
+      "gloss": "температура, жар",
+      "example": "У дитини температура."
+    },
+    {
+      "id": "must.verb",
+      "gloss": "мусити, треба",
+      "example": "Мені треба йти на роботу."
+    },
+    {
+      "id": "garden.noun",
+      "gloss": "сад",
+      "example": "Діти граються в саду."
+    },
+    {
+      "id": "meet.verb",
+      "gloss": "знайомитися, познайомитися",
+      "example": "Приємно познайомитися!"
+    },
+    {
+      "id": "friday.noun",
+      "gloss": "п'ятниця",
+      "example": "У п'ятницю ми йдемо в кіно."
+    },
+    {
+      "id": "beautiful.adjective",
+      "gloss": "гарний",
+      "example": "Який гарний день!"
+    },
+    {
+      "id": "butter.noun",
+      "gloss": "масло",
+      "example": "Хліб з маслом."
+    },
+    {
+      "id": "mountain.noun",
+      "gloss": "гора",
+      "example": "Взимку ми їздимо в гори."
+    },
+    {
+      "id": "there.adverb",
+      "gloss": "там",
+      "example": "Там магазин."
+    },
+    {
+      "id": "photo.noun",
+      "gloss": "фотографія, фото",
+      "example": "Сфотографуй нас, будь ласка."
+    },
+    {
+      "id": "pen.noun",
+      "gloss": "ручка",
+      "example": "У тебе є ручка?"
+    },
+    {
+      "id": "early.adverb",
+      "gloss": "рано",
+      "example": "Я рано встаю."
+    },
+    {
+      "id": "travel.verb",
+      "gloss": "подорожувати",
+      "example": "Я люблю подорожувати."
+    },
+    {
+      "id": "trousers.noun",
+      "gloss": "штани",
+      "example": "Я шукаю чорні штани."
+    },
+    {
+      "id": "stomach.noun",
+      "gloss": "живіт",
+      "example": "У мене болить живіт."
+    },
+    {
+      "id": "why.adverb",
+      "gloss": "чому",
+      "example": "Чому ти сумний?"
+    },
+    {
+      "id": "television.noun",
+      "gloss": "телевізор",
+      "example": "Телевізор у вітальні."
+    },
+    {
+      "id": "nice.adjective",
+      "gloss": "милий, приємний",
+      "example": "Вона дуже мила."
+    },
+    {
+      "id": "saturday.noun",
+      "gloss": "субота",
+      "example": "У суботу я довго сплю."
+    },
+    {
+      "id": "potato.noun",
+      "gloss": "картопля",
+      "example": "Я люблю картоплю."
+    },
+    {
+      "id": "love.verb",
+      "gloss": "кохати, любити",
+      "example": "Я тебе кохаю."
+    },
+    {
+      "id": "country.noun",
+      "gloss": "країна",
+      "example": "Польща — гарна країна."
+    },
+    {
+      "id": "wear.verb",
+      "gloss": "носити",
+      "example": "Вона носить окуляри."
+    },
+    {
+      "id": "this.pronoun",
+      "gloss": "цей",
+      "example": "Цей потяг їде до Кракова."
+    },
+    {
+      "id": "dance.verb",
+      "gloss": "танцювати",
+      "example": "Вона гарно танцює."
+    },
+    {
+      "id": "notebook.noun",
+      "gloss": "зошит",
+      "example": "Я пишу в зошиті."
+    },
+    {
+      "id": "river.noun",
+      "gloss": "річка",
+      "example": "Вісла — довга річка."
+    },
+    {
+      "id": "twenty.numeral",
+      "gloss": "двадцять",
+      "example": "Мені двадцять років."
+    },
+    {
+      "id": "grandmother.noun",
+      "gloss": "бабуся",
+      "example": "Бабуся живе в селі."
+    },
+    {
+      "id": "fridge.noun",
+      "gloss": "холодильник",
+      "example": "Молоко в холодильнику."
+    },
+    {
+      "id": "rice.noun",
+      "gloss": "рис",
+      "example": "Я варю рис."
+    },
+    {
+      "id": "take.verb",
+      "gloss": "брати, взяти",
+      "example": "Я візьму парасольку."
+    },
+    {
+      "id": "rest.verb",
+      "gloss": "відпочивати, відпочити",
+      "example": "Тобі треба відпочити."
+    },
+    {
+      "id": "well.adverb",
+      "gloss": "добре",
+      "example": "Ти добре співаєш."
+    },
+    {
+      "id": "sunday.noun",
+      "gloss": "неділя",
+      "example": "У неділю я відвідую бабусю."
+    },
+    {
+      "id": "passport.noun",
+      "gloss": "паспорт",
+      "example": "Не забудь паспорт!"
+    },
+    {
+      "id": "green.adjective",
+      "gloss": "зелений",
+      "example": "Трава зелена."
+    },
+    {
+      "id": "too.adverb",
+      "gloss": "теж",
+      "example": "Я теж хочу піти."
+    },
+    {
+      "id": "party.noun",
+      "gloss": "вечірка",
+      "example": "У суботу вечірка."
+    },
+    {
+      "id": "boss.noun",
+      "gloss": "начальник",
+      "example": "Мій начальник приємний."
+    },
+    {
+      "id": "chicken.noun",
+      "gloss": "курка",
+      "example": "На обід курка з рисом."
+    },
+    {
+      "id": "grandfather.noun",
+      "gloss": "дідусь",
+      "example": "Дідусь любить читати газети."
+    },
+    {
+      "id": "bird.noun",
+      "gloss": "птах",
+      "example": "Птах співає на дереві."
+    },
+    {
+      "id": "never.adverb",
+      "gloss": "ніколи",
+      "example": "Я ніколи не їм м'яса."
+    },
+    {
+      "id": "clean.verb",
+      "gloss": "прибирати",
+      "example": "У суботу я прибираю квартиру."
+    },
+    {
+      "id": "or.conjunction",
+      "gloss": "або, чи",
+      "example": "Кава чи чай?"
+    },
+    {
+      "id": "pain.noun",
+      "gloss": "біль",
+      "example": "Ви відчуваєте біль?"
+    },
+    {
+      "id": "on.preposition",
+      "gloss": "на",
+      "example": "Кішка спить на ліжку."
+    },
+    {
+      "id": "weekend.noun",
+      "gloss": "вихідні",
+      "example": "Що ти робиш на вихідних?"
+    },
+    {
+      "id": "restaurant.noun",
+      "gloss": "ресторан",
+      "example": "Сьогодні ми йдемо до ресторану."
+    },
+    {
+      "id": "taxi.noun",
+      "gloss": "таксі",
+      "example": "Я замовлю таксі."
+    },
+    {
+      "id": "dress.noun",
+      "gloss": "сукня",
+      "example": "У тебе гарна сукня!"
+    },
+    {
+      "id": "young.adjective",
+      "gloss": "молодий",
+      "example": "Це молодий учитель."
+    },
+    {
+      "id": "say.verb",
+      "gloss": "сказати, говорити",
+      "example": "Скажи щось!"
+    },
+    {
+      "id": "run.verb",
+      "gloss": "бігати",
+      "example": "Я бігаю щоранку."
+    },
+    {
+      "id": "colleague.noun",
+      "gloss": "колега",
+      "example": "Це мій колега."
+    },
+    {
+      "id": "address.noun",
+      "gloss": "адреса",
+      "example": "Яка в тебе адреса?"
+    },
+    {
+      "id": "hundred.numeral",
+      "gloss": "сто",
+      "example": "У школі сто учнів."
+    },
+    {
+      "id": "sky.noun",
+      "gloss": "небо",
+      "example": "Небо блакитне."
+    },
+    {
+      "id": "help.verb",
+      "gloss": "допомагати, допомогти",
+      "example": "Я допомагаю мамі на кухні."
+    },
+    {
+      "id": "cup.noun",
+      "gloss": "чашка",
+      "example": "Чашку кави, будь ласка."
+    },
+    {
+      "id": "dentist.noun",
+      "gloss": "стоматолог",
+      "example": "Завтра я йду до стоматолога."
+    },
+    {
+      "id": "centre.noun",
+      "gloss": "центр",
+      "example": "Я живу в центрі."
+    },
+    {
+      "id": "bag.noun",
+      "gloss": "сумка",
+      "example": "У тебе є сумка для покупок?"
+    },
+    {
+      "id": "think.verb",
+      "gloss": "думати",
+      "example": "Я думаю, що це гарна ідея."
+    },
+    {
+      "id": "summer.noun",
+      "gloss": "літо",
+      "example": "Влітку ми їздимо на море."
+    },
+    {
+      "id": "happy.adjective",
+      "gloss": "щасливий",
+      "example": "Я дуже щасливий."
+    },
+    {
+      "id": "little.adverb",
+      "gloss": "мало",
+      "example": "У мене мало часу."
+    },
+    {
+      "id": "hobby.noun",
+      "gloss": "хобі",
+      "example": "Моє хобі — фотографія."
+    },
+    {
+      "id": "company.noun",
+      "gloss": "фірма, компанія",
+      "example": "Я працюю у великій фірмі."
+    },
+    {
+      "id": "cake.noun",
+      "gloss": "торт, пиріг",
+      "example": "Бабуся пече пиріг."
+    },
+    {
+      "id": "floor.noun",
+      "gloss": "поверх",
+      "example": "Я живу на третьому поверсі."
+    },
+    {
+      "id": "everything.pronoun",
+      "gloss": "усе",
+      "example": "Усе гаразд?"
+    },
+    {
+      "id": "winter.noun",
+      "gloss": "зима",
+      "example": "Взимку холодно."
+    },
+    {
+      "id": "lake.noun",
+      "gloss": "озеро",
+      "example": "Ми плаваємо в озері."
+    },
+    {
+      "id": "fly.verb",
+      "gloss": "летіти",
+      "example": "Ми летимо до Рима."
+    },
+    {
+      "id": "shirt.noun",
+      "gloss": "сорочка",
+      "example": "Ця сорочка замала."
+    },
+    {
+      "id": "body.noun",
+      "gloss": "тіло",
+      "example": "Спорт корисний для тіла."
+    },
+    {
+      "id": "nothing.pronoun",
+      "gloss": "нічого",
+      "example": "У холодильнику нічого немає."
+    },
+    {
+      "id": "sad.adjective",
+      "gloss": "сумний",
+      "example": "Я сьогодні сумний."
+    },
+    {
+      "id": "tomato.noun",
+      "gloss": "помідор",
+      "example": "Я роблю салат з помідорів."
+    },
+    {
+      "id": "sometimes.adverb",
+      "gloss": "іноді",
+      "example": "Іноді я готую обід."
+    },
+    {
+      "id": "because.conjunction",
+      "gloss": "тому що",
+      "example": "Я залишаюся вдома, тому що йде дощ."
+    },
+    {
+      "id": "concert.noun",
+      "gloss": "концерт",
+      "example": "У нас є квитки на концерт."
+    },
+    {
+      "id": "study.verb",
+      "gloss": "вивчати, навчатися",
+      "example": "Мій брат вивчає медицину."
+    },
+    {
+      "id": "sofa.noun",
+      "gloss": "диван",
+      "example": "Ми сидимо на дивані й розмовляємо."
+    },
+    {
+      "id": "wait.verb",
+      "gloss": "чекати",
+      "example": "Я чекаю на автобус."
+    },
+    {
+      "id": "spring.noun",
+      "gloss": "весна",
+      "example": "Навесні цвітуть квіти."
+    },
+    {
+      "id": "bike.noun",
+      "gloss": "велосипед",
+      "example": "Я їжджу на велосипеді в парк."
+    },
+    {
+      "id": "yellow.adjective",
+      "gloss": "жовтий",
+      "example": "Банан жовтий."
+    },
+    {
+      "id": "cloud.noun",
+      "gloss": "хмара",
+      "example": "На небі немає хмар."
+    },
+    {
+      "id": "tall.adjective",
+      "gloss": "високий",
+      "example": "Мій тато високий."
+    },
+    {
+      "id": "banana.noun",
+      "gloss": "банан",
+      "example": "Дитина їсть банан."
+    },
+    {
+      "id": "easy.adjective",
+      "gloss": "легкий",
+      "example": "Це завдання легке."
+    },
+    {
+      "id": "heart.noun",
+      "gloss": "серце",
+      "example": "Серце б'ється швидко."
+    },
+    {
+      "id": "autumn.noun",
+      "gloss": "осінь",
+      "example": "Восени часто йде дощ."
+    },
+    {
+      "id": "difficult.adjective",
+      "gloss": "важкий",
+      "example": "Цей тест важкий."
+    },
+    {
+      "id": "museum.noun",
+      "gloss": "музей",
+      "example": "У неділю ми йдемо до музею."
+    },
+    {
+      "id": "meeting.noun",
+      "gloss": "зустріч, нарада",
+      "example": "Нарада о десятій."
+    },
+    {
+      "id": "shower.noun",
+      "gloss": "душ",
+      "example": "Вранці я приймаю душ."
+    },
+    {
+      "id": "orange.noun",
+      "gloss": "апельсин",
+      "example": "Цей апельсин солодкий."
+    },
+    {
+      "id": "know_person.verb",
+      "gloss": "знати (когось)",
+      "example": "Ти знаєш мою сестру?"
+    },
+    {
+      "id": "map.noun",
+      "gloss": "мапа, карта",
+      "example": "У тебе є мапа міста?"
+    },
+    {
+      "id": "size.noun",
+      "gloss": "розмір",
+      "example": "Який у тебе розмір?"
+    },
+    {
+      "id": "neighbour.noun",
+      "gloss": "сусід",
+      "example": "Наш сусід дуже приємний."
+    },
+    {
+      "id": "later.adverb",
+      "gloss": "пізніше",
+      "example": "Поговоримо пізніше."
+    },
+    {
+      "id": "find.verb",
+      "gloss": "знаходити, знайти",
+      "example": "Я не можу знайти ключі."
+    },
+    {
+      "id": "horse.noun",
+      "gloss": "кінь",
+      "example": "У дідуся є кінь."
+    },
+    {
+      "id": "mouth.noun",
+      "gloss": "рот",
+      "example": "Відкрийте рот, будь ласка."
+    },
+    {
+      "id": "look_for.verb",
+      "gloss": "шукати",
+      "example": "Я шукаю роботу."
+    },
+    {
+      "id": "ball.noun",
+      "gloss": "м'яч",
+      "example": "Кинь мені м'яча!"
+    },
+    {
+      "id": "email.noun",
+      "gloss": "електронний лист",
+      "example": "Я надішлю тобі листа."
+    },
+    {
+      "id": "beer.noun",
+      "gloss": "пиво",
+      "example": "Одне пиво, будь ласка."
+    },
+    {
+      "id": "first.numeral",
+      "gloss": "перший",
+      "example": "Це мій перший день на роботі."
+    },
+    {
+      "id": "lamp.noun",
+      "gloss": "лампа",
+      "example": "Лампа стоїть біля ліжка."
+    },
+    {
+      "id": "suitcase.noun",
+      "gloss": "валіза",
+      "example": "Валіза важка."
+    },
+    {
+      "id": "market.noun",
+      "gloss": "ринок",
+      "example": "У суботу я купую овочі на ринку."
+    },
+    {
+      "id": "visit.verb",
+      "gloss": "відвідувати, відвідати",
+      "example": "У суботу ми відвідуємо друзів."
+    },
+    {
+      "id": "ask.verb",
+      "gloss": "питати, запитати",
+      "example": "Запитай учителя."
+    },
+    {
+      "id": "soon.adverb",
+      "gloss": "скоро",
+      "example": "Я скоро повернуся."
+    },
+    {
+      "id": "call.verb",
+      "gloss": "дзвонити, подзвонити",
+      "example": "Подзвони мені ввечері."
+    },
+    {
+      "id": "wine.noun",
+      "gloss": "вино",
+      "example": "Ти любиш червоне вино?"
+    },
+    {
+      "id": "moon.noun",
+      "gloss": "місяць",
+      "example": "Місяць світить уночі."
+    },
+    {
+      "id": "nose.noun",
+      "gloss": "ніс",
+      "example": "У дитини червоний ніс."
+    },
+    {
+      "id": "start.verb",
+      "gloss": "починати, почати",
+      "example": "Фільм починається о восьмій."
+    },
+    {
+      "id": "guitar.noun",
+      "gloss": "гітара",
+      "example": "Мій брат грає на гітарі."
+    },
+    {
+      "id": "waiter.noun",
+      "gloss": "офіціант",
+      "example": "Офіціант приносить меню."
+    },
+    {
+      "id": "wardrobe.noun",
+      "gloss": "шафа",
+      "example": "Одяг у шафі."
+    },
+    {
+      "id": "clock.noun",
+      "gloss": "годинник",
+      "example": "Годинник висить на стіні."
+    },
+    {
+      "id": "bridge.noun",
+      "gloss": "міст",
+      "example": "Ми йдемо мостом."
+    },
+    {
+      "id": "jumper.noun",
+      "gloss": "светр",
+      "example": "Бабуся зв'язала мені светр."
+    },
+    {
+      "id": "aunt.noun",
+      "gloss": "тітка",
+      "example": "Моя тітка живе в Берліні."
+    },
+    {
+      "id": "sit.verb",
+      "gloss": "сидіти",
+      "example": "Я сиджу в саду."
+    },
+    {
+      "id": "pasta.noun",
+      "gloss": "макарони",
+      "example": "Діти люблять макарони."
+    },
+    {
+      "id": "without.preposition",
+      "gloss": "без",
+      "example": "Я п'ю каву без цукру."
+    },
+    {
+      "id": "half.numeral",
+      "gloss": "половина",
+      "example": "Дай мені половину яблука."
+    },
+    {
+      "id": "grass.noun",
+      "gloss": "трава",
+      "example": "Діти сидять на траві."
+    },
+    {
+      "id": "ambulance.noun",
+      "gloss": "швидка допомога",
+      "example": "Виклич швидку!"
+    },
+    {
+      "id": "of_course.phrase",
+      "gloss": "звичайно",
+      "example": "Звичайно, я тобі допоможу."
+    },
+    {
+      "id": "theatre.noun",
+      "gloss": "театр",
+      "example": "Я люблю ходити до театру."
+    },
+    {
+      "id": "class.noun",
+      "gloss": "клас",
+      "example": "У моєму класі двадцять учнів."
+    },
+    {
+      "id": "wall.noun",
+      "gloss": "стіна",
+      "example": "Стіни білі."
+    },
+    {
+      "id": "village.noun",
+      "gloss": "село",
+      "example": "Це маленьке село."
+    },
+    {
+      "id": "hat.noun",
+      "gloss": "шапка",
+      "example": "Взимку я ношу шапку."
+    },
+    {
+      "id": "uncle.noun",
+      "gloss": "дядько",
+      "example": "У мого дядька велика машина."
+    },
+    {
+      "id": "ice_cream.noun",
+      "gloss": "морозиво",
+      "example": "Влітку ми їмо морозиво."
+    },
+    {
+      "id": "thousand.numeral",
+      "gloss": "тисяча",
+      "example": "У мого дідуся тисяча книжок."
+    },
+    {
+      "id": "maybe.adverb",
+      "gloss": "можливо",
+      "example": "Можливо, завтра буде сонце."
     }
   ]
 }

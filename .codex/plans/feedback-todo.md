@@ -83,7 +83,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       file); security/performance advisors: nothing new
 - [ ] User reviews the sample ru/uk glosses and examples (Resources/Catalog) — moved to the follow-up
 
-## Phase 4b — Catalog sets follow-up (large) · branch `feature/catalog-sets` · [~]
+## Phase 4b — Catalog sets follow-up (large) · branch `feature/catalog-sets` · [x] merged
 
 - [x] Design: chosen 2026-11-29 ([catalog-sets/mockups.html](catalog-sets/mockups.html)): every topic
       set is always visible ("Sets · A1" in the folder sheet, "3 of 6 in dictionary", empty ones too);
@@ -96,14 +96,20 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] Implementation + E2E: virtual set rows, Set screen + preview, «Наборы» list, Today carousel (list at AX
       sizes), "Learn set" sessions, 50/50 split via `DailyStudyStore.todayPlan`/`sessionPlan`, full-bar fix in
       folder progress. Build clean, 986 unit tests green, 27 affected E2E green locally, reviews done
-- [~] PR → CI green → merged. PR: #24
+- [x] PR → CI green → merged. PR: #24
 
-## Content track (parallel, starts now)
+## Content track · branch `feature/catalog-a1-content` · [~]
 
-- [ ] Agree on the catalog JSON format (concept-based, see decision log 2026-11-29) before generating data
-- [ ] pl → ru, A1 (~300–500 entries, topics, examples): generate, user reviews translations
-- [ ] pl → uk, pl → en A1 (same entries, new translations)
-- [ ] Polish A2; then English and German pairs (A1 from Goethe / Cambridge reference lists)
+- [x] Catalog JSON format agreed (concept-based, see decision log 2026-11-29)
+- [x] A1 for every pair at once (user 2026-11-30): 391 concepts, pl/de/en terms × ru/uk/en glosses,
+      parallel examples; the 27 sample ids kept. Four new topics: basics, time, shopping, leisure
+      (WordCategory + icons + en/ru titles, `check-catalog.sh`, migration
+      `20261130120000_catalog_topics_more` + DB test). Ranks spread every topic evenly over the order.
+      Build clean, unit tests green, catalog/localization/DB checks pass
+- [ ] User reviews translations and examples (Resources/Catalog), especially ru/uk glosses
+- [ ] Apply the migration to Supabase + advisors (after merge)
+- [ ] PR → CI green → merged
+- [ ] Polish/English/German A2
 - Sources: see roadmap › Content sources.
 
 ## Phase 5 — Later
@@ -113,6 +119,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] More levels/pairs; topic picker after onboarding
 
 ## Decision log
+
+- 2026-11-30: A1 content ships for all pairs in one go; topics grow from 8 to 12 (basics, time,
+  shopping, leisure). New ids only, never renamed; Other stays for user words.
 
 - 2026-11-29: Catalog words match across languages: one shared concept list (stable concept id, level,
   topic, order) with per-language terms/examples and per-translation-language glosses; a pair joins

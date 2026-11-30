@@ -3,14 +3,14 @@
   "language": "en",
   "entries": [
     {
-      "id": "good.adjective",
-      "gloss": "good",
-      "example": "This is a good film."
+      "id": "hello.phrase",
+      "gloss": "hello",
+      "example": "Hello, how are you?"
     },
     {
-      "id": "thanks.phrase",
-      "gloss": "thank you",
-      "example": "Thank you for your help."
+      "id": "one.numeral",
+      "gloss": "one",
+      "example": "One ticket, please."
     },
     {
       "id": "water.noun",
@@ -18,29 +18,9 @@
       "example": "I drink water."
     },
     {
-      "id": "house.noun",
-      "gloss": "house",
-      "example": "This is our house."
-    },
-    {
       "id": "mother.noun",
       "gloss": "mother",
       "example": "My mother is at home."
-    },
-    {
-      "id": "eat.verb",
-      "gloss": "to eat",
-      "example": "We like to eat together."
-    },
-    {
-      "id": "work.noun",
-      "gloss": "work",
-      "example": "I have a lot of work."
-    },
-    {
-      "id": "child.noun",
-      "gloss": "child",
-      "example": "The child is sleeping."
     },
     {
       "id": "city.noun",
@@ -48,34 +28,34 @@
       "example": "It is a big city."
     },
     {
-      "id": "bread.noun",
-      "gloss": "bread",
-      "example": "I am buying bread."
+      "id": "shop.noun",
+      "gloss": "shop",
+      "example": "The shop is open until eight."
     },
     {
-      "id": "friend.noun",
-      "gloss": "friend",
-      "example": "This is my friend."
+      "id": "house.noun",
+      "gloss": "house",
+      "example": "This is our house."
     },
     {
-      "id": "book.noun",
-      "gloss": "book",
-      "example": "I am reading a book."
+      "id": "thanks.phrase",
+      "gloss": "thank you",
+      "example": "Thank you for your help."
     },
     {
-      "id": "street.noun",
-      "gloss": "street",
-      "example": "This street is long."
+      "id": "film.noun",
+      "gloss": "film",
+      "example": "This film is very funny."
     },
     {
-      "id": "father.noun",
-      "gloss": "father",
-      "example": "My father is working."
+      "id": "work.noun",
+      "gloss": "work",
+      "example": "I have a lot of work."
     },
     {
-      "id": "room.noun",
-      "gloss": "room",
-      "example": "The room is small."
+      "id": "doctor.noun",
+      "gloss": "doctor",
+      "example": "The doctor works in a hospital."
     },
     {
       "id": "dog.noun",
@@ -83,29 +63,179 @@
       "example": "The dog runs home."
     },
     {
+      "id": "two.numeral",
+      "gloss": "two",
+      "example": "I have two cats."
+    },
+    {
+      "id": "please.phrase",
+      "gloss": "please",
+      "example": "A coffee, please."
+    },
+    {
+      "id": "eat.verb",
+      "gloss": "to eat",
+      "example": "We like to eat together."
+    },
+    {
+      "id": "yes.phrase",
+      "gloss": "yes",
+      "example": "Yes, this is my house."
+    },
+    {
+      "id": "father.noun",
+      "gloss": "father",
+      "example": "My father is working."
+    },
+    {
+      "id": "today.adverb",
+      "gloss": "today",
+      "example": "Today is Monday."
+    },
+    {
+      "id": "street.noun",
+      "gloss": "street",
+      "example": "This street is long."
+    },
+    {
+      "id": "buy.verb",
+      "gloss": "to buy",
+      "example": "What do you want to buy?"
+    },
+    {
+      "id": "room.noun",
+      "gloss": "room",
+      "example": "The room is small."
+    },
+    {
+      "id": "no.phrase",
+      "gloss": "no",
+      "example": "No, thank you."
+    },
+    {
+      "id": "music.noun",
+      "gloss": "music",
+      "example": "The music is too loud."
+    },
+    {
+      "id": "work.verb",
+      "gloss": "to work",
+      "example": "I work from nine to five."
+    },
+    {
+      "id": "head.noun",
+      "gloss": "head",
+      "example": "I have a headache."
+    },
+    {
       "id": "cat.noun",
       "gloss": "cat",
       "example": "The cat sits by the window."
     },
     {
-      "id": "sun.noun",
-      "gloss": "sun",
-      "example": "The sun is shining."
+      "id": "drink.verb",
+      "gloss": "to drink",
+      "example": "What would you like to drink?"
     },
     {
-      "id": "table.noun",
-      "gloss": "table",
-      "example": "The book is on the table."
+      "id": "good.adjective",
+      "gloss": "good",
+      "example": "This is a good film."
     },
     {
-      "id": "window.noun",
-      "gloss": "window",
-      "example": "Please open the window."
+      "id": "day.noun",
+      "gloss": "day",
+      "example": "Have a nice day!"
     },
     {
-      "id": "train.noun",
-      "gloss": "train",
-      "example": "The train goes fast."
+      "id": "i.pronoun",
+      "gloss": "I",
+      "example": "I like coffee too."
+    },
+    {
+      "id": "child.noun",
+      "gloss": "child",
+      "example": "The child is sleeping."
+    },
+    {
+      "id": "car.noun",
+      "gloss": "car",
+      "example": "The car is in front of the house."
+    },
+    {
+      "id": "how_much.adverb",
+      "gloss": "how much",
+      "example": "How much is the ticket?"
+    },
+    {
+      "id": "flat.noun",
+      "gloss": "flat",
+      "example": "We have a new flat."
+    },
+    {
+      "id": "three.numeral",
+      "gloss": "three",
+      "example": "I work three days a week."
+    },
+    {
+      "id": "bread.noun",
+      "gloss": "bread",
+      "example": "I am buying bread."
+    },
+    {
+      "id": "be.verb",
+      "gloss": "to be",
+      "example": "I am at home."
+    },
+    {
+      "id": "play.verb",
+      "gloss": "to play",
+      "example": "We are playing cards."
+    },
+    {
+      "id": "school.noun",
+      "gloss": "school",
+      "example": "My school is big."
+    },
+    {
+      "id": "ill.adjective",
+      "gloss": "ill",
+      "example": "I am ill, so I am staying at home."
+    },
+    {
+      "id": "weather.noun",
+      "gloss": "weather",
+      "example": "What is the weather like today?"
+    },
+    {
+      "id": "have.verb",
+      "gloss": "to have",
+      "example": "I have a brother."
+    },
+    {
+      "id": "tomorrow.adverb",
+      "gloss": "tomorrow",
+      "example": "Tomorrow I am going to Gdansk."
+    },
+    {
+      "id": "friend.noun",
+      "gloss": "friend",
+      "example": "This is my friend."
+    },
+    {
+      "id": "bus.noun",
+      "gloss": "bus",
+      "example": "I go to work by bus."
+    },
+    {
+      "id": "money.noun",
+      "gloss": "money",
+      "example": "I have no money."
+    },
+    {
+      "id": "excuse_me.phrase",
+      "gloss": "excuse me",
+      "example": "Excuse me, where is the station?"
     },
     {
       "id": "coffee.noun",
@@ -113,19 +243,119 @@
       "example": "I drink coffee in the morning."
     },
     {
+      "id": "table.noun",
+      "gloss": "table",
+      "example": "The book is on the table."
+    },
+    {
+      "id": "you.pronoun",
+      "gloss": "you",
+      "example": "Where do you live?"
+    },
+    {
+      "id": "read.verb",
+      "gloss": "to read",
+      "example": "I am reading the newspaper."
+    },
+    {
+      "id": "book.noun",
+      "gloss": "book",
+      "example": "I am reading a book."
+    },
+    {
+      "id": "now.adverb",
+      "gloss": "now",
+      "example": "I have no time now."
+    },
+    {
+      "id": "hospital.noun",
+      "gloss": "hospital",
+      "example": "Grandma is in hospital."
+    },
+    {
+      "id": "what.pronoun",
+      "gloss": "what",
+      "example": "What is this?"
+    },
+    {
+      "id": "tea.noun",
+      "gloss": "tea",
+      "example": "The tea is hot."
+    },
+    {
+      "id": "family.noun",
+      "gloss": "family",
+      "example": "My family is big."
+    },
+    {
+      "id": "sun.noun",
+      "gloss": "sun",
+      "example": "The sun is shining."
+    },
+    {
+      "id": "four.numeral",
+      "gloss": "four",
+      "example": "The table has four legs."
+    },
+    {
+      "id": "train.noun",
+      "gloss": "train",
+      "example": "The train goes fast."
+    },
+    {
+      "id": "cost.verb",
+      "gloss": "to cost",
+      "example": "How much does it cost?"
+    },
+    {
+      "id": "good_morning.phrase",
+      "gloss": "good morning",
+      "example": "Good morning, Mum!"
+    },
+    {
+      "id": "door.noun",
+      "gloss": "door",
+      "example": "Someone is knocking at the door."
+    },
+    {
+      "id": "goodbye.phrase",
+      "gloss": "goodbye",
+      "example": "Goodbye, see you tomorrow!"
+    },
+    {
+      "id": "cinema.noun",
+      "gloss": "cinema",
+      "example": "Shall we go to the cinema?"
+    },
+    {
+      "id": "learn.verb",
+      "gloss": "to learn",
+      "example": "I am learning new words."
+    },
+    {
+      "id": "time.noun",
+      "gloss": "time",
+      "example": "Time flies."
+    },
+    {
       "id": "milk.noun",
       "gloss": "milk",
       "example": "The child drinks milk."
     },
     {
-      "id": "apple.noun",
-      "gloss": "apple",
-      "example": "I am eating a red apple."
+      "id": "name.noun",
+      "gloss": "name",
+      "example": "What is your name?"
     },
     {
-      "id": "kitchen.noun",
-      "gloss": "kitchen",
-      "example": "Mother is in the kitchen."
+      "id": "want.verb",
+      "gloss": "to want",
+      "example": "I want to sleep."
+    },
+    {
+      "id": "feel.verb",
+      "gloss": "to feel",
+      "example": "How do you feel?"
     },
     {
       "id": "ticket.noun",
@@ -133,9 +363,1599 @@
       "example": "I need a ticket."
     },
     {
-      "id": "doctor.noun",
-      "gloss": "doctor",
-      "example": "The doctor works in a hospital."
+      "id": "pay.verb",
+      "gloss": "to pay",
+      "example": "Where can I pay?"
+    },
+    {
+      "id": "rain.noun",
+      "gloss": "rain",
+      "example": "It is raining all day."
+    },
+    {
+      "id": "yesterday.adverb",
+      "gloss": "yesterday",
+      "example": "Yesterday we were at the cinema."
+    },
+    {
+      "id": "can.verb",
+      "gloss": "can",
+      "example": "Can you help me?"
+    },
+    {
+      "id": "window.noun",
+      "gloss": "window",
+      "example": "Please open the window."
+    },
+    {
+      "id": "breakfast.noun",
+      "gloss": "breakfast",
+      "example": "Breakfast is ready."
+    },
+    {
+      "id": "where.adverb",
+      "gloss": "where",
+      "example": "Where is the toilet?"
+    },
+    {
+      "id": "park.noun",
+      "gloss": "park",
+      "example": "We are walking in the park."
+    },
+    {
+      "id": "teacher.noun",
+      "gloss": "teacher",
+      "example": "The teacher is writing on the board."
+    },
+    {
+      "id": "man.noun",
+      "gloss": "man",
+      "example": "That man is my teacher."
+    },
+    {
+      "id": "five.numeral",
+      "gloss": "five",
+      "example": "I have been waiting for five minutes."
+    },
+    {
+      "id": "he.pronoun",
+      "gloss": "he",
+      "example": "He is a doctor."
+    },
+    {
+      "id": "station.noun",
+      "gloss": "station",
+      "example": "The station is nearby."
+    },
+    {
+      "id": "clothes.noun",
+      "gloss": "clothes",
+      "example": "I buy clothes online."
+    },
+    {
+      "id": "hand.noun",
+      "gloss": "hand",
+      "example": "Give me your hand."
+    },
+    {
+      "id": "apple.noun",
+      "gloss": "apple",
+      "example": "I am eating a red apple."
+    },
+    {
+      "id": "she.pronoun",
+      "gloss": "she",
+      "example": "She has a cat."
+    },
+    {
+      "id": "cold.adjective",
+      "gloss": "cold",
+      "example": "Today is a cold day."
+    },
+    {
+      "id": "week.noun",
+      "gloss": "week",
+      "example": "My holiday starts in a week."
+    },
+    {
+      "id": "kitchen.noun",
+      "gloss": "kitchen",
+      "example": "Mother is in the kitchen."
+    },
+    {
+      "id": "go.verb",
+      "gloss": "to go",
+      "example": "I am going home."
+    },
+    {
+      "id": "sport.noun",
+      "gloss": "sport",
+      "example": "I do sport."
+    },
+    {
+      "id": "student.noun",
+      "gloss": "student",
+      "example": "I am a student."
+    },
+    {
+      "id": "woman.noun",
+      "gloss": "woman",
+      "example": "This woman is a teacher."
+    },
+    {
+      "id": "hour.noun",
+      "gloss": "hour",
+      "example": "The film lasts two hours."
+    },
+    {
+      "id": "meat.noun",
+      "gloss": "meat",
+      "example": "I am buying meat for lunch."
+    },
+    {
+      "id": "go_by_transport.verb",
+      "gloss": "to go (by vehicle)",
+      "example": "Tomorrow we are going to the sea."
+    },
+    {
+      "id": "expensive.adjective",
+      "gloss": "expensive",
+      "example": "This flat is too expensive."
+    },
+    {
+      "id": "do.verb",
+      "gloss": "to do",
+      "example": "What are you doing?"
+    },
+    {
+      "id": "pharmacy.noun",
+      "gloss": "pharmacy",
+      "example": "Where is the pharmacy?"
+    },
+    {
+      "id": "know.verb",
+      "gloss": "to know",
+      "example": "I don't know."
+    },
+    {
+      "id": "bed.noun",
+      "gloss": "bed",
+      "example": "I am going to bed."
+    },
+    {
+      "id": "six.numeral",
+      "gloss": "six",
+      "example": "We have six eggs."
+    },
+    {
+      "id": "warm.adjective",
+      "gloss": "warm",
+      "example": "The water is warm."
+    },
+    {
+      "id": "brother.noun",
+      "gloss": "brother",
+      "example": "My brother is ten years old."
+    },
+    {
+      "id": "lunch.noun",
+      "gloss": "lunch",
+      "example": "We have lunch at two o'clock."
+    },
+    {
+      "id": "like.verb",
+      "gloss": "to like",
+      "example": "I like music."
+    },
+    {
+      "id": "watch.verb",
+      "gloss": "to watch",
+      "example": "We are watching a film."
+    },
+    {
+      "id": "write.verb",
+      "gloss": "to write",
+      "example": "I am writing a letter to Grandma."
+    },
+    {
+      "id": "hotel.noun",
+      "gloss": "hotel",
+      "example": "Our hotel is in the centre."
+    },
+    {
+      "id": "cheap.adjective",
+      "gloss": "cheap",
+      "example": "This jumper is cheap."
+    },
+    {
+      "id": "morning.noun",
+      "gloss": "morning",
+      "example": "It was a beautiful morning."
+    },
+    {
+      "id": "big.adjective",
+      "gloss": "big",
+      "example": "We have a big house."
+    },
+    {
+      "id": "hurt.verb",
+      "gloss": "to hurt",
+      "example": "What hurts?"
+    },
+    {
+      "id": "small.adjective",
+      "gloss": "small",
+      "example": "I have a small room."
+    },
+    {
+      "id": "egg.noun",
+      "gloss": "egg",
+      "example": "I eat an egg for breakfast."
+    },
+    {
+      "id": "sleep.verb",
+      "gloss": "to sleep",
+      "example": "Did you sleep well?"
+    },
+    {
+      "id": "sister.noun",
+      "gloss": "sister",
+      "example": "My sister lives in London."
+    },
+    {
+      "id": "evening.noun",
+      "gloss": "evening",
+      "example": "In the evening I watch TV."
+    },
+    {
+      "id": "snow.noun",
+      "gloss": "snow",
+      "example": "Children like snow."
+    },
+    {
+      "id": "and.conjunction",
+      "gloss": "and",
+      "example": "I have a brother and a sister."
+    },
+    {
+      "id": "listen.verb",
+      "gloss": "to listen",
+      "example": "Listen carefully!"
+    },
+    {
+      "id": "word.noun",
+      "gloss": "word",
+      "example": "What does this word mean?"
+    },
+    {
+      "id": "left.adverb",
+      "gloss": "left",
+      "example": "Please turn left."
+    },
+    {
+      "id": "colour.noun",
+      "gloss": "colour",
+      "example": "What is your favourite colour?"
+    },
+    {
+      "id": "we.pronoun",
+      "gloss": "we",
+      "example": "We live together."
+    },
+    {
+      "id": "fish.noun",
+      "gloss": "fish",
+      "example": "On Friday we eat fish."
+    },
+    {
+      "id": "seven.numeral",
+      "gloss": "seven",
+      "example": "A week has seven days."
+    },
+    {
+      "id": "person.noun",
+      "gloss": "person",
+      "example": "He is a good person."
+    },
+    {
+      "id": "chair.noun",
+      "gloss": "chair",
+      "example": "Sit on the chair."
+    },
+    {
+      "id": "who.pronoun",
+      "gloss": "who",
+      "example": "Who is that?"
+    },
+    {
+      "id": "medicine.noun",
+      "gloss": "medicine",
+      "example": "This medicine is very good."
+    },
+    {
+      "id": "monday.noun",
+      "gloss": "Monday",
+      "example": "On Monday I go to work."
+    },
+    {
+      "id": "right.adverb",
+      "gloss": "right",
+      "example": "Go right at the crossroads."
+    },
+    {
+      "id": "red.adjective",
+      "gloss": "red",
+      "example": "I like the colour red."
+    },
+    {
+      "id": "understand.verb",
+      "gloss": "to understand",
+      "example": "I don't understand."
+    },
+    {
+      "id": "walk.noun",
+      "gloss": "walk",
+      "example": "We are going for a walk with the dog."
+    },
+    {
+      "id": "question.noun",
+      "gloss": "question",
+      "example": "I have a question."
+    },
+    {
+      "id": "tree.noun",
+      "gloss": "tree",
+      "example": "There is an old tree in the garden."
+    },
+    {
+      "id": "dinner.noun",
+      "gloss": "dinner",
+      "example": "Dinner is at seven."
+    },
+    {
+      "id": "very.adverb",
+      "gloss": "very",
+      "example": "I am very tired."
+    },
+    {
+      "id": "minute.noun",
+      "gloss": "minute",
+      "example": "Wait a minute!"
+    },
+    {
+      "id": "people.noun",
+      "gloss": "people",
+      "example": "There are many people in the street."
+    },
+    {
+      "id": "phone.noun",
+      "gloss": "phone",
+      "example": "Where is my phone?"
+    },
+    {
+      "id": "new.adjective",
+      "gloss": "new",
+      "example": "I have a new phone."
+    },
+    {
+      "id": "tired.adjective",
+      "gloss": "tired",
+      "example": "I am tired after work."
+    },
+    {
+      "id": "cheese.noun",
+      "gloss": "cheese",
+      "example": "I am buying cheese and butter."
+    },
+    {
+      "id": "plane.noun",
+      "gloss": "plane",
+      "example": "The plane takes off at eight."
+    },
+    {
+      "id": "price.noun",
+      "gloss": "price",
+      "example": "The price is good."
+    },
+    {
+      "id": "bad.adjective",
+      "gloss": "bad",
+      "example": "It was a bad day."
+    },
+    {
+      "id": "football.noun",
+      "gloss": "football",
+      "example": "Do you like football?"
+    },
+    {
+      "id": "office.noun",
+      "gloss": "office",
+      "example": "I work in an office."
+    },
+    {
+      "id": "eight.numeral",
+      "gloss": "eight",
+      "example": "I sleep eight hours."
+    },
+    {
+      "id": "hot.adjective",
+      "gloss": "hot",
+      "example": "The summer is hot."
+    },
+    {
+      "id": "they.pronoun",
+      "gloss": "they",
+      "example": "They are at home."
+    },
+    {
+      "id": "son.noun",
+      "gloss": "son",
+      "example": "Our son goes to school."
+    },
+    {
+      "id": "juice.noun",
+      "gloss": "juice",
+      "example": "The children drink orange juice."
+    },
+    {
+      "id": "always.adverb",
+      "gloss": "always",
+      "example": "I always drink tea."
+    },
+    {
+      "id": "key.noun",
+      "gloss": "key",
+      "example": "Where are my keys?"
+    },
+    {
+      "id": "how.adverb",
+      "gloss": "how",
+      "example": "How are you?"
+    },
+    {
+      "id": "straight_on.adverb",
+      "gloss": "straight on",
+      "example": "Go straight on to the park."
+    },
+    {
+      "id": "shoes.noun",
+      "gloss": "shoes",
+      "example": "These shoes are comfortable."
+    },
+    {
+      "id": "leg.noun",
+      "gloss": "leg",
+      "example": "I broke my leg."
+    },
+    {
+      "id": "my.pronoun",
+      "gloss": "my",
+      "example": "This is my room."
+    },
+    {
+      "id": "birthday.noun",
+      "gloss": "birthday",
+      "example": "Happy birthday!"
+    },
+    {
+      "id": "language.noun",
+      "gloss": "language",
+      "example": "How many languages do you speak?"
+    },
+    {
+      "id": "night.noun",
+      "gloss": "night",
+      "example": "It snows at night."
+    },
+    {
+      "id": "cook.verb",
+      "gloss": "to cook",
+      "example": "Dad cooks well."
+    },
+    {
+      "id": "daughter.noun",
+      "gloss": "daughter",
+      "example": "They have a little daughter."
+    },
+    {
+      "id": "sea.noun",
+      "gloss": "sea",
+      "example": "The sea is calm today."
+    },
+    {
+      "id": "speak.verb",
+      "gloss": "to speak",
+      "example": "Do you speak English?"
+    },
+    {
+      "id": "bathroom.noun",
+      "gloss": "bathroom",
+      "example": "The bathroom is upstairs."
+    },
+    {
+      "id": "tuesday.noun",
+      "gloss": "Tuesday",
+      "example": "On Tuesday I have a lesson."
+    },
+    {
+      "id": "far.adverb",
+      "gloss": "far",
+      "example": "Is it far from here?"
+    },
+    {
+      "id": "white.adjective",
+      "gloss": "white",
+      "example": "Snow is white."
+    },
+    {
+      "id": "live.verb",
+      "gloss": "to live",
+      "example": "I live in Krakow."
+    },
+    {
+      "id": "eye.noun",
+      "gloss": "eye",
+      "example": "Close your eyes."
+    },
+    {
+      "id": "hungry.adjective",
+      "gloss": "hungry",
+      "example": "I am hungry."
+    },
+    {
+      "id": "need.verb",
+      "gloss": "to need",
+      "example": "I need help."
+    },
+    {
+      "id": "swim.verb",
+      "gloss": "to swim",
+      "example": "Can you swim?"
+    },
+    {
+      "id": "lesson.noun",
+      "gloss": "lesson",
+      "example": "The lesson lasts an hour."
+    },
+    {
+      "id": "parents.noun",
+      "gloss": "parents",
+      "example": "My parents live in Lublin."
+    },
+    {
+      "id": "nine.numeral",
+      "gloss": "nine",
+      "example": "My son is nine years old."
+    },
+    {
+      "id": "old.adjective",
+      "gloss": "old",
+      "example": "This is a very old car."
+    },
+    {
+      "id": "flower.noun",
+      "gloss": "flower",
+      "example": "I am buying flowers for Mum."
+    },
+    {
+      "id": "open.verb",
+      "gloss": "to open",
+      "example": "I open the door."
+    },
+    {
+      "id": "near.adverb",
+      "gloss": "near",
+      "example": "The school is very near."
+    },
+    {
+      "id": "black.adjective",
+      "gloss": "black",
+      "example": "I drink black coffee."
+    },
+    {
+      "id": "soup.noun",
+      "gloss": "soup",
+      "example": "The soup is too hot."
+    },
+    {
+      "id": "but.conjunction",
+      "gloss": "but",
+      "example": "It is cold but sunny."
+    },
+    {
+      "id": "year.noun",
+      "gloss": "year",
+      "example": "Happy New Year!"
+    },
+    {
+      "id": "here.adverb",
+      "gloss": "here",
+      "example": "I have lived here for a year."
+    },
+    {
+      "id": "husband.noun",
+      "gloss": "husband",
+      "example": "My husband is a cook."
+    },
+    {
+      "id": "song.noun",
+      "gloss": "song",
+      "example": "This is my favourite song."
+    },
+    {
+      "id": "answer.noun",
+      "gloss": "answer",
+      "example": "That is a good answer."
+    },
+    {
+      "id": "healthy.adjective",
+      "gloss": "healthy",
+      "example": "My grandpa is healthy."
+    },
+    {
+      "id": "often.adverb",
+      "gloss": "often",
+      "example": "I often go for a walk."
+    },
+    {
+      "id": "see.verb",
+      "gloss": "to see",
+      "example": "I can see the sea."
+    },
+    {
+      "id": "vegetables.noun",
+      "gloss": "vegetables",
+      "example": "Vegetables are healthy."
+    },
+    {
+      "id": "stop.noun",
+      "gloss": "stop",
+      "example": "The stop is around the corner."
+    },
+    {
+      "id": "card.noun",
+      "gloss": "card",
+      "example": "I pay by card."
+    },
+    {
+      "id": "close.verb",
+      "gloss": "to close",
+      "example": "Close the window, it is cold."
+    },
+    {
+      "id": "wind.noun",
+      "gloss": "wind",
+      "example": "There is a strong wind today."
+    },
+    {
+      "id": "good_evening.phrase",
+      "gloss": "good evening",
+      "example": "Good evening, how was your day?"
+    },
+    {
+      "id": "wednesday.noun",
+      "gloss": "Wednesday",
+      "example": "Let's meet on Wednesday."
+    },
+    {
+      "id": "wife.noun",
+      "gloss": "wife",
+      "example": "My wife works in a bank."
+    },
+    {
+      "id": "when.adverb",
+      "gloss": "when",
+      "example": "When do you have time?"
+    },
+    {
+      "id": "game.noun",
+      "gloss": "game",
+      "example": "This is an easy game."
+    },
+    {
+      "id": "computer.noun",
+      "gloss": "computer",
+      "example": "My computer is old."
+    },
+    {
+      "id": "fruit.noun",
+      "gloss": "fruit",
+      "example": "I eat fruit every day."
+    },
+    {
+      "id": "tooth.noun",
+      "gloss": "tooth",
+      "example": "I brush my teeth twice a day."
+    },
+    {
+      "id": "give.verb",
+      "gloss": "to give",
+      "example": "Give me some water, please."
+    },
+    {
+      "id": "ten.numeral",
+      "gloss": "ten",
+      "example": "The bus will come in ten minutes."
+    },
+    {
+      "id": "airport.noun",
+      "gloss": "airport",
+      "example": "We are taking a taxi to the airport."
+    },
+    {
+      "id": "supermarket.noun",
+      "gloss": "supermarket",
+      "example": "The supermarket is next to the house."
+    },
+    {
+      "id": "living_room.noun",
+      "gloss": "living room",
+      "example": "The living room is big and bright."
+    },
+    {
+      "id": "much.adverb",
+      "gloss": "a lot",
+      "example": "She reads a lot."
+    },
+    {
+      "id": "animal.noun",
+      "gloss": "animal",
+      "example": "What is your favourite animal?"
+    },
+    {
+      "id": "boy.noun",
+      "gloss": "boy",
+      "example": "The boy is playing football."
+    },
+    {
+      "id": "tasty.adjective",
+      "gloss": "tasty",
+      "example": "This soup is very tasty."
+    },
+    {
+      "id": "month.noun",
+      "gloss": "month",
+      "example": "This month is very cold."
+    },
+    {
+      "id": "in.preposition",
+      "gloss": "in",
+      "example": "The keys are in the bag."
+    },
+    {
+      "id": "present.noun",
+      "gloss": "present",
+      "example": "This is a present for you."
+    },
+    {
+      "id": "university.noun",
+      "gloss": "university",
+      "example": "I study at university."
+    },
+    {
+      "id": "cold.noun",
+      "gloss": "a cold",
+      "example": "I have a cold."
+    },
+    {
+      "id": "way.noun",
+      "gloss": "way",
+      "example": "Is this the right way to the centre?"
+    },
+    {
+      "id": "jacket.noun",
+      "gloss": "jacket",
+      "example": "Take a jacket, it is cold."
+    },
+    {
+      "id": "with.preposition",
+      "gloss": "with",
+      "example": "I am going to the cinema with a friend."
+    },
+    {
+      "id": "wash.verb",
+      "gloss": "to wash",
+      "example": "I am washing my hands."
+    },
+    {
+      "id": "thursday.noun",
+      "gloss": "Thursday",
+      "example": "On Thursday I play tennis."
+    },
+    {
+      "id": "sugar.noun",
+      "gloss": "sugar",
+      "example": "Do you take sugar in your coffee?"
+    },
+    {
+      "id": "girl.noun",
+      "gloss": "girl",
+      "example": "The girl is reading a book."
+    },
+    {
+      "id": "come.verb",
+      "gloss": "to come",
+      "example": "Come to my place tomorrow."
+    },
+    {
+      "id": "forest.noun",
+      "gloss": "forest",
+      "example": "It is quiet in the forest."
+    },
+    {
+      "id": "late.adverb",
+      "gloss": "late",
+      "example": "It is already late."
+    },
+    {
+      "id": "good_night.phrase",
+      "gloss": "good night",
+      "example": "Good night, sleep well."
+    },
+    {
+      "id": "sing.verb",
+      "gloss": "to sing",
+      "example": "The children are singing a song."
+    },
+    {
+      "id": "exam.noun",
+      "gloss": "exam",
+      "example": "I have an exam tomorrow."
+    },
+    {
+      "id": "holiday.noun",
+      "gloss": "holiday",
+      "example": "Where are you going on holiday?"
+    },
+    {
+      "id": "blue.adjective",
+      "gloss": "blue",
+      "example": "I have blue eyes."
+    },
+    {
+      "id": "salt.noun",
+      "gloss": "salt",
+      "example": "Pass me the salt, please."
+    },
+    {
+      "id": "fever.noun",
+      "gloss": "fever",
+      "example": "The child has a fever."
+    },
+    {
+      "id": "must.verb",
+      "gloss": "must",
+      "example": "I must go to work."
+    },
+    {
+      "id": "garden.noun",
+      "gloss": "garden",
+      "example": "The children are playing in the garden."
+    },
+    {
+      "id": "meet.verb",
+      "gloss": "to meet",
+      "example": "Nice to meet you!"
+    },
+    {
+      "id": "friday.noun",
+      "gloss": "Friday",
+      "example": "On Friday we are going to the cinema."
+    },
+    {
+      "id": "beautiful.adjective",
+      "gloss": "beautiful",
+      "example": "What a beautiful day!"
+    },
+    {
+      "id": "butter.noun",
+      "gloss": "butter",
+      "example": "Bread and butter."
+    },
+    {
+      "id": "mountain.noun",
+      "gloss": "mountain",
+      "example": "In winter we go to the mountains."
+    },
+    {
+      "id": "there.adverb",
+      "gloss": "there",
+      "example": "There is a shop there."
+    },
+    {
+      "id": "photo.noun",
+      "gloss": "photo",
+      "example": "Please take a photo of us."
+    },
+    {
+      "id": "pen.noun",
+      "gloss": "pen",
+      "example": "Do you have a pen?"
+    },
+    {
+      "id": "early.adverb",
+      "gloss": "early",
+      "example": "I get up early."
+    },
+    {
+      "id": "travel.verb",
+      "gloss": "to travel",
+      "example": "I like to travel."
+    },
+    {
+      "id": "trousers.noun",
+      "gloss": "trousers",
+      "example": "I am looking for black trousers."
+    },
+    {
+      "id": "stomach.noun",
+      "gloss": "stomach",
+      "example": "I have a stomach ache."
+    },
+    {
+      "id": "why.adverb",
+      "gloss": "why",
+      "example": "Why are you sad?"
+    },
+    {
+      "id": "television.noun",
+      "gloss": "television",
+      "example": "The television is in the living room."
+    },
+    {
+      "id": "nice.adjective",
+      "gloss": "nice",
+      "example": "She is very nice."
+    },
+    {
+      "id": "saturday.noun",
+      "gloss": "Saturday",
+      "example": "On Saturday I sleep late."
+    },
+    {
+      "id": "potato.noun",
+      "gloss": "potato",
+      "example": "I like potatoes."
+    },
+    {
+      "id": "love.verb",
+      "gloss": "to love",
+      "example": "I love you."
+    },
+    {
+      "id": "country.noun",
+      "gloss": "country",
+      "example": "Poland is a beautiful country."
+    },
+    {
+      "id": "wear.verb",
+      "gloss": "to wear",
+      "example": "She wears glasses."
+    },
+    {
+      "id": "this.pronoun",
+      "gloss": "this",
+      "example": "This train goes to Krakow."
+    },
+    {
+      "id": "dance.verb",
+      "gloss": "to dance",
+      "example": "She dances beautifully."
+    },
+    {
+      "id": "notebook.noun",
+      "gloss": "notebook",
+      "example": "I write in my notebook."
+    },
+    {
+      "id": "river.noun",
+      "gloss": "river",
+      "example": "The Vistula is a long river."
+    },
+    {
+      "id": "twenty.numeral",
+      "gloss": "twenty",
+      "example": "I am twenty years old."
+    },
+    {
+      "id": "grandmother.noun",
+      "gloss": "grandma",
+      "example": "Grandma lives in the country."
+    },
+    {
+      "id": "fridge.noun",
+      "gloss": "fridge",
+      "example": "The milk is in the fridge."
+    },
+    {
+      "id": "rice.noun",
+      "gloss": "rice",
+      "example": "I am cooking rice."
+    },
+    {
+      "id": "take.verb",
+      "gloss": "to take",
+      "example": "I'll take an umbrella."
+    },
+    {
+      "id": "rest.verb",
+      "gloss": "to rest",
+      "example": "You need to rest."
+    },
+    {
+      "id": "well.adverb",
+      "gloss": "well",
+      "example": "You sing well."
+    },
+    {
+      "id": "sunday.noun",
+      "gloss": "Sunday",
+      "example": "On Sunday I visit my grandma."
+    },
+    {
+      "id": "passport.noun",
+      "gloss": "passport",
+      "example": "Don't forget your passport!"
+    },
+    {
+      "id": "green.adjective",
+      "gloss": "green",
+      "example": "The grass is green."
+    },
+    {
+      "id": "too.adverb",
+      "gloss": "too",
+      "example": "I want to go too."
+    },
+    {
+      "id": "party.noun",
+      "gloss": "party",
+      "example": "There is a party on Saturday."
+    },
+    {
+      "id": "boss.noun",
+      "gloss": "boss",
+      "example": "My boss is nice."
+    },
+    {
+      "id": "chicken.noun",
+      "gloss": "chicken",
+      "example": "There is chicken with rice for lunch."
+    },
+    {
+      "id": "grandfather.noun",
+      "gloss": "grandpa",
+      "example": "Grandpa likes reading newspapers."
+    },
+    {
+      "id": "bird.noun",
+      "gloss": "bird",
+      "example": "A bird is singing in the tree."
+    },
+    {
+      "id": "never.adverb",
+      "gloss": "never",
+      "example": "I never eat meat."
+    },
+    {
+      "id": "clean.verb",
+      "gloss": "to clean",
+      "example": "On Saturday I clean the flat."
+    },
+    {
+      "id": "or.conjunction",
+      "gloss": "or",
+      "example": "Coffee or tea?"
+    },
+    {
+      "id": "pain.noun",
+      "gloss": "pain",
+      "example": "Are you in pain?"
+    },
+    {
+      "id": "on.preposition",
+      "gloss": "on",
+      "example": "The cat is sleeping on the bed."
+    },
+    {
+      "id": "weekend.noun",
+      "gloss": "weekend",
+      "example": "What are you doing at the weekend?"
+    },
+    {
+      "id": "restaurant.noun",
+      "gloss": "restaurant",
+      "example": "We are going to a restaurant today."
+    },
+    {
+      "id": "taxi.noun",
+      "gloss": "taxi",
+      "example": "I'll order a taxi."
+    },
+    {
+      "id": "dress.noun",
+      "gloss": "dress",
+      "example": "You have a beautiful dress!"
+    },
+    {
+      "id": "young.adjective",
+      "gloss": "young",
+      "example": "This is a young teacher."
+    },
+    {
+      "id": "say.verb",
+      "gloss": "to say",
+      "example": "Say something!"
+    },
+    {
+      "id": "run.verb",
+      "gloss": "to run",
+      "example": "I run every morning."
+    },
+    {
+      "id": "colleague.noun",
+      "gloss": "colleague",
+      "example": "This is my colleague."
+    },
+    {
+      "id": "address.noun",
+      "gloss": "address",
+      "example": "What is your address?"
+    },
+    {
+      "id": "hundred.numeral",
+      "gloss": "a hundred",
+      "example": "There are a hundred pupils in the school."
+    },
+    {
+      "id": "sky.noun",
+      "gloss": "sky",
+      "example": "The sky is blue."
+    },
+    {
+      "id": "help.verb",
+      "gloss": "to help",
+      "example": "I help my mother in the kitchen."
+    },
+    {
+      "id": "cup.noun",
+      "gloss": "cup",
+      "example": "A cup of coffee, please."
+    },
+    {
+      "id": "dentist.noun",
+      "gloss": "dentist",
+      "example": "Tomorrow I am going to the dentist."
+    },
+    {
+      "id": "centre.noun",
+      "gloss": "centre",
+      "example": "I live in the centre."
+    },
+    {
+      "id": "bag.noun",
+      "gloss": "bag",
+      "example": "Do you have a shopping bag?"
+    },
+    {
+      "id": "think.verb",
+      "gloss": "to think",
+      "example": "I think it is a good idea."
+    },
+    {
+      "id": "summer.noun",
+      "gloss": "summer",
+      "example": "In summer we go to the sea."
+    },
+    {
+      "id": "happy.adjective",
+      "gloss": "happy",
+      "example": "I am very happy."
+    },
+    {
+      "id": "little.adverb",
+      "gloss": "little",
+      "example": "I have little time."
+    },
+    {
+      "id": "hobby.noun",
+      "gloss": "hobby",
+      "example": "My hobby is photography."
+    },
+    {
+      "id": "company.noun",
+      "gloss": "company",
+      "example": "I work for a big company."
+    },
+    {
+      "id": "cake.noun",
+      "gloss": "cake",
+      "example": "Grandma is baking a cake."
+    },
+    {
+      "id": "floor.noun",
+      "gloss": "floor",
+      "example": "I live on the third floor."
+    },
+    {
+      "id": "everything.pronoun",
+      "gloss": "everything",
+      "example": "Is everything OK?"
+    },
+    {
+      "id": "winter.noun",
+      "gloss": "winter",
+      "example": "It is cold in winter."
+    },
+    {
+      "id": "lake.noun",
+      "gloss": "lake",
+      "example": "We swim in the lake."
+    },
+    {
+      "id": "fly.verb",
+      "gloss": "to fly",
+      "example": "We are flying to Rome."
+    },
+    {
+      "id": "shirt.noun",
+      "gloss": "shirt",
+      "example": "This shirt is too small."
+    },
+    {
+      "id": "body.noun",
+      "gloss": "body",
+      "example": "Sport is good for the body."
+    },
+    {
+      "id": "nothing.pronoun",
+      "gloss": "nothing",
+      "example": "There is nothing in the fridge."
+    },
+    {
+      "id": "sad.adjective",
+      "gloss": "sad",
+      "example": "I am sad today."
+    },
+    {
+      "id": "tomato.noun",
+      "gloss": "tomato",
+      "example": "I am making a tomato salad."
+    },
+    {
+      "id": "sometimes.adverb",
+      "gloss": "sometimes",
+      "example": "Sometimes I cook lunch."
+    },
+    {
+      "id": "because.conjunction",
+      "gloss": "because",
+      "example": "I am staying at home because it is raining."
+    },
+    {
+      "id": "concert.noun",
+      "gloss": "concert",
+      "example": "We have tickets for the concert."
+    },
+    {
+      "id": "study.verb",
+      "gloss": "to study",
+      "example": "My brother studies medicine."
+    },
+    {
+      "id": "sofa.noun",
+      "gloss": "sofa",
+      "example": "We are sitting on the sofa and talking."
+    },
+    {
+      "id": "wait.verb",
+      "gloss": "to wait",
+      "example": "I am waiting for the bus."
+    },
+    {
+      "id": "spring.noun",
+      "gloss": "spring",
+      "example": "Flowers bloom in spring."
+    },
+    {
+      "id": "bike.noun",
+      "gloss": "bike",
+      "example": "I ride my bike to the park."
+    },
+    {
+      "id": "yellow.adjective",
+      "gloss": "yellow",
+      "example": "The banana is yellow."
+    },
+    {
+      "id": "cloud.noun",
+      "gloss": "cloud",
+      "example": "There are no clouds in the sky."
+    },
+    {
+      "id": "tall.adjective",
+      "gloss": "tall",
+      "example": "My father is tall."
+    },
+    {
+      "id": "banana.noun",
+      "gloss": "banana",
+      "example": "The child is eating a banana."
+    },
+    {
+      "id": "easy.adjective",
+      "gloss": "easy",
+      "example": "The task is easy."
+    },
+    {
+      "id": "heart.noun",
+      "gloss": "heart",
+      "example": "The heart is beating fast."
+    },
+    {
+      "id": "autumn.noun",
+      "gloss": "autumn",
+      "example": "It often rains in autumn."
+    },
+    {
+      "id": "difficult.adjective",
+      "gloss": "difficult",
+      "example": "This test is difficult."
+    },
+    {
+      "id": "museum.noun",
+      "gloss": "museum",
+      "example": "On Sunday we are going to the museum."
+    },
+    {
+      "id": "meeting.noun",
+      "gloss": "meeting",
+      "example": "The meeting is at ten."
+    },
+    {
+      "id": "shower.noun",
+      "gloss": "shower",
+      "example": "I take a shower in the morning."
+    },
+    {
+      "id": "orange.noun",
+      "gloss": "orange",
+      "example": "This orange is sweet."
+    },
+    {
+      "id": "know_person.verb",
+      "gloss": "to know (someone)",
+      "example": "Do you know my sister?"
+    },
+    {
+      "id": "map.noun",
+      "gloss": "map",
+      "example": "Do you have a city map?"
+    },
+    {
+      "id": "size.noun",
+      "gloss": "size",
+      "example": "What size are you?"
+    },
+    {
+      "id": "neighbour.noun",
+      "gloss": "neighbour",
+      "example": "Our neighbour is very nice."
+    },
+    {
+      "id": "later.adverb",
+      "gloss": "later",
+      "example": "We'll talk later."
+    },
+    {
+      "id": "find.verb",
+      "gloss": "to find",
+      "example": "I can't find the keys."
+    },
+    {
+      "id": "horse.noun",
+      "gloss": "horse",
+      "example": "Grandpa has a horse."
+    },
+    {
+      "id": "mouth.noun",
+      "gloss": "mouth",
+      "example": "Open your mouth, please."
+    },
+    {
+      "id": "look_for.verb",
+      "gloss": "to look for",
+      "example": "I am looking for a job."
+    },
+    {
+      "id": "ball.noun",
+      "gloss": "ball",
+      "example": "Throw me the ball!"
+    },
+    {
+      "id": "email.noun",
+      "gloss": "email",
+      "example": "I'll send you an email."
+    },
+    {
+      "id": "beer.noun",
+      "gloss": "beer",
+      "example": "One beer, please."
+    },
+    {
+      "id": "first.numeral",
+      "gloss": "first",
+      "example": "It is my first day at work."
+    },
+    {
+      "id": "lamp.noun",
+      "gloss": "lamp",
+      "example": "The lamp is next to the bed."
+    },
+    {
+      "id": "suitcase.noun",
+      "gloss": "suitcase",
+      "example": "The suitcase is heavy."
+    },
+    {
+      "id": "market.noun",
+      "gloss": "market",
+      "example": "On Saturday I buy vegetables at the market."
+    },
+    {
+      "id": "visit.verb",
+      "gloss": "to visit",
+      "example": "We visit friends on Saturday."
+    },
+    {
+      "id": "ask.verb",
+      "gloss": "to ask",
+      "example": "Ask the teacher."
+    },
+    {
+      "id": "soon.adverb",
+      "gloss": "soon",
+      "example": "I'll be back soon."
+    },
+    {
+      "id": "call.verb",
+      "gloss": "to call",
+      "example": "Call me in the evening."
+    },
+    {
+      "id": "wine.noun",
+      "gloss": "wine",
+      "example": "Do you like red wine?"
+    },
+    {
+      "id": "moon.noun",
+      "gloss": "moon",
+      "example": "The moon shines at night."
+    },
+    {
+      "id": "nose.noun",
+      "gloss": "nose",
+      "example": "The child has a red nose."
+    },
+    {
+      "id": "start.verb",
+      "gloss": "to start",
+      "example": "The film starts at eight."
+    },
+    {
+      "id": "guitar.noun",
+      "gloss": "guitar",
+      "example": "My brother plays the guitar."
+    },
+    {
+      "id": "waiter.noun",
+      "gloss": "waiter",
+      "example": "The waiter brings the menu."
+    },
+    {
+      "id": "wardrobe.noun",
+      "gloss": "wardrobe",
+      "example": "The clothes are in the wardrobe."
+    },
+    {
+      "id": "clock.noun",
+      "gloss": "clock",
+      "example": "The clock is on the wall."
+    },
+    {
+      "id": "bridge.noun",
+      "gloss": "bridge",
+      "example": "We are walking across the bridge."
+    },
+    {
+      "id": "jumper.noun",
+      "gloss": "jumper",
+      "example": "Grandma knitted me a jumper."
+    },
+    {
+      "id": "aunt.noun",
+      "gloss": "aunt",
+      "example": "My aunt lives in Berlin."
+    },
+    {
+      "id": "sit.verb",
+      "gloss": "to sit",
+      "example": "I am sitting in the garden."
+    },
+    {
+      "id": "pasta.noun",
+      "gloss": "pasta",
+      "example": "Children like pasta."
+    },
+    {
+      "id": "without.preposition",
+      "gloss": "without",
+      "example": "I drink coffee without sugar."
+    },
+    {
+      "id": "half.numeral",
+      "gloss": "half",
+      "example": "Give me half an apple."
+    },
+    {
+      "id": "grass.noun",
+      "gloss": "grass",
+      "example": "The children are sitting on the grass."
+    },
+    {
+      "id": "ambulance.noun",
+      "gloss": "ambulance",
+      "example": "Call an ambulance!"
+    },
+    {
+      "id": "of_course.phrase",
+      "gloss": "of course",
+      "example": "Of course I'll help you."
+    },
+    {
+      "id": "theatre.noun",
+      "gloss": "theatre",
+      "example": "I like going to the theatre."
+    },
+    {
+      "id": "class.noun",
+      "gloss": "class",
+      "example": "There are twenty pupils in my class."
+    },
+    {
+      "id": "wall.noun",
+      "gloss": "wall",
+      "example": "The walls are white."
+    },
+    {
+      "id": "village.noun",
+      "gloss": "village",
+      "example": "It is a small village."
+    },
+    {
+      "id": "hat.noun",
+      "gloss": "hat",
+      "example": "I wear a hat in winter."
+    },
+    {
+      "id": "uncle.noun",
+      "gloss": "uncle",
+      "example": "My uncle has a big car."
+    },
+    {
+      "id": "ice_cream.noun",
+      "gloss": "ice cream",
+      "example": "In summer we eat ice cream."
+    },
+    {
+      "id": "thousand.numeral",
+      "gloss": "a thousand",
+      "example": "My grandpa has a thousand books."
+    },
+    {
+      "id": "maybe.adverb",
+      "gloss": "maybe",
+      "example": "Maybe the sun will shine tomorrow."
     }
   ]
 }

@@ -3,11 +3,15 @@ import Foundation
 /// The raw values are persisted in `Word.categoryRawValue` and must never change; show `title` in the UI.
 enum WordCategory: String, CaseIterable, Identifiable {
     // l10n:data-begin persisted raw values
+    case basics = "Основы"
+    case time = "Время и числа"
     case food = "Еда и напитки"
     case home = "Дом"
     case travel = "Путешествия"
     case nature = "Природа"
     case people = "Люди"
+    case shopping = "Покупки и одежда"
+    case leisure = "Свободное время"
     case work = "Работа и учёба"
     case health = "Здоровье"
     case other = "Другое"
@@ -18,11 +22,15 @@ enum WordCategory: String, CaseIterable, Identifiable {
     /// Localized name for the UI.
     var title: String {
         switch self {
+        case .basics: String(localized: "Basics")
+        case .time: String(localized: "Time & numbers")
         case .food: String(localized: "Food & drinks")
         case .home: String(localized: "Home")
         case .travel: String(localized: "Travel")
         case .nature: String(localized: "Nature")
         case .people: String(localized: "People")
+        case .shopping: String(localized: "Shopping & clothes")
+        case .leisure: String(localized: "Free time")
         case .work: String(localized: "Work & study")
         case .health: String(localized: "Health")
         case .other: String(localized: "Other")
@@ -60,11 +68,15 @@ extension WordCategory {
     /// derive it from case names or titles, which may be renamed. Never change an existing id.
     var stableID: String {
         switch self {
+        case .basics: "basics"
+        case .time: "time"
         case .food: "food"
         case .home: "home"
         case .travel: "travel"
         case .nature: "nature"
         case .people: "people"
+        case .shopping: "shopping"
+        case .leisure: "leisure"
         case .work: "work"
         case .health: "health"
         case .other: "other"

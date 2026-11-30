@@ -27,7 +27,8 @@ final class WordCategoryTests: XCTestCase {
     /// Persisted in SwiftData (`Word.categoryRawValue`): must never change, whatever the UI language.
     func testRawValuesArePersistedRussianAndNeverLocalized() {
         XCTAssertEqual(WordCategory.allCases.map(\.rawValue),
-                       ["Еда и напитки", "Дом", "Путешествия", "Природа", "Люди", "Работа и учёба", "Здоровье", "Другое"])
+                       ["Основы", "Время и числа", "Еда и напитки", "Дом", "Путешествия", "Природа", "Люди",
+                        "Покупки и одежда", "Свободное время", "Работа и учёба", "Здоровье", "Другое"])
         let word = Word(russian: "x", polish: "y", side: .term, category: .work)
         XCTAssertEqual(word.categoryRawValue, "Работа и учёба")
         XCTAssertEqual(word.category, .work)
@@ -35,7 +36,8 @@ final class WordCategoryTests: XCTestCase {
 
     func testTitlesAreEnglishInTheEnglishHostAndRussianInTheRussianBundle() {
         XCTAssertEqual(WordCategory.allCases.map(\.title),
-                       ["Food & drinks", "Home", "Travel", "Nature", "People", "Work & study", "Health", "Other"])
+                       ["Basics", "Time & numbers", "Food & drinks", "Home", "Travel", "Nature", "People",
+                        "Shopping & clothes", "Free time", "Work & study", "Health", "Other"])
         XCTAssertEqual(WordCategory.allCases.map { LocalizationTestSupport.ru($0.title) }, WordCategory.allCases.map(\.rawValue))
     }
 }
