@@ -118,7 +118,45 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] Placement mini-test for "I don't know my level"
 - [ ] More levels/pairs; topic picker after onboarding
 
+## Phase 6 — Word games, Elevate-style (large) · [ ] idea, not started
+
+Short 60–90 s rounds that each train one skill, with score, personal best and rising difficulty
+(reference: Elevate). Brainstorm 2026-12-01.
+
+**First batch (chosen 2026-12-01, language-agnostic: any pl/en/de × ru/uk/en pair, current data is enough):**
+
+- [ ] "True / false": a "word — translation" pair, swipe right/left; tempo rises, streak multiplier;
+      wrong pairs come from other words' translations
+- [ ] "Timed pairs": two columns of 5, a matched pair is replaced by a new one; score for speed,
+      penalty for a mistake
+- [ ] "Memory": flip cards, find word ↔ translation pairs; calm, no timer
+
+Next steps: `/mobile-ios-design` mockups (entry card «Игры» on Today, the three games, result
+screen with score and personal best) → approval → `/ios-feature-flow`. Timed games need an injectable
+clock so E2E stays deterministic.
+
+**Open decision: games and FSRS.** (1) a game result grades the card (risk: speed answers and 50 %
+guessing make noisy grades); (2) reinforcement only, schedule untouched (score, achievements, "over
+plan"); (3) hybrid, recommended: no "Good" from games, but a missed word becomes pending and comes
+back in the next Today batch.
+
+**Backlog (other ideas from the brainstorm):**
+
+- Spelling: "Diacritics" (`zolw` → `żółw`, `ż/ź/rz`; Polish-specific); "Build the word" from
+  shuffled letters with diacritic decoys
+- Listening: "Hear fast" (a game wrapper over Listening, shrinking answer time); "Minimal pairs"
+  `sz/ś`, `cz/ć`, `rz/ż`, `ę/en` (curated lists)
+- Grammar (needs data the catalog lacks): gender sort ten/ta/to; aspect pairs `robić ↔ zrobić`;
+  cloze in a sentence (needs examples)
+- For Russian speakers: "False friends" (`uroda` = красота, `dywan` = ковёр…; curated list)
+- Meta layer: a daily workout of 3 games picked for weak skills; skill profile (recognition,
+  spelling, listening, speed) with weekly growth; personal bests and adaptive difficulty per game;
+  hook into Achievements
+
 ## Decision log
+
+- 2026-12-01: Word games: first batch is True/False, Timed pairs, Memory (all work for every
+  language pair); Diacritics is out of the first batch as Polish-only. Games-vs-FSRS still open.
 
 - 2026-11-30: A1 content ships for all pairs in one go; topics grow from 8 to 12 (basics, time,
   shopping, leisure). New ids only, never renamed; Other stays for user words.
