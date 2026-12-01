@@ -1956,6 +1956,1911 @@
       "id": "maybe.adverb",
       "gloss": "может быть",
       "example": "Может быть, завтра будет солнце."
+    },
+    {
+      "id": "already.adverb",
+      "gloss": "уже",
+      "example": "Я уже закончил."
+    },
+    {
+      "id": "plate.noun",
+      "gloss": "тарелка",
+      "example": "Тарелка пустая."
+    },
+    {
+      "id": "second.numeral",
+      "gloss": "второй",
+      "example": "Это мой второй кофе сегодня."
+    },
+    {
+      "id": "bedroom.noun",
+      "gloss": "спальня",
+      "example": "Спальня наверху."
+    },
+    {
+      "id": "post_office.noun",
+      "gloss": "почта",
+      "example": "Почта закрыта в воскресенье."
+    },
+    {
+      "id": "job.noun",
+      "gloss": "профессия",
+      "example": "Какая у тебя профессия?"
+    },
+    {
+      "id": "cousin.noun",
+      "gloss": "двоюродный брат",
+      "example": "Мой двоюродный брат живёт в Германии."
+    },
+    {
+      "id": "trip.noun",
+      "gloss": "поездка, экскурсия",
+      "example": "Завтра мы едем на экскурсию."
+    },
+    {
+      "id": "swimming_pool.noun",
+      "gloss": "бассейн",
+      "example": "По средам я хожу в бассейн."
+    },
+    {
+      "id": "face.noun",
+      "gloss": "лицо",
+      "example": "Я умываю лицо холодной водой."
+    },
+    {
+      "id": "sunny.adjective",
+      "gloss": "солнечный",
+      "example": "Это был солнечный день."
+    },
+    {
+      "id": "still.adverb",
+      "gloss": "ещё",
+      "example": "Он ещё спит."
+    },
+    {
+      "id": "glass.noun",
+      "gloss": "стакан",
+      "example": "Стакан воды, пожалуйста."
+    },
+    {
+      "id": "third.numeral",
+      "gloss": "третий",
+      "example": "Это уже третий раз."
+    },
+    {
+      "id": "toilet.noun",
+      "gloss": "туалет",
+      "example": "Туалет рядом с ванной."
+    },
+    {
+      "id": "bank.noun",
+      "gloss": "банк",
+      "example": "Банк рядом с почтой."
+    },
+    {
+      "id": "cook.noun",
+      "gloss": "повар",
+      "example": "Повар готовит суп."
+    },
+    {
+      "id": "grandson.noun",
+      "gloss": "внук",
+      "example": "Бабушка ждёт внука."
+    },
+    {
+      "id": "luggage.noun",
+      "gloss": "багаж",
+      "example": "Где мой багаж?"
+    },
+    {
+      "id": "gym.noun",
+      "gloss": "спортзал",
+      "example": "После работы я иду в спортзал."
+    },
+    {
+      "id": "only.adverb",
+      "gloss": "только",
+      "example": "У меня только одна сестра."
+    },
+    {
+      "id": "ear.noun",
+      "gloss": "ухо",
+      "example": "У меня болит ухо."
+    },
+    {
+      "id": "storm.noun",
+      "gloss": "гроза",
+      "example": "Ночью была гроза."
+    },
+    {
+      "id": "almost.adverb",
+      "gloss": "почти",
+      "example": "Почти семь."
+    },
+    {
+      "id": "knife.noun",
+      "gloss": "нож",
+      "example": "Этот нож острый."
+    },
+    {
+      "id": "eleven.numeral",
+      "gloss": "одиннадцать",
+      "example": "Моей дочери одиннадцать лет."
+    },
+    {
+      "id": "balcony.noun",
+      "gloss": "балкон",
+      "example": "Мы пьём кофе на балконе."
+    },
+    {
+      "id": "cash.noun",
+      "gloss": "наличные",
+      "example": "Я плачу наличными."
+    },
+    {
+      "id": "nurse.noun",
+      "gloss": "медсестра",
+      "example": "Медсестра работает ночью."
+    },
+    {
+      "id": "granddaughter.noun",
+      "gloss": "внучка",
+      "example": "Внучка навещает дедушку."
+    },
+    {
+      "id": "rucksack.noun",
+      "gloss": "рюкзак",
+      "example": "Мой рюкзак тяжёлый."
+    },
+    {
+      "id": "team.noun",
+      "gloss": "команда",
+      "example": "Наша команда выиграла."
+    },
+    {
+      "id": "enough.adverb",
+      "gloss": "достаточно",
+      "example": "У нас достаточно времени."
+    },
+    {
+      "id": "back.noun",
+      "gloss": "спина",
+      "example": "У меня болит спина."
+    },
+    {
+      "id": "ice.noun",
+      "gloss": "лёд",
+      "example": "Осторожно, на дороге лёд."
+    },
+    {
+      "id": "fork.noun",
+      "gloss": "вилка",
+      "example": "Мне нужна вилка."
+    },
+    {
+      "id": "twelve.numeral",
+      "gloss": "двенадцать",
+      "example": "В году двенадцать месяцев."
+    },
+    {
+      "id": "stairs.noun",
+      "gloss": "лестница",
+      "example": "Лестница узкая."
+    },
+    {
+      "id": "receipt.noun",
+      "gloss": "чек",
+      "example": "Можно чек, пожалуйста?"
+    },
+    {
+      "id": "driver.noun",
+      "gloss": "водитель",
+      "example": "Мой папа — водитель автобуса."
+    },
+    {
+      "id": "together.adverb",
+      "gloss": "вместе",
+      "example": "Мы работаем вместе."
+    },
+    {
+      "id": "baby.noun",
+      "gloss": "младенец, малыш",
+      "example": "Малыш спит."
+    },
+    {
+      "id": "platform.noun",
+      "gloss": "платформа",
+      "example": "Поезд отправляется со второй платформы."
+    },
+    {
+      "id": "match.noun",
+      "gloss": "матч",
+      "example": "Мы смотрим матч по телевизору."
+    },
+    {
+      "id": "spoon.noun",
+      "gloss": "ложка",
+      "example": "Дай мне ложку для супа."
+    },
+    {
+      "id": "fifteen.numeral",
+      "gloss": "пятнадцать",
+      "example": "Совещание длится пятнадцать минут."
+    },
+    {
+      "id": "again.adverb",
+      "gloss": "снова",
+      "example": "Снова идёт дождь."
+    },
+    {
+      "id": "lift.noun",
+      "gloss": "лифт",
+      "example": "Лифт не работает."
+    },
+    {
+      "id": "finger.noun",
+      "gloss": "палец",
+      "example": "Я порезал палец."
+    },
+    {
+      "id": "temperature.noun",
+      "gloss": "температура",
+      "example": "Какая сегодня температура?"
+    },
+    {
+      "id": "checkout.noun",
+      "gloss": "касса",
+      "example": "Касса у выхода."
+    },
+    {
+      "id": "police_officer.noun",
+      "gloss": "полицейский",
+      "example": "Полицейский стоит на перекрёстке."
+    },
+    {
+      "id": "wedding.noun",
+      "gloss": "свадьба",
+      "example": "Их свадьба в июне."
+    },
+    {
+      "id": "timetable.noun",
+      "gloss": "расписание",
+      "example": "Посмотри расписание."
+    },
+    {
+      "id": "win.verb",
+      "gloss": "выигрывать, выиграть",
+      "example": "Кто выиграл?"
+    },
+    {
+      "id": "everyone.pronoun",
+      "gloss": "все",
+      "example": "Все дома."
+    },
+    {
+      "id": "bottle.noun",
+      "gloss": "бутылка",
+      "example": "Я покупаю бутылку воды."
+    },
+    {
+      "id": "thirty.numeral",
+      "gloss": "тридцать",
+      "example": "Мне тридцать лет."
+    },
+    {
+      "id": "roof.noun",
+      "gloss": "крыша",
+      "example": "Кошка сидит на крыше."
+    },
+    {
+      "id": "sale.noun",
+      "gloss": "распродажа",
+      "example": "В январе распродажи."
+    },
+    {
+      "id": "engineer.noun",
+      "gloss": "инженер",
+      "example": "Моя сестра — инженер."
+    },
+    {
+      "id": "someone.pronoun",
+      "gloss": "кто-то",
+      "example": "Кто-то звонит."
+    },
+    {
+      "id": "foot.noun",
+      "gloss": "ступня, нога",
+      "example": "У меня холодные ноги."
+    },
+    {
+      "id": "degree.noun",
+      "gloss": "градус",
+      "example": "Сейчас двадцать градусов."
+    },
+    {
+      "id": "married.adjective",
+      "gloss": "женат, замужем",
+      "example": "Мой брат женат."
+    },
+    {
+      "id": "tram.noun",
+      "gloss": "трамвай",
+      "example": "Я еду на трамвае в центр."
+    },
+    {
+      "id": "lose_game.verb",
+      "gloss": "проигрывать, проиграть",
+      "example": "Мы проиграли два — один."
+    },
+    {
+      "id": "menu.noun",
+      "gloss": "меню",
+      "example": "Меню, пожалуйста."
+    },
+    {
+      "id": "fifty.numeral",
+      "gloss": "пятьдесят",
+      "example": "Моему папе пятьдесят лет."
+    },
+    {
+      "id": "something.pronoun",
+      "gloss": "что-то, что-нибудь",
+      "example": "Хочешь что-нибудь съесть?"
+    },
+    {
+      "id": "shelf.noun",
+      "gloss": "полка",
+      "example": "Книги на полке."
+    },
+    {
+      "id": "discount.noun",
+      "gloss": "скидка",
+      "example": "Есть скидка для студентов?"
+    },
+    {
+      "id": "shop_assistant.noun",
+      "gloss": "продавец",
+      "example": "Продавец очень приятный."
+    },
+    {
+      "id": "boyfriend.noun",
+      "gloss": "парень",
+      "example": "Её парень милый."
+    },
+    {
+      "id": "underground.noun",
+      "gloss": "метро",
+      "example": "Метро быстрое."
+    },
+    {
+      "id": "nobody.pronoun",
+      "gloss": "никто",
+      "example": "Никто не знает."
+    },
+    {
+      "id": "bill.noun",
+      "gloss": "счёт",
+      "example": "Счёт, пожалуйста."
+    },
+    {
+      "id": "quarter_hour.noun",
+      "gloss": "четверть часа",
+      "example": "Я жду уже четверть часа."
+    },
+    {
+      "id": "tennis.noun",
+      "gloss": "теннис",
+      "example": "Ты любишь играть в теннис?"
+    },
+    {
+      "id": "knee.noun",
+      "gloss": "колено",
+      "example": "Я упал, и у меня болит колено."
+    },
+    {
+      "id": "cow.noun",
+      "gloss": "корова",
+      "example": "Корова даёт молоко."
+    },
+    {
+      "id": "mirror.noun",
+      "gloss": "зеркало",
+      "example": "Зеркало висит в ванной."
+    },
+    {
+      "id": "open.adjective",
+      "gloss": "открытый",
+      "example": "Магазин открыт."
+    },
+    {
+      "id": "employee.noun",
+      "gloss": "сотрудник, работник",
+      "example": "В фирме сто сотрудников."
+    },
+    {
+      "id": "every.pronoun",
+      "gloss": "каждый",
+      "example": "У каждого ученика есть книга."
+    },
+    {
+      "id": "girlfriend.noun",
+      "gloss": "девушка",
+      "example": "Моя девушка из Гданьска."
+    },
+    {
+      "id": "ship.noun",
+      "gloss": "корабль",
+      "example": "Мы плывём на корабле."
+    },
+    {
+      "id": "salad.noun",
+      "gloss": "салат",
+      "example": "Я заказываю салат."
+    },
+    {
+      "id": "second.noun",
+      "gloss": "секунда",
+      "example": "Подожди секунду!"
+    },
+    {
+      "id": "ski.verb",
+      "gloss": "кататься на лыжах",
+      "example": "Зимой мы катаемся на лыжах."
+    },
+    {
+      "id": "other.adjective",
+      "gloss": "другой",
+      "example": "Где другие дети?"
+    },
+    {
+      "id": "blood.noun",
+      "gloss": "кровь",
+      "example": "У тебя кровь на руке."
+    },
+    {
+      "id": "pig.noun",
+      "gloss": "свинья",
+      "example": "У дедушки две свиньи."
+    },
+    {
+      "id": "carpet.noun",
+      "gloss": "ковёр",
+      "example": "На полу лежит ковёр."
+    },
+    {
+      "id": "closed.adjective",
+      "gloss": "закрытый",
+      "example": "Аптека закрыта."
+    },
+    {
+      "id": "salary.noun",
+      "gloss": "зарплата",
+      "example": "У меня низкая зарплата."
+    },
+    {
+      "id": "sandwich.noun",
+      "gloss": "бутерброд",
+      "example": "Я делаю бутерброд с сыром."
+    },
+    {
+      "id": "date.noun",
+      "gloss": "дата, число",
+      "example": "Какое сегодня число?"
+    },
+    {
+      "id": "guest.noun",
+      "gloss": "гость",
+      "example": "Сегодня у нас гости."
+    },
+    {
+      "id": "flight.noun",
+      "gloss": "полёт, рейс",
+      "example": "Полёт длится два часа."
+    },
+    {
+      "id": "same.adjective",
+      "gloss": "такой же, одинаковый",
+      "example": "У нас такая же машина."
+    },
+    {
+      "id": "draw.verb",
+      "gloss": "рисовать, нарисовать",
+      "example": "Моя дочь рисует кошку."
+    },
+    {
+      "id": "bath.noun",
+      "gloss": "ванна",
+      "example": "Ребёнок в ванне."
+    },
+    {
+      "id": "cough.noun",
+      "gloss": "кашель",
+      "example": "У меня сильный кашель."
+    },
+    {
+      "id": "sheep.noun",
+      "gloss": "овца",
+      "example": "Овцы на лугу."
+    },
+    {
+      "id": "important.adjective",
+      "gloss": "важный",
+      "example": "Это очень важно."
+    },
+    {
+      "id": "sell.verb",
+      "gloss": "продавать, продать",
+      "example": "Я продаю старый велосипед."
+    },
+    {
+      "id": "job_interview.noun",
+      "gloss": "собеседование",
+      "example": "Завтра у меня собеседование."
+    },
+    {
+      "id": "roll.noun",
+      "gloss": "булочка",
+      "example": "Я покупаю булочки на завтрак."
+    },
+    {
+      "id": "calendar.noun",
+      "gloss": "календарь",
+      "example": "Я записываю это в календарь."
+    },
+    {
+      "id": "adult.noun",
+      "gloss": "взрослый",
+      "example": "Взрослые пьют кофе, дети — сок."
+    },
+    {
+      "id": "arrive.verb",
+      "gloss": "прибывать, приезжать",
+      "example": "Поезд прибывает в пять."
+    },
+    {
+      "id": "camera.noun",
+      "gloss": "фотоаппарат",
+      "example": "У меня новый фотоаппарат."
+    },
+    {
+      "id": "possible.adjective",
+      "gloss": "возможный",
+      "example": "Это возможно?"
+    },
+    {
+      "id": "cooker.noun",
+      "gloss": "плита",
+      "example": "Суп на плите."
+    },
+    {
+      "id": "try_on.verb",
+      "gloss": "примерять, примерить",
+      "example": "Можно примерить эти туфли?"
+    },
+    {
+      "id": "factory.noun",
+      "gloss": "завод, фабрика",
+      "example": "Мой дядя работает на заводе."
+    },
+    {
+      "id": "sausage.noun",
+      "gloss": "колбаса, сосиска",
+      "example": "Я люблю колбаски с гриля."
+    },
+    {
+      "id": "january.noun",
+      "gloss": "январь",
+      "example": "В январе холодно."
+    },
+    {
+      "id": "flu.noun",
+      "gloss": "грипп",
+      "example": "Я лежу в постели с гриппом."
+    },
+    {
+      "id": "mouse.noun",
+      "gloss": "мышь",
+      "example": "Кошка ловит мышь."
+    },
+    {
+      "id": "ready.adjective",
+      "gloss": "готовый",
+      "example": "Ты готов?"
+    },
+    {
+      "id": "teenager.noun",
+      "gloss": "подросток",
+      "example": "Мой сын — подросток."
+    },
+    {
+      "id": "leave.verb",
+      "gloss": "уезжать, уехать",
+      "example": "Мы уезжаем завтра."
+    },
+    {
+      "id": "exhibition.noun",
+      "gloss": "выставка",
+      "example": "Мы идём на выставку."
+    },
+    {
+      "id": "washing_machine.noun",
+      "gloss": "стиральная машина",
+      "example": "Стиральная машина в ванной."
+    },
+    {
+      "id": "true.adjective",
+      "gloss": "правдивый, настоящий",
+      "example": "Это правдивая история."
+    },
+    {
+      "id": "ham.noun",
+      "gloss": "ветчина",
+      "example": "Бутерброд с ветчиной, пожалуйста."
+    },
+    {
+      "id": "february.noun",
+      "gloss": "февраль",
+      "example": "Февраль короткий."
+    },
+    {
+      "id": "spend.verb",
+      "gloss": "тратить, потратить",
+      "example": "Я трачу много денег на одежду."
+    },
+    {
+      "id": "printer.noun",
+      "gloss": "принтер",
+      "example": "Принтер не работает."
+    },
+    {
+      "id": "hair.noun",
+      "gloss": "волосы",
+      "example": "У неё длинные волосы."
+    },
+    {
+      "id": "come_back.verb",
+      "gloss": "возвращаться, вернуться",
+      "example": "Когда ты вернёшься домой?"
+    },
+    {
+      "id": "appointment.noun",
+      "gloss": "приём (у врача)",
+      "example": "В десять у меня приём у врача."
+    },
+    {
+      "id": "rabbit.noun",
+      "gloss": "кролик",
+      "example": "У детей есть кролик."
+    },
+    {
+      "id": "fast.adjective",
+      "gloss": "быстрый",
+      "example": "Это быстрый поезд."
+    },
+    {
+      "id": "pillow.noun",
+      "gloss": "подушка",
+      "example": "Эта подушка мягкая."
+    },
+    {
+      "id": "newspaper.noun",
+      "gloss": "газета",
+      "example": "Дедушка читает газету."
+    },
+    {
+      "id": "onion.noun",
+      "gloss": "лук",
+      "example": "Я режу лук."
+    },
+    {
+      "id": "march.noun",
+      "gloss": "март",
+      "example": "В марте начинается весна."
+    },
+    {
+      "id": "coat.noun",
+      "gloss": "пальто",
+      "example": "Зимой я ношу тёплое пальто."
+    },
+    {
+      "id": "letter.noun",
+      "gloss": "письмо",
+      "example": "Я получил письмо из банка."
+    },
+    {
+      "id": "slow.adjective",
+      "gloss": "медленный",
+      "example": "Этот компьютер очень медленный."
+    },
+    {
+      "id": "beard.noun",
+      "gloss": "борода",
+      "example": "У моего папы борода."
+    },
+    {
+      "id": "book.verb",
+      "gloss": "бронировать, забронировать",
+      "example": "Я забронировал номер в гостинице."
+    },
+    {
+      "id": "blanket.noun",
+      "gloss": "плед, одеяло",
+      "example": "Дай мне плед, холодно."
+    },
+    {
+      "id": "prescription.noun",
+      "gloss": "рецепт (врача)",
+      "example": "Врач даёт мне рецепт."
+    },
+    {
+      "id": "bear.noun",
+      "gloss": "медведь",
+      "example": "В лесу живут медведи."
+    },
+    {
+      "id": "magazine.noun",
+      "gloss": "журнал",
+      "example": "Я читаю журнал в поезде."
+    },
+    {
+      "id": "carrot.noun",
+      "gloss": "морковь",
+      "example": "Кролик ест морковку."
+    },
+    {
+      "id": "april.noun",
+      "gloss": "апрель",
+      "example": "В апреле часто идёт дождь."
+    },
+    {
+      "id": "free.adjective",
+      "gloss": "бесплатный",
+      "example": "Вход бесплатный."
+    },
+    {
+      "id": "skirt.noun",
+      "gloss": "юбка",
+      "example": "Эта юбка слишком короткая."
+    },
+    {
+      "id": "form.noun",
+      "gloss": "анкета, бланк",
+      "example": "Заполните, пожалуйста, анкету."
+    },
+    {
+      "id": "short.adjective",
+      "gloss": "короткий",
+      "example": "У меня короткие волосы."
+    },
+    {
+      "id": "sightsee.verb",
+      "gloss": "осматривать, осмотреть",
+      "example": "Мы осматриваем старый город."
+    },
+    {
+      "id": "quiet.adjective",
+      "gloss": "тихий",
+      "example": "Это тихая улица."
+    },
+    {
+      "id": "picture.noun",
+      "gloss": "картина",
+      "example": "На стене висит картина."
+    },
+    {
+      "id": "cucumber.noun",
+      "gloss": "огурец",
+      "example": "Огурцы дешёвые."
+    },
+    {
+      "id": "may.noun",
+      "gloss": "май",
+      "example": "Мой день рождения в мае."
+    },
+    {
+      "id": "story.noun",
+      "gloss": "история, рассказ",
+      "example": "Расскажи мне историю."
+    },
+    {
+      "id": "tablet.noun",
+      "gloss": "таблетка",
+      "example": "Принимай одну таблетку утром."
+    },
+    {
+      "id": "plant.noun",
+      "gloss": "растение",
+      "example": "Я поливаю растения."
+    },
+    {
+      "id": "t_shirt.noun",
+      "gloss": "футболка",
+      "example": "Я покупаю белую футболку."
+    },
+    {
+      "id": "homework.noun",
+      "gloss": "домашнее задание",
+      "example": "Ты сделал домашнее задание?"
+    },
+    {
+      "id": "loud.adjective",
+      "gloss": "громкий, шумный",
+      "example": "Соседи шумные."
+    },
+    {
+      "id": "slim.adjective",
+      "gloss": "стройный, худой",
+      "example": "Она высокая и стройная."
+    },
+    {
+      "id": "tourist.noun",
+      "gloss": "турист",
+      "example": "Летом здесь много туристов."
+    },
+    {
+      "id": "light.noun",
+      "gloss": "свет",
+      "example": "Выключи свет, пожалуйста."
+    },
+    {
+      "id": "mushroom.noun",
+      "gloss": "гриб",
+      "example": "Осенью мы собираем грибы."
+    },
+    {
+      "id": "june.noun",
+      "gloss": "июнь",
+      "example": "В июне мы едем на море."
+    },
+    {
+      "id": "full.adjective",
+      "gloss": "полный",
+      "example": "Автобус полный."
+    },
+    {
+      "id": "radio.noun",
+      "gloss": "радио",
+      "example": "В машине я слушаю радио."
+    },
+    {
+      "id": "socks.noun",
+      "gloss": "носки",
+      "example": "Где мои носки?"
+    },
+    {
+      "id": "pupil.noun",
+      "gloss": "ученик",
+      "example": "Этот ученик очень способный."
+    },
+    {
+      "id": "accident.noun",
+      "gloss": "авария, несчастный случай",
+      "example": "Я попал в аварию."
+    },
+    {
+      "id": "leaf.noun",
+      "gloss": "лист",
+      "example": "Листья падают с деревьев."
+    },
+    {
+      "id": "pretty.adjective",
+      "gloss": "красивый, симпатичный",
+      "example": "У тебя красивая улыбка."
+    },
+    {
+      "id": "guide.noun",
+      "gloss": "гид, экскурсовод",
+      "example": "Гид говорит по-английски."
+    },
+    {
+      "id": "empty.adjective",
+      "gloss": "пустой",
+      "example": "Холодильник пустой."
+    },
+    {
+      "id": "heating.noun",
+      "gloss": "отопление",
+      "example": "Отопление не работает."
+    },
+    {
+      "id": "strawberry.noun",
+      "gloss": "клубника",
+      "example": "Клубника сладкая."
+    },
+    {
+      "id": "july.noun",
+      "gloss": "июль",
+      "example": "Июль жаркий."
+    },
+    {
+      "id": "programme.noun",
+      "gloss": "передача, программа",
+      "example": "Эта передача скучная."
+    },
+    {
+      "id": "gloves.noun",
+      "gloss": "перчатки",
+      "example": "Зимой я ношу перчатки."
+    },
+    {
+      "id": "course.noun",
+      "gloss": "курсы",
+      "example": "Я хожу на курсы английского."
+    },
+    {
+      "id": "correct.adjective",
+      "gloss": "правильный",
+      "example": "Это правильный ответ."
+    },
+    {
+      "id": "lemon.noun",
+      "gloss": "лимон",
+      "example": "Чай с лимоном, пожалуйста."
+    },
+    {
+      "id": "help.phrase",
+      "gloss": "помогите",
+      "example": "Помогите! Вызовите врача!"
+    },
+    {
+      "id": "rent.noun",
+      "gloss": "квартплата, арендная плата",
+      "example": "Квартплата высокая."
+    },
+    {
+      "id": "field.noun",
+      "gloss": "поле",
+      "example": "Коровы в поле."
+    },
+    {
+      "id": "friendly.adjective",
+      "gloss": "дружелюбный",
+      "example": "Люди здесь дружелюбные."
+    },
+    {
+      "id": "august.noun",
+      "gloss": "август",
+      "example": "В августе у меня отпуск."
+    },
+    {
+      "id": "beach.noun",
+      "gloss": "пляж",
+      "example": "Мы идём на пляж."
+    },
+    {
+      "id": "wrong.adjective",
+      "gloss": "неправильный",
+      "example": "Ответ неправильный."
+    },
+    {
+      "id": "scarf.noun",
+      "gloss": "шарф",
+      "example": "Возьми шарф, холодно."
+    },
+    {
+      "id": "mistake.noun",
+      "gloss": "ошибка",
+      "example": "Я сделал ошибку."
+    },
+    {
+      "id": "boring.adjective",
+      "gloss": "скучный",
+      "example": "Фильм был скучный."
+    },
+    {
+      "id": "chocolate.noun",
+      "gloss": "шоколад",
+      "example": "Дети любят шоколад."
+    },
+    {
+      "id": "september.noun",
+      "gloss": "сентябрь",
+      "example": "В сентябре дети возвращаются в школу."
+    },
+    {
+      "id": "rent.verb",
+      "gloss": "снимать, снять",
+      "example": "Мы снимаем квартиру в центре."
+    },
+    {
+      "id": "believe.verb",
+      "gloss": "верить, поверить",
+      "example": "Я тебе не верю."
+    },
+    {
+      "id": "funny.adjective",
+      "gloss": "смешной, весёлый",
+      "example": "Мой дядя очень весёлый."
+    },
+    {
+      "id": "abroad.adverb",
+      "gloss": "за границей",
+      "example": "Мой брат работает за границей."
+    },
+    {
+      "id": "break.verb",
+      "gloss": "ломать, сломать",
+      "example": "Он сломал руку."
+    },
+    {
+      "id": "hill.noun",
+      "gloss": "холм",
+      "example": "Дом стоит на холме."
+    },
+    {
+      "id": "glasses.noun",
+      "gloss": "очки",
+      "example": "Я не могу найти очки."
+    },
+    {
+      "id": "dictionary.noun",
+      "gloss": "словарь",
+      "example": "Посмотри это слово в словаре."
+    },
+    {
+      "id": "interesting.adjective",
+      "gloss": "интересный",
+      "example": "Это интересная книга."
+    },
+    {
+      "id": "remember.verb",
+      "gloss": "помнить",
+      "example": "Ты помнишь моё имя?"
+    },
+    {
+      "id": "biscuit.noun",
+      "gloss": "печенье",
+      "example": "Хочешь печенье?"
+    },
+    {
+      "id": "october.noun",
+      "gloss": "октябрь",
+      "example": "В октябре листья жёлтые."
+    },
+    {
+      "id": "move_house.verb",
+      "gloss": "переезжать, переехать",
+      "example": "Завтра мы переезжаем."
+    },
+    {
+      "id": "angry.adjective",
+      "gloss": "сердитый",
+      "example": "Мама на меня сердита."
+    },
+    {
+      "id": "border.noun",
+      "gloss": "граница",
+      "example": "Мы на границе."
+    },
+    {
+      "id": "forget.verb",
+      "gloss": "забывать, забыть",
+      "example": "Я забыл ключи."
+    },
+    {
+      "id": "umbrella.noun",
+      "gloss": "зонт",
+      "example": "Возьми зонт!"
+    },
+    {
+      "id": "page.noun",
+      "gloss": "страница",
+      "example": "Откройте книги на странице десять."
+    },
+    {
+      "id": "fall.verb",
+      "gloss": "падать, упасть",
+      "example": "Осторожно, не упади!"
+    },
+    {
+      "id": "island.noun",
+      "gloss": "остров",
+      "example": "Летом мы едем на остров."
+    },
+    {
+      "id": "free_time.noun",
+      "gloss": "свободное время",
+      "example": "Что ты делаешь в свободное время?"
+    },
+    {
+      "id": "oil.noun",
+      "gloss": "растительное масло",
+      "example": "Я жарю на масле."
+    },
+    {
+      "id": "november.noun",
+      "gloss": "ноябрь",
+      "example": "Ноябрь серый и холодный."
+    },
+    {
+      "id": "wake_up.verb",
+      "gloss": "просыпаться, проснуться",
+      "example": "Я просыпаюсь в шесть."
+    },
+    {
+      "id": "hope.verb",
+      "gloss": "надеяться",
+      "example": "Надеюсь, ты придёшь."
+    },
+    {
+      "id": "lazy.adjective",
+      "gloss": "ленивый",
+      "example": "Мой кот ленивый."
+    },
+    {
+      "id": "crossroads.noun",
+      "gloss": "перекрёсток",
+      "example": "На перекрёстке поверни налево."
+    },
+    {
+      "id": "watch.noun",
+      "gloss": "наручные часы",
+      "example": "У меня новые часы."
+    },
+    {
+      "id": "sentence.noun",
+      "gloss": "предложение",
+      "example": "Прочитай предложение."
+    },
+    {
+      "id": "decide.verb",
+      "gloss": "решать, решить",
+      "example": "Ты должен решить."
+    },
+    {
+      "id": "pepper.noun",
+      "gloss": "перец",
+      "example": "Передай мне соль и перец."
+    },
+    {
+      "id": "december.noun",
+      "gloss": "декабрь",
+      "example": "Рождество в декабре."
+    },
+    {
+      "id": "tent.noun",
+      "gloss": "палатка",
+      "example": "Мы спим в палатке."
+    },
+    {
+      "id": "dangerous.adjective",
+      "gloss": "опасный",
+      "example": "Эта дорога опасная."
+    },
+    {
+      "id": "star.noun",
+      "gloss": "звезда",
+      "example": "Ночью видно звёзды."
+    },
+    {
+      "id": "get_up.verb",
+      "gloss": "вставать, встать",
+      "example": "Вставай, уже восемь!"
+    },
+    {
+      "id": "polite.adjective",
+      "gloss": "вежливый",
+      "example": "Официант очень вежливый."
+    },
+    {
+      "id": "corner.noun",
+      "gloss": "угол",
+      "example": "Магазин на углу."
+    },
+    {
+      "id": "try.verb",
+      "gloss": "пробовать, попробовать",
+      "example": "Попробуй ещё раз."
+    },
+    {
+      "id": "wallet.noun",
+      "gloss": "кошелёк",
+      "example": "Я потерял кошелёк."
+    },
+    {
+      "id": "paper.noun",
+      "gloss": "бумага",
+      "example": "Мне нужен лист бумаги."
+    },
+    {
+      "id": "dessert.noun",
+      "gloss": "десерт",
+      "example": "На десерт мороженое."
+    },
+    {
+      "id": "midday.noun",
+      "gloss": "полдень",
+      "example": "Давай встретимся в полдень."
+    },
+    {
+      "id": "picnic.noun",
+      "gloss": "пикник",
+      "example": "В воскресенье у нас пикник в парке."
+    },
+    {
+      "id": "get_dressed.verb",
+      "gloss": "одеваться, одеться",
+      "example": "Я быстро одеваюсь."
+    },
+    {
+      "id": "explain.verb",
+      "gloss": "объяснять, объяснить",
+      "example": "Можешь мне это объяснить?"
+    },
+    {
+      "id": "weak.adjective",
+      "gloss": "слабый",
+      "example": "После болезни я ещё слабый."
+    },
+    {
+      "id": "air.noun",
+      "gloss": "воздух",
+      "example": "В горах чистый воздух."
+    },
+    {
+      "id": "shy.adjective",
+      "gloss": "застенчивый",
+      "example": "Моя дочь застенчивая."
+    },
+    {
+      "id": "square.noun",
+      "gloss": "площадь",
+      "example": "Давай встретимся на площади."
+    },
+    {
+      "id": "grey.adjective",
+      "gloss": "серый",
+      "example": "У меня серое пальто."
+    },
+    {
+      "id": "pencil.noun",
+      "gloss": "карандаш",
+      "example": "Я пишу карандашом."
+    },
+    {
+      "id": "dish.noun",
+      "gloss": "блюдо",
+      "example": "Это моё любимое блюдо."
+    },
+    {
+      "id": "midnight.noun",
+      "gloss": "полночь",
+      "example": "Я ложусь спать в полночь."
+    },
+    {
+      "id": "agree.verb",
+      "gloss": "соглашаться, согласиться",
+      "example": "Я с тобой согласен."
+    },
+    {
+      "id": "turn_on.verb",
+      "gloss": "включать, включить",
+      "example": "Включи телевизор."
+    },
+    {
+      "id": "band.noun",
+      "gloss": "группа",
+      "example": "Моя любимая группа сегодня играет концерт."
+    },
+    {
+      "id": "smile.verb",
+      "gloss": "улыбаться, улыбнуться",
+      "example": "Почему ты улыбаешься?"
+    },
+    {
+      "id": "church.noun",
+      "gloss": "церковь",
+      "example": "Эта церковь очень старая."
+    },
+    {
+      "id": "bring.verb",
+      "gloss": "приносить, принести",
+      "example": "Принеси мне воды."
+    },
+    {
+      "id": "strong.adjective",
+      "gloss": "сильный",
+      "example": "Мой брат очень сильный."
+    },
+    {
+      "id": "stone.noun",
+      "gloss": "камень",
+      "example": "Ребёнок бросает камень в воду."
+    },
+    {
+      "id": "thirsty.adjective",
+      "gloss": "хочется пить",
+      "example": "Мне хочется пить."
+    },
+    {
+      "id": "afternoon.noun",
+      "gloss": "вторая половина дня",
+      "example": "У нас свободна вторая половина дня."
+    },
+    {
+      "id": "brown.adjective",
+      "gloss": "коричневый, карий",
+      "example": "У неё карие глаза."
+    },
+    {
+      "id": "earn.verb",
+      "gloss": "зарабатывать, заработать",
+      "example": "Сколько ты зарабатываешь?"
+    },
+    {
+      "id": "turn_off.verb",
+      "gloss": "выключать, выключить",
+      "example": "Выключи компьютер."
+    },
+    {
+      "id": "put.verb",
+      "gloss": "класть, положить",
+      "example": "Положи книгу на стол."
+    },
+    {
+      "id": "piano.noun",
+      "gloss": "пианино, фортепиано",
+      "example": "Моя дочь играет на пианино."
+    },
+    {
+      "id": "laugh.verb",
+      "gloss": "смеяться",
+      "example": "Все смеются."
+    },
+    {
+      "id": "castle.noun",
+      "gloss": "замок",
+      "example": "Мы осматриваем замок."
+    },
+    {
+      "id": "sweet.adjective",
+      "gloss": "сладкий",
+      "example": "Торт слишком сладкий."
+    },
+    {
+      "id": "future.noun",
+      "gloss": "будущее",
+      "example": "Я думаю о будущем."
+    },
+    {
+      "id": "pink.adjective",
+      "gloss": "розовый",
+      "example": "Моя дочь любит розовый цвет."
+    },
+    {
+      "id": "send.verb",
+      "gloss": "отправлять, отправить",
+      "example": "Отправь мне сообщение."
+    },
+    {
+      "id": "show.verb",
+      "gloss": "показывать, показать",
+      "example": "Покажи мне фотографии."
+    },
+    {
+      "id": "illness.noun",
+      "gloss": "болезнь",
+      "example": "Грипп — частая болезнь зимой."
+    },
+    {
+      "id": "fire.noun",
+      "gloss": "огонь, костёр",
+      "example": "Мы сидим у костра."
+    },
+    {
+      "id": "rubbish.noun",
+      "gloss": "мусор",
+      "example": "Вынеси мусор, пожалуйста."
+    },
+    {
+      "id": "walk.verb",
+      "gloss": "гулять",
+      "example": "Я люблю гулять у реки."
+    },
+    {
+      "id": "change.verb",
+      "gloss": "менять, изменить",
+      "example": "Мне нужно изменить план."
+    },
+    {
+      "id": "cry.verb",
+      "gloss": "плакать",
+      "example": "Ребёнок плачет."
+    },
+    {
+      "id": "car_park.noun",
+      "gloss": "парковка",
+      "example": "Парковка за гостиницей."
+    },
+    {
+      "id": "salty.adjective",
+      "gloss": "солёный",
+      "example": "Суп слишком солёный."
+    },
+    {
+      "id": "last.adjective",
+      "gloss": "последний",
+      "example": "Это последний автобус."
+    },
+    {
+      "id": "orange.adjective",
+      "gloss": "оранжевый",
+      "example": "Я покупаю оранжевую куртку."
+    },
+    {
+      "id": "message.noun",
+      "gloss": "сообщение",
+      "example": "У меня новое сообщение."
+    },
+    {
+      "id": "wash_up.verb",
+      "gloss": "мыть посуду",
+      "example": "Кто сегодня моет посуду?"
+    },
+    {
+      "id": "health.noun",
+      "gloss": "здоровье",
+      "example": "Здоровье важнее всего."
+    },
+    {
+      "id": "nature.noun",
+      "gloss": "природа",
+      "example": "Я люблю природу."
+    },
+    {
+      "id": "happen.verb",
+      "gloss": "происходить, случиться",
+      "example": "Что случилось?"
+    },
+    {
+      "id": "collect.verb",
+      "gloss": "собирать, собрать",
+      "example": "Я собираю марки."
+    },
+    {
+      "id": "fresh.adjective",
+      "gloss": "свежий",
+      "example": "Хлеб свежий."
+    },
+    {
+      "id": "next.adjective",
+      "gloss": "следующий",
+      "example": "Следующий поезд в восемь."
+    },
+    {
+      "id": "get_married.verb",
+      "gloss": "жениться, пожениться",
+      "example": "Они поженятся в мае."
+    },
+    {
+      "id": "petrol_station.noun",
+      "gloss": "заправка",
+      "example": "Где заправка?"
+    },
+    {
+      "id": "use.verb",
+      "gloss": "пользоваться, использовать",
+      "example": "Можно воспользоваться твоим телефоном?"
+    },
+    {
+      "id": "pair.noun",
+      "gloss": "пара",
+      "example": "Я покупаю пару туфель."
+    },
+    {
+      "id": "repeat.verb",
+      "gloss": "повторять, повторить",
+      "example": "Можете повторить?"
+    },
+    {
+      "id": "soft.adjective",
+      "gloss": "мягкий",
+      "example": "Кровать мягкая."
+    },
+    {
+      "id": "plaster.noun",
+      "gloss": "пластырь",
+      "example": "Мне нужен пластырь."
+    },
+    {
+      "id": "wet.adjective",
+      "gloss": "мокрый",
+      "example": "Трава мокрая."
+    },
+    {
+      "id": "club.noun",
+      "gloss": "клуб",
+      "example": "Мой сын ходит в спортивный клуб."
+    },
+    {
+      "id": "order.verb",
+      "gloss": "заказывать, заказать",
+      "example": "Что ты заказываешь?"
+    },
+    {
+      "id": "usually.adverb",
+      "gloss": "обычно",
+      "example": "Обычно я встаю в семь."
+    },
+    {
+      "id": "if.conjunction",
+      "gloss": "если",
+      "example": "Если идёт дождь, мы остаёмся дома."
+    },
+    {
+      "id": "invite.verb",
+      "gloss": "приглашать, пригласить",
+      "example": "Я приглашаю тебя на день рождения."
+    },
+    {
+      "id": "drive.verb",
+      "gloss": "водить",
+      "example": "Ты умеешь водить машину?"
+    },
+    {
+      "id": "kilo.noun",
+      "gloss": "килограмм",
+      "example": "Килограмм яблок, пожалуйста."
+    },
+    {
+      "id": "practise.verb",
+      "gloss": "тренировать, практиковаться",
+      "example": "Я тренирую произношение."
+    },
+    {
+      "id": "comfortable.adjective",
+      "gloss": "удобный",
+      "example": "Диван удобный."
+    },
+    {
+      "id": "that.conjunction",
+      "gloss": "что",
+      "example": "Я знаю, что ты устал."
+    },
+    {
+      "id": "bake.verb",
+      "gloss": "печь, испечь",
+      "example": "Мама печёт хлеб."
+    },
+    {
+      "id": "every_day.adverb",
+      "gloss": "каждый день",
+      "example": "Я каждый день читаю газету."
+    },
+    {
+      "id": "chess.noun",
+      "gloss": "шахматы",
+      "example": "Ты играешь в шахматы?"
+    },
+    {
+      "id": "smoke.verb",
+      "gloss": "курить",
+      "example": "Я не курю."
+    },
+    {
+      "id": "dry.adjective",
+      "gloss": "сухой",
+      "example": "Полотенце уже сухое."
+    },
+    {
+      "id": "talk.verb",
+      "gloss": "разговаривать, поговорить",
+      "example": "Мы разговариваем о работе."
+    },
+    {
+      "id": "traffic_jam.noun",
+      "gloss": "пробка",
+      "example": "Мы стоим в пробке."
+    },
+    {
+      "id": "so.conjunction",
+      "gloss": "поэтому, так что",
+      "example": "Холодно, поэтому я беру куртку."
+    },
+    {
+      "id": "piece.noun",
+      "gloss": "кусок, кусочек",
+      "example": "Кусочек торта, пожалуйста."
+    },
+    {
+      "id": "teach.verb",
+      "gloss": "преподавать, учить",
+      "example": "Моя мама преподаёт в школе."
+    },
+    {
+      "id": "dark.adjective",
+      "gloss": "тёмный",
+      "example": "Комната тёмная."
+    },
+    {
+      "id": "fry.verb",
+      "gloss": "жарить, пожарить",
+      "example": "Я жарю яйца."
+    },
+    {
+      "id": "ago.adverb",
+      "gloss": "назад",
+      "example": "Это было год назад."
+    },
+    {
+      "id": "about.preposition",
+      "gloss": "о, про",
+      "example": "Мы говорим о фильме."
+    },
+    {
+      "id": "computer_game.noun",
+      "gloss": "компьютерная игра",
+      "example": "Мой сын играет в компьютерные игры."
+    },
+    {
+      "id": "kiss.verb",
+      "gloss": "целовать, поцеловать",
+      "example": "Мама целует ребёнка."
+    },
+    {
+      "id": "seat.noun",
+      "gloss": "место",
+      "example": "Это место свободно?"
+    },
+    {
+      "id": "bakery.noun",
+      "gloss": "пекарня, булочная",
+      "example": "Я покупаю хлеб в булочной."
+    },
+    {
+      "id": "busy.adjective",
+      "gloss": "занятой",
+      "example": "Я сейчас занят."
+    },
+    {
+      "id": "get_better.verb",
+      "gloss": "выздоравливать, выздороветь",
+      "example": "Надеюсь, ты скоро выздоровеешь."
+    },
+    {
+      "id": "grow.verb",
+      "gloss": "расти, вырасти",
+      "example": "Цветы быстро растут."
+    },
+    {
+      "id": "bright.adjective",
+      "gloss": "светлый",
+      "example": "Кухня светлая."
+    },
+    {
+      "id": "for.preposition",
+      "gloss": "для",
+      "example": "Это цветы для мамы."
+    },
+    {
+      "id": "taste.verb",
+      "gloss": "быть на вкус",
+      "example": "Как тебе суп на вкус?"
+    },
+    {
+      "id": "during.preposition",
+      "gloss": "во время",
+      "example": "Не разговаривай во время урока."
+    },
+    {
+      "id": "internet.noun",
+      "gloss": "интернет",
+      "example": "Я ищу это в интернете."
+    },
+    {
+      "id": "hug.verb",
+      "gloss": "обнимать, обнять",
+      "example": "Обними меня!"
+    },
+    {
+      "id": "lose.verb",
+      "gloss": "терять, потерять",
+      "example": "Я потерял паспорт."
+    },
+    {
+      "id": "under.preposition",
+      "gloss": "под",
+      "example": "Кошка спит под столом."
+    },
+    {
+      "id": "shopping_centre.noun",
+      "gloss": "торговый центр",
+      "example": "На выходных мы идём в торговый центр."
+    },
+    {
+      "id": "unemployed.adjective",
+      "gloss": "безработный",
+      "example": "Мой брат безработный."
+    },
+    {
+      "id": "clean.adjective",
+      "gloss": "чистый",
+      "example": "Квартира чистая."
+    },
+    {
+      "id": "recipe.noun",
+      "gloss": "рецепт",
+      "example": "У тебя есть рецепт этого торта?"
+    },
+    {
+      "id": "after.preposition",
+      "gloss": "после",
+      "example": "После работы я иду гулять."
+    },
+    {
+      "id": "lie_down.verb",
+      "gloss": "ложиться, лечь",
+      "example": "Ляг и отдохни."
+    },
+    {
+      "id": "weather_forecast.noun",
+      "gloss": "прогноз погоды",
+      "example": "Я слушаю прогноз погоды."
+    },
+    {
+      "id": "between.preposition",
+      "gloss": "между",
+      "example": "Банк между магазином и почтой."
+    },
+    {
+      "id": "celebrate.verb",
+      "gloss": "праздновать, отмечать",
+      "example": "Сегодня мы отмечаем день рождения бабушки."
+    },
+    {
+      "id": "be_born.verb",
+      "gloss": "рождаться, родиться",
+      "example": "Я родился в Кракове."
+    },
+    {
+      "id": "entrance.noun",
+      "gloss": "вход",
+      "example": "Где вход?"
+    },
+    {
+      "id": "go_shopping.verb",
+      "gloss": "ходить за покупками",
+      "example": "В субботу я хожу за покупками."
+    },
+    {
+      "id": "farmer.noun",
+      "gloss": "фермер",
+      "example": "Дедушка был фермером."
+    },
+    {
+      "id": "dirty.adjective",
+      "gloss": "грязный",
+      "example": "Твои туфли грязные."
+    },
+    {
+      "id": "vegetarian.noun",
+      "gloss": "вегетарианец",
+      "example": "Я вегетарианец."
+    },
+    {
+      "id": "before.preposition",
+      "gloss": "перед",
+      "example": "Я мою руки перед едой."
+    },
+    {
+      "id": "behind.preposition",
+      "gloss": "за",
+      "example": "Сад за домом."
+    },
+    {
+      "id": "allergy.noun",
+      "gloss": "аллергия",
+      "example": "У меня аллергия на кошек."
+    },
+    {
+      "id": "season.noun",
+      "gloss": "время года",
+      "example": "Какое твоё любимое время года?"
+    },
+    {
+      "id": "congratulations.phrase",
+      "gloss": "поздравляю",
+      "example": "Поздравляю, ты сдал экзамен!"
+    },
+    {
+      "id": "public_holiday.noun",
+      "gloss": "праздник",
+      "example": "Завтра праздник."
+    },
+    {
+      "id": "age.noun",
+      "gloss": "возраст",
+      "example": "Возраст не важен."
+    },
+    {
+      "id": "exit.noun",
+      "gloss": "выход",
+      "example": "Выход справа."
+    },
+    {
+      "id": "queue.noun",
+      "gloss": "очередь",
+      "example": "Очередь очень длинная."
+    },
+    {
+      "id": "hairdresser.noun",
+      "gloss": "парикмахер",
+      "example": "Завтра я иду к парикмахеру."
+    },
+    {
+      "id": "armchair.noun",
+      "gloss": "кресло",
+      "example": "Дедушка сидит в кресле."
+    },
+    {
+      "id": "jam.noun",
+      "gloss": "варенье, джем",
+      "example": "Хлеб с вареньем, пожалуйста."
+    },
+    {
+      "id": "since.preposition",
+      "gloss": "с",
+      "example": "Я живу здесь с мая."
+    },
+    {
+      "id": "no_problem.phrase",
+      "gloss": "без проблем",
+      "example": "Без проблем, я тебе помогу."
+    },
+    {
+      "id": "throat.noun",
+      "gloss": "горло",
+      "example": "У меня болит горло."
+    },
+    {
+      "id": "pet.noun",
+      "gloss": "домашнее животное",
+      "example": "У тебя есть домашнее животное?"
+    },
+    {
+      "id": "joke.noun",
+      "gloss": "шутка",
+      "example": "Это была хорошая шутка."
+    },
+    {
+      "id": "surname.noun",
+      "gloss": "фамилия",
+      "example": "Какая у тебя фамилия?"
+    },
+    {
+      "id": "world.noun",
+      "gloss": "мир",
+      "example": "Я хочу увидеть весь мир."
+    },
+    {
+      "id": "customer.noun",
+      "gloss": "покупатель, клиент",
+      "example": "Покупатель ждёт у кассы."
+    },
+    {
+      "id": "password.noun",
+      "gloss": "пароль",
+      "example": "Я забыл пароль."
+    },
+    {
+      "id": "desk.noun",
+      "gloss": "письменный стол",
+      "example": "Компьютер стоит на письменном столе."
+    },
+    {
+      "id": "yoghurt.noun",
+      "gloss": "йогурт",
+      "example": "На завтрак я ем йогурт."
+    },
+    {
+      "id": "until.preposition",
+      "gloss": "до",
+      "example": "Я работаю до пяти."
+    },
+    {
+      "id": "see_you.phrase",
+      "gloss": "до встречи",
+      "example": "До встречи в понедельник!"
     }
   ]
 }

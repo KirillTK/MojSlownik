@@ -111,7 +111,18 @@ final class CatalogSetProgressTests: XCTestCase {
                        ["a1.food", "a1.home", "a1.other"])
         let twoLevels = F.catalog([F.entry("a", topic: .other, level: .a1), F.entry("b", topic: .home, level: .a1),
                                    F.entry("c", topic: .food, level: .a2)])
-        XCTAssertEqual(CatalogSetProgress.sets(twoLevels).map(\.rawValue), ["a1.home", "a1.other", "a2.food"])
+        XCTAssertEqual(CatalogSetProgress.sets(twoLevels).map(\.rawValue), ["a1.food", "a1.home", "a1.other"])
+    }
+
+    func testLevelsShareTheTopicSetWithA1First() {
+        let mixed = F.catalog([F.entry("a2low", topic: .food, rank: 1, level: .a2),
+                               F.entry("a1high", topic: .food, rank: 50, level: .a1),
+                               F.entry("a2home", topic: .home, rank: 2, level: .a2)])
+        let food = CatalogSetKey(topic: .food)
+        XCTAssertEqual(CatalogSetProgress.sets(mixed).map(\.rawValue), ["a1.food", "a1.home"])
+        XCTAssertEqual(CatalogSetProgress.items(mixed, set: food, workspaceWords: []).map(\.entry.id), ["a1high", "a2low"])
+        XCTAssertEqual(CatalogPlanner.next(mixed, presence: .init(), topics: [], set: food, limit: 5).map(\.id),
+                       ["a1high", "a2low"])
     }
 
     // MARK: carousel order

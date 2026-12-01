@@ -112,9 +112,13 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       pass by the user is still the final gate
 - [x] Migration `20261130120000_catalog_topics_more` on Supabase (checked 2026-12-01); advisors: nothing new
 - [x] PR → CI green → merged (PR #25)
-- [ ] Polish/English/German A2: ~400 concepts, all pairs at once (pl/de/en × ru/uk/en), small-task path
-      (no `/ios-feature-flow`; user 2026-12-01). The planner already serves all A1 before A2 and the set
-      lists group by level; the level step (D7) stays a separate design task
+- [x] A1 review merged (PR #30)
+- [~] Polish/English/German A2 (branch `feature/catalog-a2-content`): 381 concepts, all pairs (pl/de/en × ru/uk/en),
+      small-task path. One set per topic: A2 words join the topic's `a1.<topic>` set after the A1 words
+      (user 2026-12-01); the level stays in the JSON for a later split. No same-term concepts inside a pair
+      (term match would mark the other one met); old A1 ones left: de `sie`, `gut`, `groß`, `morgen`.
+      Level step (D7) stays a separate design task
+- [ ] User reviews the A2 ru/uk glosses (`/catalog-translation-review`)
 - Sources: see roadmap › Content sources.
 
 ## Phase 5 — Later
@@ -160,6 +164,7 @@ back in the next Today batch.
 
 ## Decision log
 
+- 2026-12-01: A2 sets: one set per topic with A1 and A2 mixed (A1 first); levels split in the UI later.
 - 2026-12-01: Content track next: A1 review first, then A2 (~400 concepts, all pairs, small-task path).
   Games vs FSRS: hybrid (no "Good" from games; a missed word becomes pending for the next Today batch).
 - 2026-12-01: Word games: first batch is True/False, Timed pairs, Memory (all work for every

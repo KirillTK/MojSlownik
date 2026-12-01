@@ -1,6 +1,6 @@
 import Foundation
 
-/// CEFR-style level of a catalog entry. Only A1 ships; A2 is reserved by the format.
+/// CEFR-style level of a catalog entry. It orders the planner (A1 before A2); sets ignore it for now.
 enum CatalogLevel: String, CaseIterable, Comparable, Sendable {
     case a1 = "A1", a2 = "A2"
 
@@ -55,6 +55,12 @@ struct CatalogSetKey: Hashable, Sendable {
         self.init(level: level, topic: topic)
     }
 
+    /// The topic's set. Sets are one per topic for now: entries of every level share it, keyed
+    /// `a1.<topic>` so stored set folders keep their ids. Split by level once level selection exists.
+    init(topic: WordCategory) {
+        self.init(level: .a1, topic: topic)
+    }
+
     var rawValue: String { "\(level.key).\(topic.stableID)" }
 
     /// The topic title only ("Food & drinks"). The level stays in the data but is not shown in the UI
@@ -81,7 +87,7 @@ struct CatalogEntry: Identifiable, Equatable, Sendable {
     let gloss: String
     let exampleTranslation: String?
 
-    var set: CatalogSetKey { CatalogSetKey(level: level, topic: topic) }
+    var set: CatalogSetKey { CatalogSetKey(topic: topic) }
 }
 
 /// The entries of one language pair, joined by concept id.

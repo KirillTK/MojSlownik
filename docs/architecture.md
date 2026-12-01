@@ -226,8 +226,8 @@ separately reports unique words and total answers.
   context. An intro that another open session already met is skipped (`isIntroAvailable`, backed by
   `CatalogStore.isAvailable`) and stops reserving a recall slot. `total` = items + one reserved recall slot per open
   intro. "I already know this" queues the next entry of the same set in a set session, else of the whole catalog.
-- **Sets.** Sets are virtual: `CatalogStore.setSummaries` lists every (level, topic) of the pair's catalog (empty
-  ones too, `.other` last) with no `WordFolder` needed; the persisted set folder is still created lazily with the first
+- **Sets.** Sets are virtual: `CatalogStore.setSummaries` lists every topic of the pair's catalog (empty
+  ones too, `.other` last; for now every level shares the topic's set, keyed `a1.<topic>`, A1 entries first) with no `WordFolder` needed; the persisted set folder is still created lazily with the first
   met word. `CatalogSetProgress` (pure) maps each entry to at most one active word of the workspace (the word with
   its `catalogEntryID`, else the oldest word whose term matches, German article-insensitive, the same rules as
   `CatalogPlanner.metCount`) and derives the text status from `StudyProgress.stage`: no word = new, interval of 21 d
@@ -435,7 +435,8 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
 
 **Set folders.** Catalog words go into auto "Sets" folders (`WordFolder.catalogSetRawValue` = `<level>.<topic>`,
 e.g. `a1.food`; `CatalogFolderID` = uuid v5 of workspace and set, so two devices converge on one row; display name
-"Food & drinks" — the level stays in data but is not shown in the UI until level selection exists; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
+"Food & drinks" — one set per topic for now: A2 entries join the `a1.<topic>` set (`CatalogSetKey(topic:)`), and the
+entry level only orders the planner until level selection exists; `a1.other` holds "Other" concepts). They are system folders: created by `CatalogWordStore`
 with the first word (a soft-deleted one is revived), never renamed, deleted, reordered or edited by hand
 (`FolderStore.requireUserFolder`, `StoreError.setFolderManaged`), listed only as navigation rows
 (never a filter) in the Today and Dictionary folder sheets (`FolderPicker(sets:openSet:)`, section "Sets": the
