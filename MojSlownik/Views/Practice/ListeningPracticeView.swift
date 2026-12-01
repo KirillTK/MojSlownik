@@ -49,6 +49,7 @@ struct ListeningPracticeView: View {
         .tint(Color.appAccentText)
         .navigationTitle(run?.format == .typing ? Text("Spelling") : Text("Listening"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         .errorAlert(title: "Couldn’t save the answer", error: $answerError)
         .onAppear {
             startSession()
@@ -109,6 +110,7 @@ struct ListeningPracticeView: View {
     }
 
     private func questionView(_ question: ListeningQuestion) -> some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: AppSpacing.xl) {
                 SessionProgress(completed: currentIndex + (submittedAnswer == nil ? 0 : 1), total: questions.count)
@@ -127,6 +129,7 @@ struct ListeningPracticeView: View {
                         .foregroundStyle(Color.subtleText)
                     if question.mode == .translation {
                         Text(question.prompt)
+                            .accessibilityIdentifier("listeningPrompt")
                             .font(.largeTitle.weight(.bold))
                             .foregroundStyle(Color.appInk)
                             .multilineTextAlignment(.center)
@@ -155,6 +158,7 @@ struct ListeningPracticeView: View {
                         Text(currentIndex == questions.count - 1 ? "To results" : "Next question")
                     }
                     .buttonStyle(PrimaryButtonStyle())
+                    .id("listeningNextButton")
                     .accessibilityIdentifier("listeningNextButton")
                     .transition(.opacity)
                 }
@@ -163,6 +167,16 @@ struct ListeningPracticeView: View {
             .padding(AppSpacing.l)
         }
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: submittedAnswer) {
+            guard submittedAnswer != nil else { return }
+            // Bring "Next question" into view (at the largest text sizes it sits below the fold).
+            if reduceMotion {
+                proxy.scrollTo("listeningNextButton", anchor: .bottom)
+            } else {
+                withAnimation(.smooth(duration: 0.25)) { proxy.scrollTo("listeningNextButton", anchor: .bottom) }
+            }
+        }
+        }
     }
 
     private func promptTitle(for mode: ListeningAnswerMode) -> String {
@@ -278,11 +292,18 @@ struct ListeningPracticeView: View {
 
     private func feedbackView(for question: ListeningQuestion, submittedAnswer: String) -> some View {
         VStack(spacing: 6) {
-            Label(answerIsCorrect == true ? "Correct!" : "Correct answer: \(question.correctAnswer)",
+            Label(answerIsCorrect == true ? "Correct!" : "Correct answer: \(question.answerWithTranslation)",
                   systemImage: answerIsCorrect == true ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(answerIsCorrect == true ? Color.appMastery : Color.appError)
                 .multilineTextAlignment(.center)
+            if answerIsCorrect == true {
+                Text(verbatim: question.answerWithTranslation)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.appInk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if answerIsCorrect == false && question.mode != .choices {
                 Text("Your answer: \(submittedAnswer)")
                     .font(.caption)
@@ -295,6 +316,7 @@ struct ListeningPracticeView: View {
         .background(answerIsCorrect == true ? Color.appMasterySurface : Color.appErrorSurface,
                     in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("listeningFeedback")
         .transition(feedbackTransition)
     }
 

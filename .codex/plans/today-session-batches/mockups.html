@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today batches — mockups</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--accentSoft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--ringTrack:#CDC5B0;--mastery:#25704C;--masterySurf:#E3F1E8;
+  --error:#B3261E;--errorSurf:#FCE8E6;--page:#ECE8DE;--s:1;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--accentSoft:#3A3318;--ringTrack:#46423A;
+  --mastery:#8BD3A8;--masterySurf:#1C3125;--error:#FF8A80;--errorSurf:#3B1D1A;--page:#0B0A08;
+}
+:root[data-size="ax5"]{--s:2.4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+.top h1{font-size:17px;margin:0 12px 0 0}
+.top button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+.top button[aria-pressed="true"]{background:var(--accent);color:#1C1B17;border-color:transparent;font-weight:700}
+main{padding:16px;max-width:1400px;margin:0 auto}
+section{margin:28px 0}
+section>h2{font-size:20px;margin:0 0 4px}
+section>p{margin:0 0 14px;color:var(--subtle);max-width:760px;line-height:1.45}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px}
+.col>h3{margin:0;font-size:15px}
+.col>.note{font-size:13px;color:var(--subtle);max-width:360px;line-height:1.4}
+.phone{width:360px;max-width:100%;background:var(--bg);border:1px solid var(--border);border-radius:40px;padding:14px 16px 18px;position:relative;overflow:hidden}
+.nav{display:flex;align-items:center;justify-content:space-between;font-size:calc(17px*min(var(--s),1.6));margin:4px 0 12px;color:var(--ink)}
+.nav .back{color:var(--accentText);font-weight:500}
+.nav .title{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--surface2);font-weight:600;font-size:calc(15px*var(--s))}
+.kicker{font-size:calc(13px*var(--s));font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.75}
+.hero{background:var(--accent);color:var(--onAccent);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.hero .line{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+:root[data-size="ax5"] .hero .line{flex-direction:column}
+.big{font-size:calc(40px*var(--s));font-weight:850;font-variant-numeric:tabular-nums;line-height:1.05}
+.of{font-size:calc(20px*var(--s));font-weight:600;opacity:.75}
+.cap{font-size:calc(15px*var(--s));opacity:.75}
+.status{font-size:calc(15px*var(--s));opacity:.75;white-space:nowrap}
+:root[data-size="ax5"] .status{white-space:normal}
+.status.done{opacity:1;font-weight:600}
+.caps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+:root[data-size="ax5"] .caps{flex-direction:column;align-items:flex-start}
+.capsule{font-size:calc(13px*var(--s));font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(28,27,23,.12);font-variant-numeric:tabular-nums}
+.capsule.plain{background:none;padding-left:0;opacity:.75}
+.bar{height:8px;border-radius:999px;background:rgba(28,27,23,.12);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--onAccent);border-radius:999px}
+.cta{background:var(--inverse);color:var(--accent);font-weight:700;font-size:calc(17px*var(--s));border-radius:16px;min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px}
+.primary{background:var(--accent);color:var(--onAccent);font-weight:700;font-size:calc(17px*var(--s));border-radius:16px;min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px}
+.hint{font-size:calc(13px*var(--s));opacity:.75}
+.ringwrap{display:flex;gap:14px;align-items:center}
+:root[data-size="ax5"] .ringwrap{flex-direction:column;align-items:flex-start}
+.ring{position:relative;flex:none}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .n{font-weight:850;font-variant-numeric:tabular-nums}
+.ring .m{opacity:.75;font-weight:600;margin-top:2px}
+.segs{display:flex;gap:4px}
+.segs>span{flex:1;height:10px;border-radius:999px;background:rgba(28,27,23,.12);overflow:hidden}
+.segs>span>i{display:block;height:100%;background:var(--onAccent)}
+.paper .segs>span{background:var(--surface2)}
+.paper .segs>span>i{background:var(--accentStrong)}
+.paper .bar{background:var(--surface2)}
+.paper .bar>i{background:var(--accentStrong)}
+.tile{width:56px;height:56px;border-radius:14px;background:var(--accentSoft);display:flex;align-items:center;justify-content:center;font-size:28px}
+.done{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px 0}
+.done h4{margin:0;font-size:calc(28px*var(--s));font-weight:700}
+.done .sub{font-size:calc(20px*var(--s));font-weight:500}
+.done .scores{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+:root[data-size="ax5"] .done .scores{flex-direction:column;align-items:stretch}
+.score{font-size:calc(15px*var(--s));padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
+.daily{width:100%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.daily .lbl{font-size:calc(13px*var(--s));font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle)}
+.daily .val{font-size:calc(17px*var(--s));font-weight:600;font-variant-numeric:tabular-nums}
+.daily .gain{font-size:calc(15px*var(--s));color:var(--mastery);font-weight:600}
+.replay{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer;align-self:flex-start}
+.prompt{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.prompt .q{font-size:calc(15px*var(--s));color:var(--subtle)}
+.play{width:64px;height:64px;border-radius:50%;background:var(--accentSoft);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--ink)}
+.opt{background:var(--card);border:1px solid var(--border);border-radius:12px;min-height:56px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:calc(17px*var(--s))}
+.opt.ok{background:var(--masterySurf)} .opt.ok b{color:var(--mastery)}
+.opt.bad{background:var(--errorSurf)} .opt.bad b{color:var(--error)}
+.fb{border-radius:12px;padding:14px;text-align:center;font-weight:600;font-size:calc(15px*var(--s))}
+.fb.bad{background:var(--errorSurf);color:var(--error)}
+.fb.ok{background:var(--masterySurf);color:var(--mastery)}
+.fb .tr{font-weight:600}
+.fb small{display:block;margin-top:4px;font-weight:400;font-size:calc(12px*var(--s));color:var(--subtle)}
+.tabbar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:4px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px);border:1px solid var(--border);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:12px;font-weight:600}
+.tabbar span{padding:8px 18px;border-radius:999px}
+.tabbar span.on{background:var(--surface2)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.flag{color:var(--error);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.okflag{color:var(--mastery);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.legend{font-size:13px;color:var(--subtle)}
+@media (prefers-reduced-motion: reduce){ .anim{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Today: sessions of 10 + daily goal — chosen: B · Bar</h1>
+  <button data-set="theme" data-val="light" aria-pressed="true">Light</button>
+  <button data-set="theme" data-val="dark" aria-pressed="false">Dark</button>
+  <button data-set="size" data-val="default" aria-pressed="true">Default text</button>
+  <button data-set="size" data-val="ax5" aria-pressed="false">AX5</button>
+  <button id="rm" aria-pressed="false">Reduce Motion</button>
+  <button id="replayAll">▶ Replay summary animation</button>
+</div>
+<main>
+
+<section>
+  <h2>1 · Today card: daily progress toward the goal</h2>
+  <p>The goal comes from the load (example: plan of 60 words). One session is always 10 words. Each option has three states: in progress (All); goal met (All); folder “Lesson 4” when the workspace goal is already met. The folder state now shows “Completed” instead of “No reviews” with an empty bar, and “Learn more” takes the folder’s own new words, never the catalog.</p>
+  <div class="row" id="heroes"></div>
+</section>
+
+<section>
+  <h2>2 · Summary after the 10 words and the reinforcement</h2>
+  <p>After flashcards → Quiz → Spelling → Listening. The daily progress fills from 14 to 24 of 60 (+10). With Reduce Motion it is drawn already filled. The second phone shows a session that reaches the goal: “Daily goal reached”, and the next tap on Today gives “Learn more”.</p>
+  <div class="row" id="dones"></div>
+</section>
+
+<section>
+  <h2>3 · Listening: the translation in the answer hint</h2>
+  <p>Regular “Listening” and the Today session are the same. The hint shows “word — translation” after both a wrong and a correct answer. In the typing modes, “Your answer” stays below the hint.</p>
+  <div class="row" id="listen"></div>
+</section>
+
+<section>
+  <h2>4 · Practice screens without the floating Today / Dictionary menu</h2>
+  <p>Now the menu covers “Next question”. After: the menu is hidden on every practice screen (the Today session, Flashcards, Quiz, Listening, hard words, sets) and the button sits above the home indicator. Switch on AX5 to check the bottom at the largest text size.</p>
+  <div class="row" id="tabbar"></div>
+</section>
+
+</main>
+<script>
+const root=document.documentElement;
+document.querySelectorAll('.top button[data-set]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.set;
+  document.querySelectorAll(`.top button[data-set="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(b.dataset.val==='light'||b.dataset.val==='default') root.removeAttribute('data-'+k); else root.setAttribute('data-'+k,b.dataset.val);
+  if(k==='size') render();
+}));
+let reduceMotion=false;
+document.getElementById('rm').addEventListener('click',e=>{reduceMotion=!reduceMotion;e.target.setAttribute('aria-pressed',reduceMotion);animateDones();});
+document.getElementById('replayAll').addEventListener('click',animateDones);
+const S=()=>root.dataset.size==='ax5'?2.4:1;
+
+function ring(done,total,size,opts={}){
+  const s=size,w=s*0.11,r=(s-w)/2,c=2*Math.PI*r,f=Math.min(done/total,1);
+  const track=opts.track||'rgba(28,27,23,.12)',fill=opts.fill||'var(--onAccent)';
+  const center=opts.check
+    ? `<span class="n" style="font-size:${s*0.36}px">✓</span>`
+    : `<span class="n" style="font-size:${s*0.3}px">${done}</span><span class="m" style="font-size:${s*0.14}px">of ${total}</span>`;
+  return `<div class="ring" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}">
+    <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/>
+    <circle class="anim arc" data-c="${c}" data-to="${f}" cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-(opts.from??f))}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/></svg>
+    <div class="center">${center}</div></div>`;
+}
+function segs(done,total,per=10,from){
+  const n=Math.ceil(total/per);let h='';
+  for(let i=0;i<n;i++){const v=Math.max(0,Math.min(per,done-i*per))/per;const fv=from==null?v:Math.max(0,Math.min(per,from-i*per))/per;
+    h+=`<span><i class="anim seg" data-to="${v}" style="width:${fv*100}%;transition:width .5s ease ${i*0.12}s"></i></span>`;}
+  return `<div class="segs" aria-hidden="true">${h}</div>`;
+}
+function bar(done,total,from){const f=Math.min(done/total,1);const fv=from==null?f:from/total;
+  return `<div class="bar"><i class="anim fillbar" data-to="${f}" style="width:${fv*100}%;transition:width 1s cubic-bezier(.2,.8,.2,1)"></i></div>`;}
+
+const states=[
+  {k:'progress',label:'In progress · All',done:24,total:60,next:'4 reviews · 6 new',cta:'Continue',folder:null},
+  {k:'met',label:'Goal met · All',done:60,total:60,cta:'Learn more',folder:null,met:true},
+  {k:'folder',label:'Folder “Lesson 4” · goal met',done:60,total:60,cta:'Learn more',folder:'Lesson 4',met:true,hint:'10 new words from “Lesson 4”'},
+];
+function picker(f){return `<div style="margin-bottom:10px"><span class="chip">📁 ${f||'All'} ▾</span></div>`;}
+function status(st){return st.met?`<span class="status done">✓ Completed</span>`:`<span class="status">Remaining: ${st.total-st.done}</span>`;}
+
+const heroA=st=>`${picker(st.folder)}<div class="hero">
+  <div class="kicker">Plan for today</div>
+  <div class="ringwrap">${ring(st.done,st.total,Math.round(92*Math.min(S(),1.8)),{check:st.met})}
+    <div class="col" style="gap:6px"><div style="font-size:calc(20px*var(--s));font-weight:700">${st.done} of ${st.total} words today</div>${status(st)}</div></div>
+  ${st.next?`<div class="caps"><span class="capsule plain">Next session:</span><span class="capsule">4 reviews</span><span class="capsule">6 new</span></div>`:''}
+  <div class="cta">${st.cta}</div>${st.hint?`<div class="hint">${st.hint}</div>`:''}</div>`;
+
+const heroB=st=>`${picker(st.folder)}<div class="hero">
+  <div class="line"><div class="col" style="gap:4px"><div class="kicker">Plan for today</div>
+    <div><span class="big">${st.done}</span> <span class="of">of ${st.total}</span></div><div class="cap">words today</div></div>${status(st)}</div>
+  ${st.next?`<div class="caps"><span class="capsule plain">Next 10:</span><span class="capsule">4 reviews</span><span class="capsule">6 new</span></div>`:''}
+  ${bar(st.done,st.total)}
+  <div class="cta">${st.cta}</div>${st.hint?`<div class="hint">${st.hint}</div>`:''}</div>`;
+
+const heroC=st=>`${picker(st.folder)}<div class="hero">
+  <div class="line"><div class="col" style="gap:4px"><div class="kicker">Plan for today</div>
+    <div><span class="big">${st.done}</span> <span class="of">of ${st.total}</span></div></div>${status(st)}</div>
+  ${segs(st.done,st.total)}
+  <div class="cap">${st.met?'All 6 sessions done':`Session ${Math.floor(st.done/10)+1} of ${st.total/10} · 10 words: 4 reviews, 6 new`}</div>
+  <div class="cta">${st.cta}</div>${st.hint?`<div class="hint">${st.hint}</div>`:''}</div>`;
+
+const dirs=[
+  {id:'A',name:'A · Ring in the card',note:'The ring is the day’s main number; the same ring fills on the summary. Easy to read at a glance and clearly different from the plan’s old “N of M”. At AX5 the ring stacks above the text.',hero:heroA},
+  {id:'B',name:'B · Bar, today’s layout (CHOSEN)',note:'The smallest change: the hero keeps its big “24 of 60” and bar; the number now counts the day’s words toward the goal. The summary fills the same bar.',hero:heroB},
+  {id:'C',name:'C · Segments = sessions',note:'6 segments of 10: each session fills one. Shows the “sessions of 10” idea literally; a short session (fewer than 10 words available) leaves a segment part-filled.',hero:heroC},
+];
+
+function render(){
+  document.getElementById('heroes').innerHTML=dirs.map(d=>`<div class="col"><h3>${d.name}</h3><div class="note">${d.note}</div>
+    ${states.map(st=>`<div class="legend">${st.label}</div><div class="phone">${d.hero(st)}</div>`).join('')}</div>`).join('');
+
+  const done=(d,met)=>{
+    const from=met?50:14,to=met?60:24,total=60;
+    const vis=d.id==='A'?ring(to,total,Math.round(120*Math.min(S(),1.8)),{track:'var(--surface2)',fill:'var(--accentStrong)',from:from/total,check:false})
+      :d.id==='B'?`<div style="width:100%">${bar(to,total,from)}</div>`:`<div style="width:100%" class="paper">${segs(to,total,10,from)}</div>`;
+    return `<div class="phone"><div class="nav"><span class="back">‹ Back</span><span class="title">Practice</span><span></span></div>
+      <div class="done"><div class="tile">🏁</div><h4>Practice complete</h4><div class="sub">Words reviewed: 10</div>
+      <div class="daily paper"><div class="lbl">Today</div>${vis}
+        <div class="val">${to} of ${total} words</div>
+        <div class="gain">${met?'✓ Daily goal reached':'+10 this session'}</div></div>
+      <div class="scores"><span class="score">☑ Quiz: 8 of 10</span><span class="score">✎ Spelling: 7 of 10</span><span class="score">👂 Listening: 9 of 10</span></div>
+      <div class="primary" style="width:100%">Back to Today</div></div></div>`;
+  };
+  document.getElementById('dones').innerHTML=dirs.map(d=>`<div class="col"><h3>${d.name}</h3>
+    <div class="legend">Session 3: 14 → 24 of 60</div>${done(d,false)}
+    <div class="legend">Last session: 50 → 60, goal reached</div>${done(d,true)}</div>`).join('');
+
+  const listening=(kind)=>`<div class="phone"><div class="nav"><span class="back">‹ Back</span><span class="title">Listening</span><span style="color:var(--subtle);font-size:13px">4 / 10</span></div>
+    <div class="stack"><div class="prompt"><div class="q">Listen and choose the Polish word</div><div class="play">🔊</div><div style="color:var(--accentText);font-weight:600;font-size:calc(15px*var(--s))">Replay</div></div>
+    ${kind==='bad'?`<div class="opt">siedem</div><div class="opt bad">sześćdziesiąt <b>✕</b></div><div class="opt ok">sześć <b>✓</b></div><div class="opt">pięć</div>
+      <div class="fb bad">✕ Correct answer: sześć — <span class="tr">шесть</span></div>`
+    :kind==='ok'?`<div class="opt">siedem</div><div class="opt">sześćdziesiąt</div><div class="opt ok">sześć <b>✓</b></div><div class="opt">pięć</div>
+      <div class="fb ok">✓ Correct! sześć — <span class="tr">шесть</span></div>`
+    :`<div class="prompt" style="padding:12px"><div class="q">Listen and write the word</div></div>
+      <div class="opt" style="color:var(--subtle)">szesc</div>
+      <div class="fb bad">✕ Correct answer: sześć — <span class="tr">шесть</span><small>Your answer: szesc</small></div>`}
+    <div class="primary">Next question</div></div></div>`;
+  document.getElementById('listen').innerHTML=
+    `<div class="col"><h3>Wrong answer (choices)</h3>${listening('bad')}</div>
+     <div class="col"><h3>Correct answer (choices)</h3>${listening('ok')}</div>
+     <div class="col"><h3>Dictation (typing)</h3>${listening('dict')}</div>`;
+
+  const practice=(withBar)=>`<div class="phone" style="min-height:${S()>1?1500:700}px"><div class="nav"><span class="back">‹ Back</span><span class="title">Listening</span><span style="color:var(--subtle);font-size:13px">4 / 10</span></div>
+    <div class="stack"><div class="prompt"><div class="q">Listen and choose the Polish word</div><div class="play">🔊</div></div>
+    <div class="opt">siedem</div><div class="opt bad">sześćdziesiąt <b>✕</b></div><div class="opt ok">sześć <b>✓</b></div><div class="opt">pięć</div>
+    <div class="fb bad">✕ Correct answer: sześć — шесть</div>
+    <div class="primary" style="margin-bottom:${withBar?0:24}px">Next question</div></div>
+    ${withBar?`<div class="tabbar" style="bottom:${S()>1?560:150}px"><span class="on">☀︎ Today</span><span>📖 Dictionary</span></div>`:''}</div>`;
+  document.getElementById('tabbar').innerHTML=
+    `<div class="col"><h3><span class="flag">Now</span> — the menu covers the button</h3>${practice(true)}</div>
+     <div class="col"><h3><span class="okflag">After</span> — no menu on practice screens</h3>${practice(false)}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(animateDones));
+}
+function animateDones(){
+  const box=document.getElementById('dones');
+  box.querySelectorAll('.arc').forEach(a=>{const c=+a.dataset.c,to=+a.dataset.to;
+    a.style.transition='none';a.style.strokeDashoffset=c*(1-(a.closest('.phone').querySelector('.gain').textContent.includes('goal')?50/60:14/60));
+    a.getBoundingClientRect();a.style.transition=reduceMotion?'none':'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1) .3s';a.style.strokeDashoffset=c*(1-to);});
+  box.querySelectorAll('.fillbar,.seg').forEach(b=>{const met=b.closest('.phone').querySelector('.gain').textContent.includes('goal');
+    const isSeg=b.classList.contains('seg');const to=+b.dataset.to;
+    const idx=isSeg?[...b.closest('.segs').children].indexOf(b.parentElement):0;
+    const from=isSeg?Math.max(0,Math.min(10,(met?50:14)-idx*10))/10:(met?50:14)/60;
+    const keep=b.style.transition;b.style.transition='none';b.style.width=from*100+'%';b.getBoundingClientRect();
+    b.style.transition=reduceMotion?'none':keep;b.style.width=to*100+'%';});
+}
+render();
+</script>
+</body>
+</html>

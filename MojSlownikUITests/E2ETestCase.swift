@@ -6,7 +6,7 @@ import XCTest
 class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestFixture` (names are pinned by a unit test).
     enum Fixture: String {
-        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog
+        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog, todayBatches, folderPlanDone, offPlanDue
     }
 
     /// Mirrors the app-side `UITestAuthState` (a network-free auth backend).
@@ -22,6 +22,12 @@ class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestCatalog` (the bundled word catalog source; default none).
     enum CatalogState: String {
         case none, sample
+    }
+
+    /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
+    enum ContentSize: String {
+        /// AX5, the largest accessibility size.
+        case accessibility5 = "UICTContentSizeCategoryAccessibilityXXXL"
     }
 
     /// Undo window for tests that tap "I already know this": longer than any CI tap latency
@@ -68,9 +74,13 @@ class E2ETestCase: XCTestCase {
     @discardableResult
     func launch(_ fixture: Fixture, prefill: String? = nil, auth: AuthState? = nil,
                 sync: SyncState? = nil, quickAction: String? = nil,
-                language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil) -> XCUIApplication {
+                language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
+                contentSize: ContentSize? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
+        if let contentSize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize.rawValue]
+        }
         app.launchEnvironment["UITEST_FIXTURE"] = fixture.rawValue
         if let auth {
             app.launchEnvironment["UITEST_AUTH"] = auth.rawValue
@@ -199,6 +209,29 @@ class E2ETestCase: XCTestCase {
             app.swipeUp()
         }
         waitForHittable(element)
+    }
+
+    /// Selects a folder in Today's folder picker.
+    @MainActor
+    func selectFolder(_ name: String) {
+        let picker = element("folderPickerButton")
+        waitForHittable(picker)
+        picker.tap()
+        let option = element("folderOption-\(name)")
+        waitForHittable(option)
+        option.tap()
+        waitForLabel(element("folderPickerButton"), equals: "Папка: \(name)")
+    }
+
+    /// The Today tab button. Practice screens hide the tab bar, so it must be hittable on the root
+    /// screens and not hittable on a practice screen.
+    @MainActor
+    var todayTab: XCUIElement { app.tabBars.buttons["Сегодня"] }
+
+    @MainActor
+    func waitForTabBarHidden(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(todayTab.wait(for: \.isHittable, toEqual: false, timeout: Self.defaultTimeout),
+                      "tab bar still visible", file: file, line: line)
     }
 
     @MainActor

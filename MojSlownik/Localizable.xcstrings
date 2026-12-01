@@ -1,22 +1,58 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " of %lld" : {
+    " of %lld words" : {
+      "comment" : "Appended to the big completed count on the hero and the done card: ' of 20 words'. The leading space is intentional.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " of %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " of %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " of %lld words"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " из %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " из %lld слова"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " из %lld слов"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " из %lld слов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " из %lld слова"
+                }
+              }
+            }
           }
         }
-      },
-      "comment" : "Appended to a large completed count: ' of 20'. The leading space is intentional."
+      }
     },
     "%@ and %@ use the same alphabet, so choose the input language manually. Your choice is remembered." : {
       "localizations" : {
@@ -349,59 +385,6 @@
       },
       "comment" : "Today split capsule: new words in today's plan"
     },
-    "%lld new words a day" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld new word a day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld new words a day"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новое слово в день"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слова в день"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слов в день"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слова в день"
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Daily load row subtitle"
-    },
     "%lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -712,6 +695,93 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld words a day" : {
+      "comment" : "Daily load row subtitle",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld word a day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld words a day"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова в день"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слов в день"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слово в день"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова в день"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%lld beyond the plan" : {
+      "comment" : "Done screen Today card: words graded after the day's plan was already complete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld beyond the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld сверх плана"
+          }
+        }
+      }
+    },
+    "+%lld this session" : {
+      "comment" : "Done screen Today card: words gained in this session",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld this session"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld за эту тренировку"
           }
         }
       }
@@ -1572,6 +1642,23 @@
         }
       }
     },
+    "Continue" : {
+      "comment" : "Today hero button once today's plan is started and not done",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        }
+      }
+    },
     "Continue without an account" : {
       "localizations" : {
         "en" : {
@@ -1587,23 +1674,6 @@
           }
         }
       }
-    },
-    "Continue · %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue · %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Продолжить · %lld"
-          }
-        }
-      },
-      "comment" : "Practice button: number of words left"
     },
     "Correct answer" : {
       "localizations" : {
@@ -2083,6 +2153,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создать папку"
+          }
+        }
+      }
+    },
+    "Daily goal reached" : {
+      "comment" : "Done screen Today card: this session completed the day's plan",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily goal reached"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневная цель выполнена"
           }
         }
       }
@@ -5243,23 +5330,6 @@
         }
       }
     },
-    "Start review · %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start review · %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начать повторение · %lld"
-          }
-        }
-      },
-      "comment" : "Practice button: number of words left"
-    },
     "Start — %@ ← %@" : {
       "localizations" : {
         "en" : {
@@ -7930,6 +8000,23 @@
         }
       },
       "comment" : "Daily load tone"
+    },
+    "today" : {
+      "comment" : "Hero caption under the day's progress, lowercase; not the Today title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "за сегодня"
+          }
+        }
+      }
     },
     "today, %@" : {
       "localizations" : {

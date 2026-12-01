@@ -1,6 +1,7 @@
 import XCTest
 
-/// Quiz on the `basicVocabulary` fixture: 5 words, so exactly 5 questions.
+/// Quiz on the `basicVocabulary` fixture: 5 words, so exactly 5 questions. Off-plan answers never move the
+/// day's bar.
 final class QuizFlowTests: E2ETestCase {
     @MainActor
     func testQuizCompletesAndRecordsAnswers() throws {
@@ -27,9 +28,8 @@ final class QuizFlowTests: E2ETestCase {
         XCTAssertNotNil(score.label.range(of: "^[0-5] из 5$", options: .regularExpression),
                         "Unexpected score '\(score.label)'")
 
-        // Correct answers complete their words and wrong ones stay remaining, so Today shows every answer.
-        let correct = Int(score.label.prefix { $0.isNumber }) ?? -1
+        // The words are not due today, so the quiz answers are off-plan: the day's plan stays 0 of 0.
         app.navigationBars.buttons.firstMatch.tap()
-        waitForValue(element("todayProgress"), equals: "\(correct) из 5. Осталось: \(5 - correct)")
+        waitForValue(element("todayProgress"), equals: "0 из 0. Осталось: 0")
     }
 }

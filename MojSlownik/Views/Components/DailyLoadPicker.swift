@@ -33,7 +33,7 @@ struct DailyLoadPicker: View {
     }
 
     private func subtitle(_ minutes: Int) -> String {
-        let count = String(localized: "\(minutes) new words a day")
+        let count = String(localized: "\(minutes) words a day")
         switch DailyPlan.tone(minutes: minutes) {
         case .typical:
             return count

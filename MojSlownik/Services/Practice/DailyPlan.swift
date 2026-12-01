@@ -1,13 +1,12 @@
 import Foundation
 import SwiftData
 
-/// The daily study plan: a daily new-word goal, never a cap. Pure rules; stores supply the counts.
+/// The daily study plan: the load sets the day's slots (N words in total, reviews and new words); sessions
+/// are `sessionSize` words. Pure rules; stores supply the counts.
 enum DailyPlan {
     static let minuteOptions = [5, 10, 20, 30]
     static let defaultMinutes = 10
     static let typicalMinutes = 10
-    /// Review load above this many goals means no new words for the day.
-    static let backlogFactor = 3
 
     enum Tone: Equatable {
         case relaxed, typical, serious, intensive
@@ -21,9 +20,81 @@ enum DailyPlan {
         return minutes
     }
 
-    /// The most reviews one guided Today session takes: the daily goal (the default without a plan).
-    static func sessionReviewLimit(goalMinutes: Int?) -> Int {
-        newWordGoal(minutes: goalMinutes) ?? defaultMinutes
+    /// Words in one guided Today session (a plan batch or a "Learn more" batch).
+    static let sessionSize = 10
+
+    struct BatchCounts: Equatable {
+        let reviews: Int
+        let own: Int
+        let catalog: Int
+        var total: Int { reviews + own + catalog }
+    }
+
+    /// Reviews first (at most `size`), then the free slots split 50/50 by `splitNewWords`
+    /// (planned = goal = free slots, introducedCatalog 0): catalog floor(slots/2), own the odd slot,
+    /// a short side gives its slots to the other. Negative inputs count as 0.
+    static func batchCounts(size: Int = sessionSize, reviews: Int, own: Int, catalog: Int) -> BatchCounts {
+        let size = max(0, size)
+        let takenReviews = min(size, max(0, reviews))
+        let slots = size - takenReviews
+        let quota = splitNewWords(planned: slots, goal: slots, introducedCatalog: 0,
+                                  catalogAvailable: catalog, ownAvailable: own)
+        return BatchCounts(reviews: takenReviews, own: quota.own, catalog: quota.catalog)
+    }
+
+    /// What the next hero tap serves in the selected scope.
+    /// `offPlan`: due reviews beyond the pinned slots (hero label "Continue").
+    enum BatchKind: Equatable { case plan, offPlan, extra, none }
+
+    enum HeroAction: Equatable { case start, `continue`, learnMore, freePractice }
+
+    /// none -> freePractice; extra -> learnMore (whatever planDone); offPlan -> continue;
+    /// planDone -> learnMore; completedToday == 0 -> start; else continue.
+    static func heroAction(planDone: Bool, completedToday: Int, batch: BatchKind) -> HeroAction {
+        switch batch {
+        case .none: return .freePractice
+        case .extra: return .learnMore
+        case .offPlan: return .continue
+        case .plan:
+            if planDone { return .learnMore }
+            return completedToday == 0 ? .start : .continue
+        }
+    }
+
+    /// The done screen's "Today" card (pure; Ints only).
+    struct DayCard: Equatable {
+        enum Result: Equatable { case goalReached, gained(Int), beyondPlan(Int), none }
+        /// Bar start: before's own fraction, clamped to 0...end (never visibly drops).
+        let start: Double
+        /// Bar end: after.completed / after.total, clamped to 0...1 (0 when total is 0).
+        let end: Double
+        let result: Result
+    }
+
+    /// done = total > 0 && completed == total. goalReached when after is done and before was not;
+    /// else gained(after.completed - before.completed) when > 0; else, with the plan done,
+    /// beyondPlan(gradedCorrectly - gain) when > 0 (words graded past the full plan); else none.
+    /// `gradedCorrectly` counts distinct words graded Hard/Good/Easy in the session.
+    static func dayCard(beforeCompleted: Int, beforeTotal: Int, afterCompleted: Int, afterTotal: Int,
+                        gradedCorrectly: Int) -> DayCard {
+        func fraction(_ completed: Int, _ total: Int) -> Double {
+            total > 0 ? min(1, max(0, Double(completed) / Double(total))) : 0
+        }
+        func isDone(_ completed: Int, _ total: Int) -> Bool { total > 0 && completed == total }
+        let end = fraction(afterCompleted, afterTotal)
+        let start = min(end, fraction(beforeCompleted, beforeTotal))
+        let result: DayCard.Result
+        if isDone(afterCompleted, afterTotal), !isDone(beforeCompleted, beforeTotal) {
+            result = .goalReached
+        } else if afterCompleted - beforeCompleted > 0 {
+            result = .gained(afterCompleted - beforeCompleted)
+        } else if isDone(afterCompleted, afterTotal),
+                  gradedCorrectly - max(0, afterCompleted - beforeCompleted) > 0 {
+            result = .beyondPlan(gradedCorrectly - max(0, afterCompleted - beforeCompleted))
+        } else {
+            result = .none
+        }
+        return DayCard(start: start, end: end, result: result)
     }
 
     /// A capped batch of reviews: pending words first (input order), then the most overdue
@@ -42,12 +113,42 @@ enum DailyPlan {
         StudyProgress.stage(of: word) == .new
     }
 
-    /// New words in today's plan. nil goal = no plan. A review load above `backlogFactor * goal`
-    /// empties the day's new words; otherwise the goal minus what was introduced today.
-    static func plannedNewWords(goal: Int?, introducedToday: Int, reviewLoad: Int) -> Int? {
+    /// New words in today's plan: the goal minus what was introduced today. nil goal = no plan.
+    static func plannedNewWords(goal: Int?, introducedToday: Int) -> Int? {
         guard let goal else { return nil }
-        if reviewLoad > backlogFactor * goal { return 0 }
         return max(0, goal - introducedToday)
+    }
+
+    /// The day's pinned slots: N words in total. Half each (reviews floor(N/2), new words the rest, so the odd
+    /// slot is new), then the spare of a short side goes to reviews first, then to new words.
+    /// M = reviews + new <= N. nil goal = no plan.
+    static func slots(goal: Int?, reviewsAtPin: Int, newAvailable: Int) -> (reviews: Int, new: Int)? {
+        guard let goal else { return nil }
+        let due = max(0, reviewsAtPin)
+        let available = max(0, newAvailable)
+        var reviews = min(due, goal / 2)
+        var new = min(available, goal - goal / 2)
+        var spare = goal - reviews - new
+        let moreReviews = min(spare, due - reviews)
+        reviews += moreReviews
+        spare -= moreReviews
+        new += min(spare, available - new)
+        return (reviews, new)
+    }
+
+    /// newSlots only grows, up to `goal - reviewSlots`, and only while the plan is not complete
+    /// (done = total > 0 && completed == total), so a bar that is full never drops when words appear.
+    static func grownNewSlots(current: Int, goal: Int, reviewSlots: Int, newAvailable: Int,
+                              completed: Int, total: Int) -> Int {
+        let isComplete = total > 0 && completed >= total
+        guard !isComplete else { return current }
+        return max(current, min(max(0, goal - reviewSlots), max(0, newAvailable)))
+    }
+
+    /// N shown = capped reviews done + capped new done; M = both slot counts.
+    static func slotProgress(reviewSlots: Int, newSlots: Int, reviewsDone: Int, newDone: Int)
+        -> (completed: Int, total: Int) {
+        (min(reviewSlots, max(0, reviewsDone)) + min(newSlots, max(0, newDone)), reviewSlots + newSlots)
     }
 
     /// How many of today's planned new words come from each side.
@@ -64,7 +165,7 @@ enum DailyPlan {
     /// Per-day accounting: the catalog target is that half minus the catalog words already
     /// introduced today (capped by `planned`), so the day keeps its 50/50 composition while it
     /// is worked through. A side that is short gives its slots to the other one.
-    /// `planned <= 0` (backlog rule, goal reached) gives `.zero`.
+    /// `planned <= 0` (goal reached) gives `.zero`.
     static func splitNewWords(planned: Int, goal: Int, introducedCatalog: Int,
                               catalogAvailable: Int, ownAvailable: Int) -> NewWordQuota {
         let planned = max(0, planned)

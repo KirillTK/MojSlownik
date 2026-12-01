@@ -40,7 +40,7 @@ final class DailyPlanSplitTests: XCTestCase {
         XCTAssertEqual(split(planned: 5, goal: 5, catalog: 0, own: 0), .zero)
     }
 
-    func testNothingIsPlannedUnderTheBacklogRuleOrWhenTheGoalIsReached() {
+    func testNothingIsPlannedWhenTheGoalIsReached() {
         XCTAssertEqual(split(planned: 0, goal: 5), .zero)
         XCTAssertEqual(split(planned: -3, goal: 5), .zero)
     }

@@ -167,10 +167,12 @@ final class InMemoryDailyActivityRepository: DailyActivityRepository {
     var stored: DailyActivity?
     var prepareError: Error?
     private(set) var clearCount = 0
+    private(set) var prepareCount = 0
 
     func load() -> DailyActivity? { stored }
 
     func prepareSave(_ activity: DailyActivity) throws -> () -> Void {
+        prepareCount += 1
         if let error = prepareError { throw error }
         return { [weak self] in self?.stored = activity }
     }

@@ -18,7 +18,14 @@ struct ListeningQuestion {
     let mode: ListeningAnswerMode
     let prompt: String
     let correctAnswer: String
+    let translation: String
     let options: [String]
+
+    /// "term — translation" for the answer feedback; the term alone when the translation is blank.
+    var answerWithTranslation: String {
+        let translation = translation.trimmingCharacters(in: .whitespacesAndNewlines)
+        return translation.isEmpty ? correctAnswer : "\(correctAnswer) — \(translation)"
+    }
 
     static func generate(from words: [Word], count: Int) -> [ListeningQuestion] {
         generate(questions: words.shuffled(), pool: words, count: count, format: .adaptive)
@@ -44,6 +51,7 @@ struct ListeningQuestion {
             mode: mode,
             prompt: mode == .translation ? word.translation : word.term,
             correctAnswer: word.term,
+            translation: word.translation,
             options: mode == .choices ? options : []
         )
     }

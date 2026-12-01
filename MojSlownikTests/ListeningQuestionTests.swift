@@ -168,4 +168,34 @@ final class ListeningQuestionTests: XCTestCase {
         XCTAssertEqual(questions.map(\.wordID), ordered.map(\.persistentModelID))
         XCTAssertEqual(ListeningQuestion.generate(questions: ordered, pool: words, count: 2, format: .audio).count, 2)
     }
+
+    func testQuestionCarriesTheTranslationInEveryMode() {
+        let german = LanguagePair(term: .german, translation: .russian)
+        let polish = ["kot": "кот", "dom": "дом", "woda": "вода", "chleb": "хлеб"]
+        let words = polish.map { term, translation in
+            Word(entry: WordEntry(term: term, translation: translation, enteredSide: .term), pair: .polishRussian,
+                 workspaceID: nil)
+        } + [Word(entry: WordEntry(term: "Haus", translation: "дом", enteredSide: .translation), pair: german,
+                  workspaceID: nil)]
+        for word in words {
+            for tier in [1, 2, 3] {
+                word.knowledgeTier = tier
+                let question = ListeningQuestion.question(for: word, among: words)
+                XCTAssertEqual(question.translation, word.translation, "tier \(tier): \(question.mode)")
+                XCTAssertEqual(question.correctAnswer, word.term)
+            }
+            XCTAssertEqual(ListeningQuestion.question(for: word, among: words, format: .typing).translation,
+                           word.translation)
+            XCTAssertEqual(ListeningQuestion.question(for: word, among: words, format: .audio).translation,
+                           word.translation)
+        }
+    }
+
+    func testAnswerWithTranslationJoinsTermAndTranslation() {
+        let word = Word(entry: WordEntry(term: "sześć", translation: "шесть", enteredSide: .term),
+                        pair: .polishRussian, workspaceID: nil)
+        XCTAssertEqual(ListeningQuestion.question(for: word, among: [word]).answerWithTranslation, "sześć — шесть")
+        word.translation = "  "
+        XCTAssertEqual(ListeningQuestion.question(for: word, among: [word]).answerWithTranslation, "sześć")
+    }
 }

@@ -30,6 +30,16 @@ struct DailyActivityAnswer: Codable, Equatable {
     let isCorrect: Bool
 }
 
+/// Today's plan size for one workspace, pinned on the day's first plan computation (U7).
+struct DaySlots: Codable, Equatable {
+    let workspaceID: UUID
+    let goalMinutes: Int
+    let reviewSlots: Int
+    var newSlots: Int
+    /// When the slots were (re)pinned: reviews due later (dueDate > pinnedAt) are off-plan.
+    let pinnedAt: Date
+}
+
 struct DailyActivity: Codable, Equatable {
     var day: Date
     // Decoded SwiftData IDs can be equal to live IDs but have different hashes.
@@ -41,8 +51,11 @@ struct DailyActivity: Codable, Equatable {
     var answers: [DailyActivityAnswer]?
     /// Words that were new when first answered today (the plan's introduced count).
     var introducedIDs: [PersistentIdentifier]?
-    /// Words answered today whose `dueDate` was before the end of the local day at answer time.
+    /// Words first answered today that were due at the plan's pin time (or due now before a pin): the plan's
+    /// reviews. A word due later today and answered early is not in it.
     var dueTodayAnsweredIDs: [PersistentIdentifier]?
+    /// Pinned plan slots, one entry per workspace; nil in activity stored before they existed.
+    var slots: [DaySlots]?
 }
 
 @MainActor
