@@ -98,7 +98,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       folder progress. Build clean, 986 unit tests green, 27 affected E2E green locally, reviews done
 - [x] PR → CI green → merged. PR: #24
 
-## Content track · branch `feature/catalog-a1-content` · [~]
+## Content track · branch `feature/catalog-a1-content` (merged, PR #25) · [~]
 
 - [x] Catalog JSON format agreed (concept-based, see decision log 2026-11-29)
 - [x] A1 for every pair at once (user 2026-11-30): 391 concepts, pl/de/en terms × ru/uk/en glosses,
@@ -106,10 +106,15 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       (WordCategory + icons + en/ru titles, `check-catalog.sh`, migration
       `20261130120000_catalog_topics_more` + DB test). Ranks spread every topic evenly over the order.
       Build clean, unit tests green, catalog/localization/DB checks pass
-- [ ] User reviews translations and examples (Resources/Catalog), especially ru/uk glosses
-- [ ] Apply the migration to Supabase + advisors (after merge)
-- [ ] PR → CI green → merged
-- [ ] Polish/English/German A2
+- [~] A1 translation review (`/catalog-translation-review`, branch `fix/catalog-a1-review`, 2026-12-01):
+      all 391 concepts × 6 files read; 0 high, 4 medium + 1 low applied (ru `есть, съесть`,
+      `уставший, усталый`; uk `добрий, хороший` + its example, `Ці ліки дуже хороші`). Native-speaker
+      pass by the user is still the final gate
+- [x] Migration `20261130120000_catalog_topics_more` on Supabase (checked 2026-12-01); advisors: nothing new
+- [x] PR → CI green → merged (PR #25)
+- [ ] Polish/English/German A2: ~400 concepts, all pairs at once (pl/de/en × ru/uk/en), small-task path
+      (no `/ios-feature-flow`; user 2026-12-01). The planner already serves all A1 before A2 and the set
+      lists group by level; the level step (D7) stays a separate design task
 - Sources: see roadmap › Content sources.
 
 ## Phase 5 — Later
@@ -135,7 +140,7 @@ Next steps: `/mobile-ios-design` mockups (entry card «Игры» on Today, the 
 screen with score and personal best) → approval → `/ios-feature-flow`. Timed games need an injectable
 clock so E2E stays deterministic.
 
-**Open decision: games and FSRS.** (1) a game result grades the card (risk: speed answers and 50 %
+**Games and FSRS (decided 2026-12-01: hybrid, option 3).** (1) a game result grades the card (risk: speed answers and 50 %
 guessing make noisy grades); (2) reinforcement only, schedule untouched (score, achievements, "over
 plan"); (3) hybrid, recommended: no "Good" from games, but a missed word becomes pending and comes
 back in the next Today batch.
@@ -155,6 +160,8 @@ back in the next Today batch.
 
 ## Decision log
 
+- 2026-12-01: Content track next: A1 review first, then A2 (~400 concepts, all pairs, small-task path).
+  Games vs FSRS: hybrid (no "Good" from games; a missed word becomes pending for the next Today batch).
 - 2026-12-01: Word games: first batch is True/False, Timed pairs, Memory (all work for every
   language pair); Diacritics is out of the first batch as Polish-only. Games-vs-FSRS still open.
 

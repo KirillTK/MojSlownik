@@ -139,8 +139,8 @@
     },
     {
       "id": "good.adjective",
-      "gloss": "добрий",
-      "example": "Це добрий фільм."
+      "gloss": "добрий, хороший",
+      "example": "Це хороший фільм."
     },
     {
       "id": "day.noun",
@@ -670,7 +670,7 @@
     {
       "id": "medicine.noun",
       "gloss": "ліки",
-      "example": "Ці ліки дуже добрі."
+      "example": "Ці ліки дуже хороші."
     },
     {
       "id": "monday.noun",
