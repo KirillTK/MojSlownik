@@ -19,7 +19,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// (one hard word), 4 new; 5 due now, forecast tomorrow 1 / week 2.
     case studyProgress
     /// pl ← ru with a daily goal of 5: 6 never-reviewed words and 1 due review. Goal 5: the hero shows
-    /// 0 of 6 (1 review + the 5 oldest new words); after the plan, "Learn more" serves the last new word.
+    /// 0 of 5 (1 review + 4 new words); after the plan, "Learn more" serves the 2 remaining new words.
     case dailyPlan
     /// pl ← ru with a daily goal of 5, no words and no folders: day 1. Launch it with
     /// `UITEST_CATALOG=sample` so Today shows the catalog plan ("0 of 5", intro cards on Start).
@@ -38,14 +38,19 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// 3 before the cards and 4 after "Learn".
     case guidedCatalog
     /// pl ← ru with a daily load of 10: 12 never-reviewed own words and 2 due reviews (jabłko, gruszka).
-    /// The review load 2 is below the backlog limit, so 10 new words are planned: the day is 0 of 12 and
-    /// the first batch is 2 reviews + 8 new words, the second the remaining 2.
+    /// The day is 0 of 10 (2 review slots + 8 new slots): the first batch is 2 reviews + 8 new words; the
+    /// remaining 4 new words are "Learn more".
     case todayBatches
     /// pl ← ru with a daily load of 5 and the folder "Lesson 4" with 3 never-reviewed words (ser, ryba,
     /// okno), plus 5 further never-reviewed words that `seedActivity` grades as reviewed today. Launch it
     /// with `UITEST_CATALOG=sample`. The workspace plan is done (5 of 5) and the folder holds 3 new words
     /// beyond the plan.
     case folderPlanDone
+    /// pl ← ru with a daily load of 5: three words, one plan review (jabłko, due before the pin) that
+    /// `seedActivity` grades, and one review (kot) that fell due after the pin (the day's first minute),
+    /// so the plan is done (1 of 1) with an off-plan due review left. The quiz pool is 3, so a guided
+    /// session is cards, spelling and listening only.
+    case offPlanDue
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -167,6 +172,15 @@ enum UITestFixture: String, CaseIterable, Sendable {
                      fresh(word("кот", "kot", .translation)), fresh(word("дом", "dom", .term)), // l10n:data
                      fresh(word("вода", "woda", .term)), fresh(word("хлеб", "chleb", .translation)), // l10n:data
                      fresh(word("книга", "książka", .translation))] // l10n:data
+        case .offPlanDue:
+            workspace.dailyMinutes = 5
+            let late = word("кот", "kot", .translation) // l10n:data
+            late.repetitions = 1
+            late.intervalDays = 1
+            // Due after the day's pin (start of day) but before any launch time.
+            late.dueDate = Calendar.autoupdatingCurrent.startOfDay(for: now).addingTimeInterval(1)
+            words = [word("яблоко", "jabłko", .translation, due: true), late, // l10n:data
+                     word("вода", "woda", .term)] // l10n:data
         case .catalogStart:
             workspace.dailyMinutes = 5
         case .guidedSession:
@@ -294,7 +308,8 @@ enum UITestFixture: String, CaseIterable, Sendable {
             words = learned + [
                 learning(word("хлеб", "chleb", .translation, folders: [Self.lesson1ID]), // l10n:data
                          repetitions: 2, interval: 3,
-                         due: calendar.date(byAdding: .hour, value: 12, to: now) ?? now),
+                         // Clearly tomorrow (12:00), so the plan's due-at-pin count does not depend on the clock.
+                         due: calendar.date(byAdding: .hour, value: 36, to: calendar.startOfDay(for: now)) ?? now),
                 learning(word("окно", "okno", .term), repetitions: 1, interval: 1, due: days(3)), // l10n:data
                 hard,
                 fresh(word("яблоко", "jabłko", .translation, folders: [Self.lesson2ID])), // l10n:data
@@ -348,6 +363,21 @@ enum UITestFixture: String, CaseIterable, Sendable {
             let active = try context.fetch(FetchDescriptor<Word>()).filter(\.isActive)
             for word in active where reviewed.contains(word.term) {
                 try dailyStudy.review(.easy, to: word, context: context, now: now)
+            }
+            // Pin the day's slots after the reviews, through the real store, so the pin exists at launch.
+            if let workspaceID = active.first?.effectiveWorkspaceID {
+                try dailyStudy.ensureDayPlan(workspaceID: workspaceID, goalMinutes: 5, workspaceWords: active,
+                                             includesCatalog: false, catalogEntries: { _ in [] }, now: now)
+            }
+        case .offPlanDue:
+            let active = try context.fetch(FetchDescriptor<Word>()).filter(\.isActive)
+            guard let workspaceID = active.first?.effectiveWorkspaceID else { return }
+            // Pin at the start of the day: kot (due one second later) is then off-plan.
+            let dayStart = Calendar.autoupdatingCurrent.startOfDay(for: now)
+            try dailyStudy.ensureDayPlan(workspaceID: workspaceID, goalMinutes: 5, workspaceWords: active,
+                                         includesCatalog: false, catalogEntries: { _ in [] }, now: dayStart)
+            if let planReview = active.first(where: { $0.term == "jabłko" }) { // l10n:data
+                try dailyStudy.review(.good, to: planReview, context: context, now: now)
             }
         default:
             break

@@ -106,4 +106,37 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForHittable(prompt)
         XCTAssertTrue(["woda", "вода"].contains(prompt.label), "The quiz asks about the learned word: '\(prompt.label)'")
     }
+
+    /// The plan is done and a due review is left beyond it: the hero says "Continue" (the Russian label is asserted below), and the done
+    /// card reports the words as beyond the plan while the bar stays full. The quiz pool is 3, so the
+    /// session is cards, spelling and listening (the quiz step is skipped).
+    @MainActor
+    func testSessionAfterThePlanReportsWordsBeyondThePlan() {
+        launch(.offPlanDue)
+        waitForToday()
+        waitForValue(element("todayProgress"), equals: "1 из 1. Осталось: 0")
+        waitForLabel(element("practiceStartButton"), equals: "Продолжить")
+        startFromToday()
+        waitForStep("Шаг 1 из 3 · Карточки")
+        gradeCurrentCardGood()
+
+        waitForStep("Шаг 2 из 3 · Написание")
+        type("kot")
+        let check = element("listeningCheckButton")
+        waitForEnabled(check)
+        check.tap()
+
+        waitForStep("Шаг 3 из 3 · На слух")
+        type("x")
+        let checkAgain = element("listeningCheckButton")
+        waitForEnabled(checkAgain)
+        checkAgain.tap()
+        let next = element("listeningNextButton")
+        waitForHittable(next)
+        next.tap()
+
+        XCTAssertTrue(element("guidedDone").waitForExistence(timeout: Self.defaultTimeout), "The summary is missing")
+        waitForValue(element("guidedDayProgress"), equals: "1 из 1. Осталось: 0")
+        waitForLabel(element("guidedDayStatus"), equals: "+1 сверх плана")
+    }
 }

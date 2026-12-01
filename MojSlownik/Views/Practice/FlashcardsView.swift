@@ -113,7 +113,7 @@ struct FlashcardsView: View {
         dailyStudy.refresh()
         let active = workspaces.active
         let plan = dailyStudy.sessionPlan(
-            session, workspaceWords: allWords,
+            session, workspaceID: workspaces.activeID, workspaceWords: allWords,
             scopeWords: FolderStore.words(allWords, in: folderID, memberships: memberships),
             includesCatalog: folderID == nil && active != nil, goalMinutes: active?.goalMinutes,
             catalogEntries: { set, limit in

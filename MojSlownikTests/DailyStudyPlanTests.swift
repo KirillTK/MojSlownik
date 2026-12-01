@@ -100,74 +100,14 @@ final class DailyStudyPlanTests: XCTestCase {
         XCTAssertTrue(queue.contains { $0.persistentModelID == new[4].persistentModelID }, "it stays pending in the queue")
     }
 
-    // MARK: Backlog
+    // MARK: No backlog rule
 
-    func testBacklogOverThreeGoalsEmptiesTheNewWordsAndStaysSoAfterAnswering() throws {
+    func testReviewLoadNeverChangesThePlannedNewWords() throws {
         var world = try makeWorld(now: now)
         addNew(4, to: &world)
         let reviews = addReviews(16, due: now.addingTimeInterval(-3600), to: &world)
-        XCTAssertEqual(planned(world), 0)
+        XCTAssertEqual(planned(world), 5, "16 due reviews at goal 5 no longer empty the new words")
         try world.store.review(.good, to: reviews[0], context: world.context, now: now)
-        try world.store.review(.good, to: reviews[1], context: world.context, now: now)
-        XCTAssertEqual(planned(world), 0, "answered reviews stay in the load")
-    }
-
-    func testFifteenReviewsAreNotABacklogAndLaterTodayReviewsCountTowardTheLoad() throws {
-        var world = try makeWorld(now: now)
-        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
-        XCTAssertEqual(planned(world), 5)
-        addReviews(1, due: date(10, 18), to: &world, prefix: "later")
-        XCTAssertEqual(planned(world), 0, "a review that falls due at 18:00 counts from the morning")
-    }
-
-    func testPlannedCountIsStableAcrossTheDay() throws {
-        var world = try makeWorld(now: date(10, 8))
-        addReviews(15, due: date(10, 7), to: &world)
-        let later = addReviews(1, due: date(10, 18), to: &world, prefix: "later")
-        let times = [date(10, 8), date(10, 13), date(10, 23, 30)]
-        XCTAssertEqual(times.map { planned(world, at: $0) }, [0, 0, 0])
-        // A review answered while due today keeps counting wherever its new dueDate lands.
-        try world.store.review(.good, to: world.words[0], context: world.context, now: date(10, 13))
-        XCTAssertEqual(times.map { planned(world, at: $0) }, [0, 0, 0])
-        world.words.removeAll { $0.persistentModelID == later[0].persistentModelID }
-        XCTAssertEqual(times.map { planned(world, at: $0) }, [5, 5, 5], "15 reviews are not a backlog")
-    }
-
-    func testAWrongQuizAnswerOnAWordNotDueTodayDoesNotChangeTheLoad() throws {
-        var world = try makeWorld(now: now)
-        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
-        let notDue = addReviews(1, due: now.addingTimeInterval(3 * 86_400), to: &world, prefix: "far")[0]
-        XCTAssertEqual(planned(world), 5)
-        try world.store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: false), context: world.context,
-                                             mode: .quiz, now: now)
-        XCTAssertEqual(planned(world), 5)
-        try world.store.recordPracticeAnswer(word: notDue, answer: .choice(isCorrect: true), context: world.context,
-                                             mode: .quiz, now: now)
-        XCTAssertEqual(planned(world), 5)
-    }
-
-    func testAWrongAnswerOnADueWordIsCountedOnce() throws {
-        var world = try makeWorld(now: now)
-        let due = addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
-        try world.store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), context: world.context,
-                                             mode: .quiz, now: now)
-        XCTAssertEqual(planned(world), 5)
-        try world.store.recordPracticeAnswer(word: due[0], answer: .choice(isCorrect: false), context: world.context,
-                                             mode: .quiz, now: now)
-        XCTAssertEqual(planned(world), 5)
-    }
-
-    func testFreeFlashcardAgainOnAWordDueLaterDoesNotChangeTheLoad() throws {
-        var world = try makeWorld(now: now)
-        addReviews(15, due: now.addingTimeInterval(-3600), to: &world)
-        let tomorrow = addReviews(1, due: now.addingTimeInterval(86_400), to: &world, prefix: "tom")[0]
-        let threeDays = addReviews(1, due: now.addingTimeInterval(3 * 86_400), to: &world, prefix: "far")[0]
-        XCTAssertEqual(planned(world), 5)
-        try world.store.review(.again, to: tomorrow, context: world.context, now: now)
-        XCTAssertLessThan(tomorrow.dueDate, date(11, 0), "Again reschedules within the day")
-        XCTAssertEqual(planned(world), 5)
-        try world.store.review(.again, to: tomorrow, context: world.context, now: now)
-        try world.store.review(.again, to: threeDays, context: world.context, now: now)
         XCTAssertEqual(planned(world), 5)
     }
 
@@ -182,12 +122,16 @@ final class DailyStudyPlanTests: XCTestCase {
 
     // MARK: Today batches after the plan
 
-    private func planOnly(_ planned: Int?) -> DailyStudyStore.TodayPlan {
-        .init(planned: planned, quota: nil, intros: [], catalogHasMoreBeyondPlan: false)
+    private func kind(_ world: World) -> DailyPlan.BatchKind {
+        let status = world.store.dayStatus(goalMinutes: 5, workspaceID: nil, workspaceWords: world.words, includesCatalog: false,
+                                           catalogEntries: { _ in [] }, now: now)
+        return world.store.batchKind(scopeWords: world.words, workspaceWords: world.words, scopePlan: status.plan,
+                                     slots: status.slots, includesCatalog: false, catalogEntries: { _ in [] },
+                                     now: now)
     }
 
     private func todayBatch(_ world: World, includesCatalog: Bool = false) -> DailyStudyStore.SessionPlan {
-        world.store.sessionPlan(.today, workspaceWords: world.words, scopeWords: world.words,
+        world.store.sessionPlan(.today, workspaceID: nil, workspaceWords: world.words, scopeWords: world.words,
                                 includesCatalog: includesCatalog, goalMinutes: 5,
                                 catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
     }
@@ -199,7 +143,7 @@ final class DailyStudyPlanTests: XCTestCase {
         let count = planned(world)
         XCTAssertEqual(count, 0)
         XCTAssertTrue(world.store.reviewWords(for: world.words, plannedNewWords: count, now: now).isEmpty)
-        XCTAssertEqual(world.store.batchKind(scopeWords: world.words, scopePlan: planOnly(count), now: now), .extra)
+        XCTAssertEqual(kind(world), .extra)
         let batch = todayBatch(world)
         XCTAssertFalse(batch.isFreePractice)
         XCTAssertEqual(batch.words.map(\.persistentModelID), new[1..<11].reversed().map(\.persistentModelID),
@@ -218,7 +162,7 @@ final class DailyStudyPlanTests: XCTestCase {
         for word in first.words { try world.store.review(.good, to: word, context: world.context, now: now) }
         XCTAssertEqual(todayBatch(world).words.count, 3, "then the remaining extras")
         for word in new.prefix(3) { try world.store.review(.good, to: word, context: world.context, now: now) }
-        XCTAssertNotEqual(world.store.batchKind(scopeWords: world.words, scopePlan: planOnly(planned(world)), now: now), .extra)
+        XCTAssertNotEqual(kind(world), .extra)
     }
 
     // MARK: Plan split
@@ -258,12 +202,14 @@ final class DailyStudyPlanTests: XCTestCase {
         assertSplit(world, plannedNewWords: nil, reviews: 1, newWords: 4)
     }
 
-    func testSplitUnderBacklogHasNoNewWords() throws {
+    func testSplitIsTheReviewAndNewSlots() throws {
         var world = try makeWorld(now: now)
         addNew(4, to: &world)
         addReviews(16, due: now.addingTimeInterval(-3600), to: &world)
-        XCTAssertEqual(planned(world), 0)
-        assertSplit(world, plannedNewWords: planned(world), reviews: 16, newWords: 0)
+        let status = world.store.dayStatus(goalMinutes: 5, workspaceID: nil, workspaceWords: world.words, includesCatalog: false,
+                                           catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(status.split, .init(reviews: 2, newWords: 3), "(reviewSlots, newSlots): half each at goal 5")
+        XCTAssertEqual(status.split.total, status.progress.total)
     }
 
     func testSplitCountsFreePracticeOfANotDueWordAsAReview() throws {

@@ -35,15 +35,13 @@ struct TodayView: View {
                 let now = max(timeline.date, refreshDate)
                 // The hero is always the whole workspace's plan; a folder only narrows the session.
                 let status = dailyStudy.dayStatus(
-                    goalMinutes: workspaces.active?.goalMinutes, workspaceWords: allWords,
-                    includesCatalog: workspaces.active != nil,
-                    catalogEntries: { limit in
-                        workspaces.active.map {
-                            catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
-                        } ?? []
-                    }, now: now)
+                    goalMinutes: workspaces.active?.goalMinutes, workspaceID: workspaces.activeID,
+                    workspaceWords: allWords, includesCatalog: workspaces.active != nil,
+                    catalogEntries: catalogEntries, now: now)
                 let scopePlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: selectedFolderID == nil)
-                let batch = dailyStudy.batchKind(scopeWords: words, scopePlan: scopePlan, now: now)
+                let batch = dailyStudy.batchKind(scopeWords: words, workspaceWords: allWords, scopePlan: scopePlan,
+                                                 slots: status.slots, includesCatalog: selectedFolderID == nil,
+                                                 catalogEntries: catalogEntries, now: now)
                 let action = DailyPlan.heroAction(planDone: status.progress.remaining == 0,
                                                   completedToday: status.progress.completed, batch: batch)
                 let sets = workspaces.active.map { catalog.setSummaries(for: $0, storedWords: storedAllWords) } ?? []
@@ -108,7 +106,10 @@ struct TodayView: View {
                 selectedFolderID = nil
                 path = NavigationPath()
                 showAddSheet = false
+                ensureDayPlan()
             }
+            .onChange(of: workspaces.active?.goalMinutes) { ensureDayPlan() }
+            .onChange(of: allWords.count) { ensureDayPlan() }
             .onAppear { refreshClock() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active { refreshClock() }
@@ -125,6 +126,21 @@ struct TodayView: View {
     private func refreshClock() {
         refreshDate = .now
         dailyStudy.refresh(now: refreshDate)
+        ensureDayPlan()
+    }
+
+    private func catalogEntries(limit: Int) -> [CatalogEntry] {
+        workspaces.active.map {
+            catalog.entries(for: $0, storedWords: storedAllWords, excluding: [], limit: limit)
+        } ?? []
+    }
+
+    /// Pins today's plan slots (an event, never the body); a failed write is retried on the next event.
+    private func ensureDayPlan() {
+        guard let workspaceID = workspaces.activeID else { return }
+        try? dailyStudy.ensureDayPlan(workspaceID: workspaceID, goalMinutes: workspaces.active?.goalMinutes,
+                                      workspaceWords: allWords, includesCatalog: workspaces.active != nil,
+                                      catalogEntries: catalogEntries(limit:), now: .now)
     }
 
     // MARK: Today hero

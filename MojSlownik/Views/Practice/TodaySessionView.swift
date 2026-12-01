@@ -51,6 +51,7 @@ struct TodaySessionView: View {
             .onAppear {
                 if dayBefore == nil {
                     dailyStudy.refresh()
+                    ensureDayPlan()
                     dayBefore = dayProgress()
                 }
                 if results.isEmpty {
@@ -93,11 +94,25 @@ struct TodaySessionView: View {
         }
     }
 
+    /// Pins today's plan slots before the session's start value is captured (an event, not the body).
+    private func ensureDayPlan() {
+        guard let workspaceID = workspaces.activeID else { return }
+        let words = WorkspaceScope.words(storedAllWords, workspaceID: workspaceID)
+        try? dailyStudy.ensureDayPlan(workspaceID: workspaceID, goalMinutes: workspaces.active?.goalMinutes,
+                                      workspaceWords: words, includesCatalog: workspaces.active != nil,
+                                      catalogEntries: { limit in
+                                          workspaces.active.map {
+                                              catalog.entries(for: $0, storedWords: storedAllWords,
+                                                              excluding: [], limit: limit)
+                                          } ?? []
+                                      })
+    }
+
     /// The whole workspace's plan progress (the hero's numbers), whatever folder the session is in.
     private func dayProgress(now: Date = .now) -> DailyStudyStore.Summary {
         let words = WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID)
         return dailyStudy.dayStatus(
-            goalMinutes: workspaces.active?.goalMinutes, workspaceWords: words,
+            goalMinutes: workspaces.active?.goalMinutes, workspaceID: workspaces.activeID, workspaceWords: words,
             includesCatalog: workspaces.active != nil,
             catalogEntries: { limit in
                 workspaces.active.map {
@@ -185,6 +200,15 @@ struct TodaySessionView: View {
         return distinct.count
     }
 
+    /// Distinct words graded Hard, Good or Easy on the flashcards of this session.
+    private var gradedCorrectly: Int {
+        var distinct: [PersistentIdentifier] = []
+        for result in results where result.grade != .again && !distinct.contains(result.wordID) {
+            distinct.append(result.wordID)
+        }
+        return distinct.count
+    }
+
     private var doneView: some View {
         ScrollView {
             VStack(spacing: AppSpacing.l) {
@@ -205,7 +229,7 @@ struct TodaySessionView: View {
                 Text("Words reviewed: \(wordsReviewed)")
                     .font(.title3.weight(.medium))
                 if let dayBefore {
-                    DayProgressCard(before: dayBefore, folderID: folderID)
+                    DayProgressCard(before: dayBefore, folderID: folderID, gradedCorrectly: gradedCorrectly)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: AppSpacing.s) { scoreCapsules }
@@ -255,6 +279,7 @@ struct TodaySessionView: View {
 private struct DayProgressCard: View {
     let before: DailyStudyStore.Summary
     let folderID: UUID?
+    let gradedCorrectly: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WorkspaceStore.self) private var workspaces
@@ -264,9 +289,10 @@ private struct DayProgressCard: View {
     @State private var shown: Double
     @State private var shownCount: Int
 
-    init(before: DailyStudyStore.Summary, folderID: UUID?) {
+    init(before: DailyStudyStore.Summary, folderID: UUID?, gradedCorrectly: Int) {
         self.before = before
         self.folderID = folderID
+        self.gradedCorrectly = gradedCorrectly
         _shown = State(initialValue: before.fraction)
         _shownCount = State(initialValue: before.completed)
     }
@@ -274,7 +300,7 @@ private struct DayProgressCard: View {
     private var after: DailyStudyStore.Summary {
         let words = WorkspaceScope.words(storedAllWords, workspaceID: workspaces.activeID)
         return dailyStudy.dayStatus(
-            goalMinutes: workspaces.active?.goalMinutes, workspaceWords: words,
+            goalMinutes: workspaces.active?.goalMinutes, workspaceID: workspaces.activeID, workspaceWords: words,
             includesCatalog: workspaces.active != nil,
             catalogEntries: { limit in
                 workspaces.active.map {
@@ -286,7 +312,8 @@ private struct DayProgressCard: View {
     var body: some View {
         let after = after
         let card = DailyPlan.dayCard(beforeCompleted: before.completed, beforeTotal: before.total,
-                                     afterCompleted: after.completed, afterTotal: after.total)
+                                     afterCompleted: after.completed, afterTotal: after.total,
+                                     gradedCorrectly: gradedCorrectly)
         VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Text("Today")
                 .font(.footnote.weight(.bold))
@@ -334,6 +361,12 @@ private struct DayProgressCard: View {
                 .accessibilityIdentifier("guidedDayStatus")
         case .gained(let count):
             Text("+\(count) this session")
+                .font(.subheadline)
+                .foregroundStyle(Color.subtleText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("guidedDayStatus")
+        case .beyondPlan(let count):
+            Text("+\(count) beyond the plan")
                 .font(.subheadline)
                 .foregroundStyle(Color.subtleText)
                 .fixedSize(horizontal: false, vertical: true)

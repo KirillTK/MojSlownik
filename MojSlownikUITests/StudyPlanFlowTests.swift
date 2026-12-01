@@ -56,9 +56,9 @@ final class StudyPlanFlowTests: E2ETestCase {
         openTab("Сегодня")
         let progress = element("todayProgress")
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
-        XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 6"), "\(progress.value ?? "nil")")
+        XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 5"), "\(progress.value ?? "nil")")
         tapRow("practiceStartButton")
-        for _ in 1...6 {
+        for _ in 1...5 {
             let cards = app.descendants(matching: .any).matching(identifier: "flashcard")
             let single = NSPredicate { object, _ in (object as? XCUIElementQuery)?.count == 1 }
             XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: single, object: cards)], timeout: 10),
@@ -73,19 +73,32 @@ final class StudyPlanFlowTests: E2ETestCase {
         goBack()
         waitForLabel(element("todayStatus"), equals: "Выполнен")
         waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
-        waitForLabel(element("todaySplitNew"), equals: "5 новых")
+        waitForLabel(element("todaySplitNew"), equals: "4 новых")
         waitForLabel(element("practiceStartButton"), equals: "Учить ещё")
         tapRow("practiceStartButton")
-        waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 1")
+        waitForValue(element("sessionProgress"), equals: "Ответов: 0 из 2")
+        // Off-plan words never move the bar: after grading the extra cards it stays full.
+        for _ in 1...2 {
+            let card = element("flashcard")
+            waitForHittable(card)
+            card.tap()
+            let good = element("gradeButton-good")
+            XCTAssertTrue(good.waitForExistence(timeout: 10))
+            good.tap()
+        }
+        XCTAssertTrue(element("guidedStepHeader").waitForExistence(timeout: 10))
+        goBack()
+        waitForValue(element("todayProgress"), equals: "5 из 5. Осталось: 0")
+        waitForLabel(element("todayStatus"), equals: "Выполнен")
     }
 
-    /// One hero tap serves at most ten words: 2 reviews + 8 of the 10 planned new words (day 0 of 12).
+    /// One hero tap serves at most ten words: 2 reviews + the 8 planned new words (day 0 of 10).
     /// The tab bar is hidden on the practice screen and comes back after Back.
     @MainActor
     func testTodaySessionServesTenWords() {
         launch(.todayBatches)
         waitForToday()
-        waitForValue(element("todayProgress"), equals: "0 из 12. Осталось: 12")
+        waitForValue(element("todayProgress"), equals: "0 из 10. Осталось: 10")
         let start = element("practiceStartButton")
         waitForLabel(start, equals: "Начать")
         waitForHittable(todayTab)
@@ -95,7 +108,7 @@ final class StudyPlanFlowTests: E2ETestCase {
         waitForTabBarHidden()
         goBack()
         waitForHittable(todayTab)
-        waitForValue(element("todayProgress"), equals: "0 из 12. Осталось: 12")
+        waitForValue(element("todayProgress"), equals: "0 из 10. Осталось: 10")
     }
 
     /// The workspace plan is done elsewhere: a folder shows the same numbers and the Completed status, and

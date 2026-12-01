@@ -7,7 +7,6 @@ final class DailyPlanTests: XCTestCase {
         XCTAssertEqual(DailyPlan.minuteOptions, [5, 10, 20, 30])
         XCTAssertEqual(DailyPlan.defaultMinutes, 10)
         XCTAssertEqual(DailyPlan.typicalMinutes, 10)
-        XCTAssertEqual(DailyPlan.backlogFactor, 3)
         XCTAssertTrue(DailyPlan.minuteOptions.allSatisfy(DailyPlan.isAllowed))
         XCTAssertFalse(DailyPlan.isAllowed(15))
     }
@@ -17,12 +16,48 @@ final class DailyPlanTests: XCTestCase {
         for invalid in [nil, 0, 15, 31, -5] as [Int?] { XCTAssertNil(DailyPlan.newWordGoal(minutes: invalid)) }
     }
 
-    func testPlannedNewWordsAndBacklogBoundary() {
-        XCTAssertNil(DailyPlan.plannedNewWords(goal: nil, introducedToday: 0, reviewLoad: 99))
-        let planned = [0, 3, 5, 7].map { DailyPlan.plannedNewWords(goal: 5, introducedToday: $0, reviewLoad: 0) }
-        XCTAssertEqual(planned, [5, 2, 0, 0])
-        XCTAssertEqual(DailyPlan.plannedNewWords(goal: 5, introducedToday: 0, reviewLoad: 15), 5, "3 x goal is not a backlog")
-        XCTAssertEqual(DailyPlan.plannedNewWords(goal: 5, introducedToday: 0, reviewLoad: 16), 0)
+    func testPlannedNewWordsHasNoBacklogRule() {
+        XCTAssertNil(DailyPlan.plannedNewWords(goal: nil, introducedToday: 0))
+        let planned = [0, 3, 5, 7].map { DailyPlan.plannedNewWords(goal: 5, introducedToday: $0) }
+        XCTAssertEqual(planned, [5, 2, 0, 0], "goal 5, whatever the review load (there is no such parameter)")
+    }
+
+    func testSlotsSplitTheGoalInHalfWithSpillover() throws {
+        func slots(_ goal: Int?, _ reviews: Int, _ available: Int) -> (Int, Int)? {
+            DailyPlan.slots(goal: goal, reviewsAtPin: reviews, newAvailable: available).map { ($0.reviews, $0.new) }
+        }
+        XCTAssertTrue(try XCTUnwrap(slots(10, 40, 50)) == (5, 5))
+        XCTAssertTrue(try XCTUnwrap(slots(10, 2, 50)) == (2, 8), "the spare of the review side goes to new words")
+        XCTAssertTrue(try XCTUnwrap(slots(10, 0, 50)) == (0, 10))
+        XCTAssertTrue(try XCTUnwrap(slots(10, 40, 0)) == (10, 0), "no new words: reviews fill the day")
+        XCTAssertTrue(try XCTUnwrap(slots(10, 40, 2)) == (8, 2))
+        XCTAssertTrue(try XCTUnwrap(slots(5, 40, 50)) == (2, 3), "the odd slot goes to new words")
+        XCTAssertTrue(try XCTUnwrap(slots(30, 80, 100)) == (15, 15))
+        XCTAssertTrue(try XCTUnwrap(slots(10, 0, 4)) == (0, 4), "M is below N when nothing else is available")
+        XCTAssertTrue(try XCTUnwrap(slots(10, 3, 4)) == (3, 4))
+        XCTAssertNil(slots(nil, 5, 5))
+    }
+
+    func testSlotProgressCapsEachSide() {
+        let capped = DailyPlan.slotProgress(reviewSlots: 10, newSlots: 4, reviewsDone: 15, newDone: 9)
+        XCTAssertEqual(capped.completed, 14)
+        XCTAssertEqual(capped.total, 14)
+        let partial = DailyPlan.slotProgress(reviewSlots: 6, newSlots: 10, reviewsDone: 2, newDone: 3)
+        XCTAssertEqual(partial.completed, 5)
+        XCTAssertEqual(partial.total, 16)
+    }
+
+    func testGrownNewSlotsGrowsOnlyWhileThePlanIsNotComplete() {
+        func grown(_ current: Int, reviews: Int = 0, available: Int, completed: Int, total: Int) -> Int {
+            DailyPlan.grownNewSlots(current: current, goal: 10, reviewSlots: reviews, newAvailable: available,
+                                    completed: completed, total: total)
+        }
+        XCTAssertEqual(grown(3, available: 20, completed: 2, total: 3), 10)
+        XCTAssertEqual(grown(3, reviews: 4, available: 20, completed: 2, total: 7), 6, "capped at N - reviewSlots")
+        XCTAssertEqual(grown(3, available: 6, completed: 1, total: 3), 6)
+        XCTAssertEqual(grown(3, available: 1, completed: 1, total: 3), 3, "never shrinks")
+        XCTAssertEqual(grown(3, available: 20, completed: 3, total: 3), 3, "a complete plan keeps its slots")
+        XCTAssertEqual(grown(0, available: 3, completed: 0, total: 0), 3, "an empty day still grows when words appear")
     }
 
     func testIsNewFollowsTheLearningStage() {
@@ -106,38 +141,72 @@ final class DailyPlanTests: XCTestCase {
         XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 0, batch: .extra), .learnMore,
                        "a folder whose plan words are all elsewhere")
         XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 4, batch: .extra), .learnMore)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: true, completedToday: 5, batch: .offPlan), .continue)
+        XCTAssertEqual(DailyPlan.heroAction(planDone: false, completedToday: 0, batch: .offPlan), .continue,
+                       "an empty plan with off-plan due words")
     }
 
     func testDayCardGainedWithinThePlan() {
-        let card = DailyPlan.dayCard(beforeCompleted: 14, beforeTotal: 60, afterCompleted: 24, afterTotal: 60)
+        let card = DailyPlan.dayCard(beforeCompleted: 14, beforeTotal: 60, afterCompleted: 24, afterTotal: 60,
+                                     gradedCorrectly: 10)
         XCTAssertEqual(card.start, 14.0 / 60)
         XCTAssertEqual(card.end, 24.0 / 60)
         XCTAssertEqual(card.result, .gained(10))
     }
 
     func testDayCardGoalReachedWhenThePlanCompletes() {
-        let card = DailyPlan.dayCard(beforeCompleted: 50, beforeTotal: 60, afterCompleted: 60, afterTotal: 60)
+        let card = DailyPlan.dayCard(beforeCompleted: 50, beforeTotal: 60, afterCompleted: 60, afterTotal: 60,
+                                     gradedCorrectly: 14)
         XCTAssertEqual(card.end, 1)
-        XCTAssertEqual(card.result, .goalReached)
+        XCTAssertEqual(card.result, .goalReached, "goal reached wins over beyond the plan")
     }
 
-    func testDayCardAfterThePlanStaysFullAndShowsTheGain() {
-        let card = DailyPlan.dayCard(beforeCompleted: 20, beforeTotal: 20, afterCompleted: 30, afterTotal: 30)
-        XCTAssertEqual(card.start, 1)
-        XCTAssertEqual(card.end, 1)
-        XCTAssertEqual(card.result, .gained(10), "not goalReached: the plan was already done")
+    func testDayCardBeyondThePlanOnlyWhenDone() {
+        let beyond = DailyPlan.dayCard(beforeCompleted: 20, beforeTotal: 20, afterCompleted: 20, afterTotal: 20,
+                                       gradedCorrectly: 10)
+        XCTAssertEqual(beyond.start, 1)
+        XCTAssertEqual(beyond.end, 1)
+        XCTAssertEqual(beyond.result, .beyondPlan(10), "the plan was already done")
+        let notDone = DailyPlan.dayCard(beforeCompleted: 3, beforeTotal: 5, afterCompleted: 3, afterTotal: 5,
+                                        gradedCorrectly: 4)
+        XCTAssertEqual(notDone.result, .none, "off-plan work on an open plan is not reported")
+        let none = DailyPlan.dayCard(beforeCompleted: 5, beforeTotal: 5, afterCompleted: 5, afterTotal: 5,
+                                     gradedCorrectly: 0)
+        XCTAssertEqual(none.result, .none)
+    }
+
+    func testDayCardPriority() {
+        let gained = DailyPlan.dayCard(beforeCompleted: 8, beforeTotal: 10, afterCompleted: 10, afterTotal: 10,
+                                       gradedCorrectly: 5)
+        XCTAssertEqual(gained.result, .goalReached)
+        let both = DailyPlan.dayCard(beforeCompleted: 9, beforeTotal: 10, afterCompleted: 10, afterTotal: 10,
+                                     gradedCorrectly: 6)
+        XCTAssertEqual(both.result, .goalReached)
+        let gain = DailyPlan.dayCard(beforeCompleted: 4, beforeTotal: 10, afterCompleted: 6, afterTotal: 10,
+                                     gradedCorrectly: 9)
+        XCTAssertEqual(gain.result, .gained(2), "gained beats beyond the plan")
+    }
+
+    func testDayCardAgainMayStepDown() {
+        let card = DailyPlan.dayCard(beforeCompleted: 5, beforeTotal: 10, afterCompleted: 4, afterTotal: 10,
+                                     gradedCorrectly: 0)
+        XCTAssertEqual(card.end, 0.4)
+        XCTAssertEqual(card.start, 0.4, "start is clamped to the end")
+        XCTAssertEqual(card.result, .none)
     }
 
     func testDayCardStartNeverExceedsEnd() {
-        let card = DailyPlan.dayCard(beforeCompleted: 10, beforeTotal: 10, afterCompleted: 10, afterTotal: 12)
+        let card = DailyPlan.dayCard(beforeCompleted: 10, beforeTotal: 10, afterCompleted: 10, afterTotal: 12,
+                                     gradedCorrectly: 0)
         XCTAssertEqual(card.start, card.end)
         XCTAssertEqual(card.result, .none)
     }
 
     func testDayCardNoGainAndEmptyTotals() {
-        XCTAssertEqual(DailyPlan.dayCard(beforeCompleted: 3, beforeTotal: 5, afterCompleted: 3, afterTotal: 5).result,
-                       .none)
-        let empty = DailyPlan.dayCard(beforeCompleted: 0, beforeTotal: 0, afterCompleted: 0, afterTotal: 0)
+        XCTAssertEqual(DailyPlan.dayCard(beforeCompleted: 3, beforeTotal: 5, afterCompleted: 3, afterTotal: 5,
+                                         gradedCorrectly: 0).result, .none)
+        let empty = DailyPlan.dayCard(beforeCompleted: 0, beforeTotal: 0, afterCompleted: 0, afterTotal: 0,
+                                      gradedCorrectly: 0)
         XCTAssertEqual(empty, DailyPlan.DayCard(start: 0, end: 0, result: .none))
     }
 

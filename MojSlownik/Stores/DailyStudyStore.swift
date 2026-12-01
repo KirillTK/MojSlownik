@@ -59,6 +59,8 @@ final class DailyStudyStore {
 
     func refresh(now: Date = .now) {
         guard !calendar.isDate(activity.day, inSameDayAs: now) else { return }
+        // Never move backwards: a stale `now` (a view clock from before midnight) must not wipe a newer day.
+        guard calendar.startOfDay(for: now) > calendar.startOfDay(for: activity.day) else { return }
         activity = DailyActivity(day: now)
         repository.clear()
     }
@@ -159,9 +161,12 @@ final class DailyStudyStore {
     /// words and entries. nil without a plan or a goal. `availableCatalogEntries` are entries that
     /// could still be introduced (not yet words). The catalog target counts the catalog words
     /// introduced today (per-day accounting, see `DailyPlan.splitNewWords`).
+    /// With pinned slots the day's share is computed from `newSlots` (the day's new words), not from the goal.
     func newWordQuota(goalMinutes: Int?, words workspaceWords: [Word], plannedNewWords: Int?,
-                      availableCatalogEntries: Int, now: Date = .now) -> DailyPlan.NewWordQuota? {
-        guard let plannedNewWords, let goal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
+                      availableCatalogEntries: Int, newSlots: Int? = nil,
+                      now: Date = .now) -> DailyPlan.NewWordQuota? {
+        guard let plannedNewWords, let planGoal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
+        let goal = newSlots ?? planGoal
         let words = workspaceWords.filter(\.isActive)
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
@@ -174,25 +179,18 @@ final class DailyStudyStore {
                                        ownAvailable: candidates.own.count)
     }
 
-    /// Today's planned new-word count for the workspace's words, nil without a plan. Reads the whole
-    /// workspace (not a folder). The review load counts reviews due before the end of the local day plus
-    /// reviews answered while due today, so it does not move as the day goes on.
-    func plannedNewWordCount(goalMinutes: Int?, words workspaceWords: [Word], now: Date = .now) -> Int? {
-        guard let goal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
-        let words = workspaceWords.filter(\.isActive)
+    /// Words introduced today among the workspace's words.
+    private func introducedToday(in words: [Word], now: Date) -> Int {
         let isToday = calendar.isDate(activity.day, inSameDayAs: now)
         let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
-        let dueTodayAnsweredIDs = isToday ? (activity.dueTodayAnsweredIDs ?? []) : []
-        let answeredToday = isToday ? activity.completedIDs + activity.pendingIDs : []
-        let introduced = words.filter { introducedIDs.contains($0.persistentModelID) }.count
-        let endOfDay = endOfLocalDay(now)
-        let reviewLoad = words.filter { word in
-            let id = word.persistentModelID
-            guard !introducedIDs.contains(id) else { return false }
-            if dueTodayAnsweredIDs.contains(id) { return true }
-            return !DailyPlan.isNew(word) && word.dueDate < endOfDay && !answeredToday.contains(id)
-        }.count
-        return DailyPlan.plannedNewWords(goal: goal, introducedToday: introduced, reviewLoad: reviewLoad)
+        return words.filter(\.isActive).filter { introducedIDs.contains($0.persistentModelID) }.count
+    }
+
+    /// The goal minus the words introduced today, nil without a plan. Reads the whole workspace (not a
+    /// folder). The scope helpers use it; the Today plan uses the pinned slots (`todayPlan(slots:)`).
+    func plannedNewWordCount(goalMinutes: Int?, words workspaceWords: [Word], now: Date = .now) -> Int? {
+        DailyPlan.plannedNewWords(goal: DailyPlan.newWordGoal(minutes: goalMinutes),
+                                  introducedToday: introducedToday(in: workspaceWords, now: now))
     }
 
     /// How many catalog entries fill today's plan: the catalog quota minus the never-reviewed catalog
@@ -219,36 +217,174 @@ final class DailyStudyStore {
     /// `catalogEntries` returns the next available entries for a limit (the closure is asked for
     /// `planned + 1`, one more than the plan can use, to learn whether more exist). Without
     /// `includesCatalog` (a folder is selected, or no catalog) there is no quota and no intro.
+    /// With pinned `slots` the planned new words are the open new slots (`newSlots` minus the words
+    /// introduced today); without them the goal minus the introduced words.
     func todayPlan(goalMinutes: Int?, workspaceWords: [Word], includesCatalog: Bool,
-                   catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date = .now) -> TodayPlan {
-        let planned = plannedNewWordCount(goalMinutes: goalMinutes, words: workspaceWords, now: now)
+                   catalogEntries: (_ limit: Int) -> [CatalogEntry], slots: DaySlots? = nil,
+                   now: Date = .now) -> TodayPlan {
+        let planned = slots.map { max(0, $0.newSlots - introducedToday(in: workspaceWords, now: now)) }
+            ?? plannedNewWordCount(goalMinutes: goalMinutes, words: workspaceWords, now: now)
         guard includesCatalog else {
             return TodayPlan(planned: planned, quota: nil, intros: [], catalogHasMoreBeyondPlan: false)
         }
         let candidates = catalogEntries((planned ?? 0) + 1)
         let quota = newWordQuota(goalMinutes: goalMinutes, words: workspaceWords, plannedNewWords: planned,
-                                 availableCatalogEntries: candidates.count, now: now)
-        let slots = catalogSlots(for: workspaceWords, quota: quota, now: now)
-        return TodayPlan(planned: planned, quota: quota, intros: Array(candidates.prefix(slots)),
-                         catalogHasMoreBeyondPlan: candidates.count > slots)
+                                 availableCatalogEntries: candidates.count, newSlots: slots?.newSlots, now: now)
+        let catalogSlots = catalogSlots(for: workspaceWords, quota: quota, now: now)
+        return TodayPlan(planned: planned, quota: quota, intros: Array(candidates.prefix(catalogSlots)),
+                         catalogHasMoreBeyondPlan: candidates.count > catalogSlots)
+    }
+
+    // MARK: Slots
+
+    /// Workspace key for reads without a workspace (tests, no active workspace); never stored by a view.
+    private static let noWorkspace = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+
+    private struct SlotCounts {
+        let reviewsDone: Int
+        let newDone: Int
+        let introduced: Int
+    }
+
+    /// Done counts from today's sets (never from the schedule): distinct workspace words.
+    /// reviewsDone: completed, not pending, answered while due today, not introduced today.
+    /// newDone: introduced today, completed, not pending.
+    private func slotCounts(in words: [Word], now: Date) -> SlotCounts {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let completedIDs = isToday ? activity.completedIDs : []
+        let pendingIDs = isToday ? activity.pendingIDs : []
+        let dueTodayIDs = isToday ? (activity.dueTodayAnsweredIDs ?? []) : []
+        var reviewsDone = 0
+        var newDone = 0
+        var introduced = 0
+        for word in words {
+            let id = word.persistentModelID
+            let isIntroduced = introducedIDs.contains(id)
+            if isIntroduced { introduced += 1 }
+            guard completedIDs.contains(id), !pendingIDs.contains(id) else { continue }
+            if isIntroduced {
+                newDone += 1
+            } else if dueTodayIDs.contains(id) {
+                reviewsDone += 1
+            }
+        }
+        return SlotCounts(reviewsDone: reviewsDone, newDone: newDone, introduced: introduced)
+    }
+
+    /// Reviews due at pin time: non-new words due now and not done, pending non-new words, and the reviews
+    /// already done today (so a mid-day re-pin keeps done work inside the slots).
+    private func reviewsAtPin(in words: [Word], counts: SlotCounts, now: Date) -> Int {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let pendingIDs = isToday ? activity.pendingIDs : []
+        let planDueIDs = isToday ? (activity.dueTodayAnsweredIDs ?? []) : []
+        let doneIDs = isToday ? Set(activity.completedIDs).union(activity.quizCompletedIDs ?? []) : []
+        let open = words.filter { word in
+            let id = word.persistentModelID
+            guard !introducedIDs.contains(id), !DailyPlan.isNew(word) else { return false }
+            // A pending word was a plan review only if it was due when answered (not free practice).
+            if pendingIDs.contains(id) { return planDueIDs.contains(id) || word.dueDate <= now }
+            return word.dueDate <= now && !doneIDs.contains(id)
+        }.count
+        return open + counts.reviewsDone
+    }
+
+    /// Never-reviewed words, the words introduced today and (with a catalog) the available entries.
+    private func newAvailable(in words: [Word], counts: SlotCounts, goal: Int, includesCatalog: Bool,
+                              catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date) -> Int {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let never = words.filter { DailyPlan.isNew($0) && !introducedIDs.contains($0.persistentModelID) }.count
+        return never + counts.introduced + (includesCatalog ? catalogEntries(goal).count : 0)
+    }
+
+    /// The slots in force: the stored ones for this workspace and goal (with grow-only `newSlots`
+    /// applied), else fresh ones counted at `now` (the pin, or a goal re-pin). Pure: stores nothing.
+    private func resolveSlots(workspaceID: UUID?, goalMinutes: Int?, workspaceWords: [Word],
+                              includesCatalog: Bool, catalogEntries: (_ limit: Int) -> [CatalogEntry],
+                              now: Date) -> DaySlots? {
+        guard let goal = DailyPlan.newWordGoal(minutes: goalMinutes) else { return nil }
+        let words = workspaceWords.filter(\.isActive)
+        let id = workspaceID ?? Self.noWorkspace
+        let counts = slotCounts(in: words, now: now)
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        // Slots above the goal (pinned under the earlier "N reviews + N new" rule) are re-pinned.
+        let stored = isToday ? activity.slots?.first {
+            $0.workspaceID == id && $0.goalMinutes == goal && $0.reviewSlots + $0.newSlots <= goal
+        } : nil
+        if let stored, stored.newSlots >= goal - stored.reviewSlots { return stored }
+        let available = newAvailable(in: words, counts: counts, goal: goal, includesCatalog: includesCatalog,
+                                     catalogEntries: catalogEntries, now: now)
+        if var stored {
+            let progress = DailyPlan.slotProgress(reviewSlots: stored.reviewSlots, newSlots: stored.newSlots,
+                                                  reviewsDone: counts.reviewsDone, newDone: counts.newDone)
+            stored.newSlots = DailyPlan.grownNewSlots(current: stored.newSlots, goal: goal, reviewSlots: stored.reviewSlots,
+                                                      newAvailable: available,
+                                                      completed: progress.completed, total: progress.total)
+            return stored
+        }
+        guard let pinned = DailyPlan.slots(goal: goal, reviewsAtPin: reviewsAtPin(in: words, counts: counts, now: now),
+                                           newAvailable: available) else { return nil }
+        return DaySlots(workspaceID: id, goalMinutes: goal, reviewSlots: pinned.reviews, newSlots: pinned.new,
+                        pinnedAt: now)
+    }
+
+    /// Pins today's slots for the workspace if none exist for today, re-pins them when the goal changed
+    /// (reviews due recounted at re-pin time, done counts kept), and grows `newSlots` while the plan is not
+    /// complete. Calls `refresh(now:)` first. Writes only when something changes; call it from events
+    /// (appear, scene active, workspace/goal/word-count change), never from a view body. Repository errors
+    /// are logged by the repository wrapper and rethrown.
+    func ensureDayPlan(workspaceID: UUID, goalMinutes: Int?, workspaceWords: [Word], includesCatalog: Bool,
+                       catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date = .now) throws {
+        refresh(now: now)
+        guard calendar.isDate(activity.day, inSameDayAs: now) else { return }
+        guard let resolved = resolveSlots(workspaceID: workspaceID, goalMinutes: goalMinutes,
+                                          workspaceWords: workspaceWords, includesCatalog: includesCatalog,
+                                          catalogEntries: catalogEntries, now: now) else { return }
+        if activity.slots?.contains(resolved) == true { return }
+        var next = activity
+        var slots = next.slots ?? []
+        slots.removeAll { $0.workspaceID == workspaceID }
+        slots.append(resolved)
+        next.slots = slots
+        let commit = try repository.prepareSave(next)
+        activity = next
+        commit()
     }
 
     /// The hero and the done screen's Today card: the whole workspace's plan, progress and split (never a folder).
+    /// With a plan, progress and split are the pinned slots (see `ensureDayPlan`); `slots` is nil without a goal.
     struct DayStatus: Equatable {
         let plan: TodayPlan
         let progress: Summary
         let split: PlanSplit
+        let slots: DaySlots?
     }
 
-    func dayStatus(goalMinutes: Int?, workspaceWords: [Word], includesCatalog: Bool,
+    /// Pure read for views: the pinned slots, or the same numbers computed (not stored) before the pin.
+    func dayStatus(goalMinutes: Int?, workspaceID: UUID?, workspaceWords: [Word], includesCatalog: Bool,
                    catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date = .now) -> DayStatus {
+        guard let slots = resolveSlots(workspaceID: workspaceID, goalMinutes: goalMinutes,
+                                       workspaceWords: workspaceWords, includesCatalog: includesCatalog,
+                                       catalogEntries: catalogEntries, now: now) else {
+            let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
+                                 includesCatalog: includesCatalog, catalogEntries: catalogEntries, now: now)
+            return DayStatus(plan: plan,
+                             progress: progress(for: workspaceWords, plannedNewWords: plan.planned, quota: plan.quota,
+                                                catalogNewWords: plan.catalogCount, now: now),
+                             split: planSplit(for: workspaceWords, plannedNewWords: plan.planned, quota: plan.quota,
+                                              catalogNewWords: plan.catalogCount, now: now),
+                             slots: nil)
+        }
+        let counts = slotCounts(in: workspaceWords.filter(\.isActive), now: now)
+        let done = DailyPlan.slotProgress(reviewSlots: slots.reviewSlots, newSlots: slots.newSlots,
+                                          reviewsDone: counts.reviewsDone, newDone: counts.newDone)
         let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
-                             includesCatalog: includesCatalog, catalogEntries: catalogEntries, now: now)
-        let progress = progress(for: workspaceWords, plannedNewWords: plan.planned, quota: plan.quota,
-                                catalogNewWords: plan.catalogCount, now: now)
-        let split = planSplit(for: workspaceWords, plannedNewWords: plan.planned, quota: plan.quota,
-                              catalogNewWords: plan.catalogCount, now: now)
-        return DayStatus(plan: plan, progress: progress, split: split)
+                             includesCatalog: includesCatalog, catalogEntries: catalogEntries, slots: slots, now: now)
+        return DayStatus(plan: plan,
+                         progress: Summary(completed: done.completed, remaining: done.total - done.completed),
+                         split: PlanSplit(reviews: slots.reviewSlots, newWords: slots.newSlots), slots: slots)
     }
 
     /// The plan as a scope sees it: unchanged for the whole workspace; for a folder no quota,
@@ -258,15 +394,74 @@ final class DailyStudyStore {
         return TodayPlan(planned: plan.planned, quota: nil, intros: [], catalogHasMoreBeyondPlan: false)
     }
 
-    /// .plan when the scope's plan part (reviewWords) or the plan's intros are not empty; else .extra
-    /// when a plan exists and the scope has extra new words or (with a catalog) catalogHasMoreBeyondPlan;
-    /// else .none.
-    func batchKind(scopeWords: [Word], scopePlan: TodayPlan, now: Date = .now) -> DailyPlan.BatchKind {
-        let parts = planParts(for: scopeWords, plannedNewWords: scopePlan.planned, quota: scopePlan.quota, now: now)
-        if !(parts.reviews + parts.own + parts.catalog).isEmpty || !scopePlan.intros.isEmpty { return .plan }
-        guard scopePlan.planned != nil else { return .none }
-        let hasExtra = !extraNewWords(for: scopeWords, excluding: [], now: now).isEmpty
-        return hasExtra || scopePlan.catalogHasMoreBeyondPlan ? .extra : .none
+    // MARK: Next batch
+
+    /// What the next Today tap serves, in order (the only source for the hero label and the session):
+    /// 1. `.plan`: plan reviews (pending first, then the most overdue, at most the open review slots plus
+    ///    pending new words), then the open new slots, 50/50 with a catalog;
+    /// 2. `.offPlan`: due reviews beyond the slots and pending words outside the plan (never-reviewed,
+    ///    non-pending words are excluded);
+    /// 3. `.extra`: further never-reviewed words (and catalog entries) beyond the plan;
+    /// 4. `.none`: free practice.
+    /// Without slots (no goal) only due reviews are served.
+    private func nextBatch(scopeWords: [Word], workspaceWords: [Word], plan: TodayPlan, slots: DaySlots?,
+                           includesCatalog: Bool, catalogEntries: (_ limit: Int) -> [CatalogEntry],
+                           now: Date) -> (kind: DailyPlan.BatchKind, words: [Word], intros: [CatalogEntry]) {
+        let pending = pendingIDs(now: now)
+        guard let slots else {
+            let due = planParts(for: scopeWords, plannedNewWords: nil, quota: nil, now: now).reviews
+            let reviews = DailyPlan.reviewBatch(due, pendingIDs: pending, limit: DailyPlan.sessionSize)
+            return (reviews.isEmpty ? .none : .plan, reviews, [])
+        }
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let introducedIDs = isToday ? (activity.introducedIDs ?? []) : []
+        let counts = slotCounts(in: workspaceWords.filter(\.isActive), now: now)
+        let openReviews = max(0, slots.reviewSlots - counts.reviewsDone)
+
+        // 1. Plan batch. Reviews due after the pin are off-plan; pending new words take no review slot.
+        let parts = planParts(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota, now: now)
+        let planDueIDs = isToday ? (activity.dueTodayAnsweredIDs ?? []) : []
+        // A pending word is a plan review when it is new today or was due when answered; an Again in free
+        // practice on a word that was not due is off-plan.
+        let planReviews = parts.reviews.filter {
+            let id = $0.persistentModelID
+            if pending.contains(id) { return introducedIDs.contains(id) || planDueIDs.contains(id) || $0.dueDate <= slots.pinnedAt }
+            return $0.dueDate <= slots.pinnedAt
+        }
+        let pendingNew = planReviews.filter {
+            pending.contains($0.persistentModelID) && introducedIDs.contains($0.persistentModelID)
+        }.count
+        let limited = DailyPlan.reviewBatch(planReviews, pendingIDs: pending, limit: openReviews + pendingNew)
+        if !(limited + parts.own + parts.catalog).isEmpty || !plan.intros.isEmpty {
+            let batch = DailyPlan.batchCounts(reviews: limited.count, own: parts.own.count,
+                                              catalog: parts.catalog.count + plan.intros.count)
+            let catalogWords = Array(parts.catalog.prefix(min(batch.catalog, parts.catalog.count)))
+            let words = Array(limited.prefix(batch.reviews)) + parts.own.prefix(batch.own) + catalogWords
+            return (.plan, words, Array(plan.intros.prefix(batch.catalog - catalogWords.count)))
+        }
+
+        // 2. Off-plan: current non-new words and every pending word.
+        let off = planParts(for: scopeWords, plannedNewWords: 0, quota: nil, now: now).reviews
+        let offBatch = DailyPlan.reviewBatch(off, pendingIDs: pending, limit: DailyPlan.sessionSize)
+        if !offBatch.isEmpty { return (.offPlan, offBatch, []) }
+
+        // 3. "Learn more": further new words; a folder has no catalog.
+        let extra = extraNewWords(for: scopeWords, excluding: [], now: now)
+        let ownExtra = includesCatalog ? extra.filter { $0.catalogEntryID == nil } : extra
+        let catalogExtra = includesCatalog ? extra.filter { $0.catalogEntryID != nil } : []
+        let entries = includesCatalog ? catalogEntries(DailyPlan.sessionSize) : []
+        let batch = DailyPlan.batchCounts(reviews: 0, own: ownExtra.count, catalog: catalogExtra.count + entries.count)
+        let catalogWords = Array(catalogExtra.prefix(min(batch.catalog, catalogExtra.count)))
+        let words = Array(ownExtra.prefix(batch.own)) + catalogWords
+        let intros = Array(entries.prefix(batch.catalog - catalogWords.count))
+        return (words.isEmpty && intros.isEmpty ? .none : .extra, words, intros)
+    }
+
+    func batchKind(scopeWords: [Word], workspaceWords: [Word], scopePlan: TodayPlan, slots: DaySlots?,
+                   includesCatalog: Bool, catalogEntries: (_ limit: Int) -> [CatalogEntry],
+                   now: Date = .now) -> DailyPlan.BatchKind {
+        nextBatch(scopeWords: scopeWords, workspaceWords: workspaceWords, plan: scopePlan, slots: slots,
+                  includesCatalog: includesCatalog, catalogEntries: catalogEntries, now: now).kind
     }
 
     /// What a flashcard session starts with, unshuffled (the view shuffles and builds the queue).
@@ -278,8 +473,8 @@ final class DailyStudyStore {
         let isFreePractice: Bool
     }
 
-    func sessionPlan(_ session: FlashcardSession, workspaceWords: [Word], scopeWords: [Word],
-                     includesCatalog: Bool, goalMinutes: Int?,
+    func sessionPlan(_ session: FlashcardSession, workspaceID: UUID?, workspaceWords: [Word],
+                     scopeWords: [Word], includesCatalog: Bool, goalMinutes: Int?,
                      catalogEntries: (_ set: CatalogSetKey?, _ limit: Int) -> [CatalogEntry],
                      setWords: (CatalogSetKey) -> [Word], now: Date = .now) -> SessionPlan {
         switch session {
@@ -297,34 +492,17 @@ final class DailyStudyStore {
             let words = reviewWords(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota, now: now)
             return finish(words: words, intros: plan.intros, scopeWords: scopeWords)
         case .today:
+            let slots = resolveSlots(workspaceID: workspaceID, goalMinutes: goalMinutes,
+                                     workspaceWords: workspaceWords, includesCatalog: includesCatalog,
+                                     catalogEntries: { catalogEntries(nil, $0) }, now: now)
             let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
                                  includesCatalog: includesCatalog, catalogEntries: { catalogEntries(nil, $0) },
-                                 now: now)
-            let parts = planParts(for: scopeWords, plannedNewWords: plan.planned, quota: plan.quota, now: now)
-            var words: [Word] = []
-            var intros: [CatalogEntry] = []
-            if !(parts.reviews + parts.own + parts.catalog).isEmpty || !plan.intros.isEmpty {
-                // Plan batch: reviews first, free slots shared 50/50; the last batch is not topped up.
-                let counts = DailyPlan.batchCounts(reviews: parts.reviews.count, own: parts.own.count,
-                                                   catalog: parts.catalog.count + plan.intros.count)
-                let reviews = DailyPlan.reviewBatch(parts.reviews, pendingIDs: pendingIDs(now: now),
-                                                    limit: counts.reviews)
-                let catalogWords = Array(parts.catalog.prefix(min(counts.catalog, parts.catalog.count)))
-                words = reviews + parts.own.prefix(counts.own) + catalogWords
-                intros = Array(plan.intros.prefix(counts.catalog - catalogWords.count))
-            } else if plan.planned != nil {
-                // "Learn more" batch: further new words; a folder has no catalog.
-                let extra = extraNewWords(for: scopeWords, excluding: [], now: now)
-                let ownExtra = includesCatalog ? extra.filter { $0.catalogEntryID == nil } : extra
-                let catalogExtra = includesCatalog ? extra.filter { $0.catalogEntryID != nil } : []
-                let entries = includesCatalog ? catalogEntries(nil, DailyPlan.sessionSize) : []
-                let counts = DailyPlan.batchCounts(reviews: 0, own: ownExtra.count,
-                                                   catalog: catalogExtra.count + entries.count)
-                let catalogWords = Array(catalogExtra.prefix(min(counts.catalog, catalogExtra.count)))
-                words = Array(ownExtra.prefix(counts.own)) + catalogWords
-                intros = Array(entries.prefix(counts.catalog - catalogWords.count))
-            }
-            return finish(words: words, intros: intros, scopeWords: scopeWords)
+                                 slots: slots, now: now)
+            let batch = nextBatch(scopeWords: scopeWords, workspaceWords: workspaceWords,
+                                  plan: DailyStudyStore.scopePlan(plan, includesCatalog: includesCatalog),
+                                  slots: slots, includesCatalog: includesCatalog,
+                                  catalogEntries: { catalogEntries(nil, $0) }, now: now)
+            return finish(words: batch.words, intros: batch.intros, scopeWords: scopeWords)
         }
     }
 
@@ -354,8 +532,12 @@ final class DailyStudyStore {
         })
     }
 
-    private func endOfLocalDay(_ now: Date) -> Date {
-        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+    /// A review counts toward the plan only if it was due at the pin (`DaySlots.pinnedAt` of its workspace),
+    /// or, before a pin exists, due now. A word due later today and answered early is off-plan.
+    private func isPlanDue(_ word: Word, now: Date) -> Bool {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let pinned = isToday ? activity.slots?.first { $0.workspaceID == word.effectiveWorkspaceID }?.pinnedAt : nil
+        return word.dueDate <= (pinned ?? now)
     }
 
     func answerTotals(for words: [Word], now: Date = .now) -> AnswerTotals {
@@ -380,7 +562,7 @@ final class DailyStudyStore {
         let isQuiz = mode != .flashcards
         let isCorrect = KnowledgeProgressService.isCorrect(answer)
         let next = nextActivity(wordID: word.persistentModelID, isCorrect: isCorrect, isQuiz: isQuiz,
-                                wasNew: DailyPlan.isNew(word), wasDueToday: word.dueDate < endOfLocalDay(now), now: now)
+                                wasNew: DailyPlan.isNew(word), wasDueToday: isPlanDue(word, now: now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = (word.knowledgeTier, word.consecutiveSoftMisses)
         let previousSRS = SRSState(word: word)
@@ -468,7 +650,7 @@ final class DailyStudyStore {
     func review(_ grade: ReviewGrade, to word: Word, context: ModelContext, now: Date = .now) throws {
         // Encoding is prepared first so a serialization failure cannot leave a half-recorded review.
         let next = nextActivity(wordID: word.persistentModelID, isCorrect: grade != .again, isQuiz: false,
-                                wasNew: DailyPlan.isNew(word), wasDueToday: word.dueDate < endOfLocalDay(now), now: now)
+                                wasNew: DailyPlan.isNew(word), wasDueToday: isPlanDue(word, now: now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = SRSState(word: word)
         let previousKnowledge = (word.knowledgeTier, word.consecutiveSoftMisses)

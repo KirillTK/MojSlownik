@@ -142,7 +142,8 @@ Four fixes from phone feedback on the guided Today session:
   guided session, Flashcards, Quiz, Listening, hard words and sets. After an answer, Listening scrolls
   "Next question" into view, so it is visible at AX5 without a manual scroll.
 - **P8 (design direction):** B · Bar (U2). It is applied in the Design spec section below.
-- **P9 (orchestrator decision, revisable at approval): M grows with extra words.**
+- **P9 — SUPERSEDED by U6/U7 (2026-12-01, see the Amendment A1 section at the end): M is the pinned slot plan.** Historical text:
+- ~~P9 (orchestrator decision, revisable at approval): M grows with extra words.~~
   - `Summary.total = completed + remaining` (`DailyStudyStore.swift:13`, `:99-106`), so words answered
     after the plan is done (in "Learn more" or "Free practice") raise both N and M.
   - The hero then stays full and reads "20 of 20 words today · Completed", later "30 of 30 words
@@ -994,7 +995,7 @@ Q1–Q4 are resolved by the user (Decisions U1, U3, U4, U5):
   - **Recommended: keep the existing capsules.** They describe the day, which matches the "N of M words"
     line. "Next 10" would need a new key, «Следующие 10:», and per-batch counts on the hero.
   - Confirm, or switch to "Next 10" before implementation.
-- **P9 (revisable at approval): after the plan, M grows with extra words** (hero "20 of 20" → "30 of 30",
+- **P9 (superseded by U6/U7, Amendment A1): after the plan, M grows with extra words** (hero "20 of 20" → "30 of 30",
   «Выполнен»; the done card shows a full bar with "+N").
   - The alternative is to freeze M at the plan size and show "30 of 20". That would need a separate
     plan-size figure in `DayStatus` and changes to `dayCard`.
@@ -1003,8 +1004,448 @@ Q1–Q4 are resolved by the user (Decisions U1, U3, U4, U5):
 ## Decisions at approval (2026-11-30)
 
 - **Q5:** keep today's day-split capsules («N повторений» / «K новых»); no "Next 10" capsules.
-- **P9:** confirmed: after the plan, M grows with extra words ("70 of 70 words today · Completed").
+- **P9:** confirmed on 2026-11-30, then **superseded by U6/U7 on 2026-12-01** (Amendment A1).
 
 ## Approval
 
 2026-11-30: approved by user.
+2026-12-01: Amendment A1 (slot-based daily plan, U7) approved by user.
+
+## Amendment A1: slot-based daily plan (U6 → U7)
+
+Base: `3457dbf` on `feature/today-session-batches` (PR #28, CI green). This amendment **replaces P9**
+and the word-id/entry-id snapshot that an earlier draft of A1 proposed. Everything else in the approved
+plan stands, with these changes:
+- **TodayView:** the TodayView restructure was reverted. TodayView keeps its original structure and
+  `.toolbarBackground(.visible, for: .tabBar)`. A1 only adds calls to it.
+- **iOS 17.5:** support was dropped. Tests run on an iOS 26 simulator; the deployment target is not
+  touched.
+
+### User decisions
+
+- **U6 (2026-12-01):** "я хочу чтобы прогресс бар был именно дневной план и заполнялся относительно
+  твоего прогресса дневного". The bar is the day's plan, fixed for the day, and off-plan work never
+  moves it.
+- **U7 (2026-12-01, approved): a slot-based daily plan, one per workspace, shared by every folder.**
+  This supersedes the word-id snapshot parts of U6 and of the earlier A1 draft.
+  - **Goal:** N = the load in minutes (5/10/20/30) = `DailyPlan.newWordGoal`.
+  - **Pinning:** the day's first plan computation pins, per workspace:
+    - `reviewSlots = min(reviews due today, N)`;
+    - `newSlots = min(N, new words available)`, counting own words, plus catalog words with «Все».
+    - The pin happens in `ensureDayPlan` (never from `body`, and `refresh(now:)` runs first).
+  - M = `reviewSlots + newSlots`.
+  - **Progress fills slots, not specific words:**
+    - `reviewsDone = min(reviewSlots, distinct non-new words answered correctly today while due)`;
+    - `newDone = min(newSlots, distinct new words learned today)`, in any folder, catalog included;
+    - shown N = `reviewsDone + newDone`.
+  - «Не помню» or a pending word moves that word out of done (N − 1). Reinforcement answers never count.
+  - **The backlog rule is removed:** new words are always planned.
+  - **Session order (10 words):**
+    1. remaining review slots (pending first, then most overdue);
+    2. remaining new slots (50/50 catalog/own with «Все»; in a folder, its own new words fill the shared
+       new slots);
+    3. «Продолжить» with due reviews beyond the slots (off-plan; never-reviewed words excluded);
+    4. «Учить ещё» with new words beyond the plan;
+    5. free practice.
+  - Off-plan words never move the bar. The done card shows «+N сверх плана» once the plan is complete.
+  - **Accepted examples:**
+    - 10 min with 0 due → «0 из 10», full after 10 new words learned in any folder;
+    - the next day with 6 due → «0 из 16»;
+    - with 25 due → «0 из 20» (15 off-plan, via «Продолжить»);
+    - 30 min with 80 due → «0 из 60».
+  - A goal change mid-day re-pins the slots (done counts are kept). Each workspace uses its own slots.
+    The day rollover clears them. Old stored activity decodes (optional field).
+
+### Why the current code differs (verified)
+
+- `Summary.total = completed + remaining` (`DailyStudyStore.swift:13-14`).
+- `completedWords` counts **any** word completed today (`:99-106`).
+- `remaining` is recomputed live from `reviewWords(...) + catalogNewWords` (`:73-78`). So off-plan work,
+  words that become due later and pending off-plan words all move N and M.
+- All due reviews join the plan without a cap.
+- The backlog rule zeroes new words when the review load is above 3 × goal (`DailyPlan.swift:11`,
+  `:114`; `plannedNewWordCount` at `DailyStudyStore.swift:180-195`).
+
+### Design
+
+**1. Pinned slots: storage.** Add a new Codable value in `Services/Data/ProgressRepositories.swift`:
+
+```swift
+/// Today's plan size for one workspace, pinned on the day's first plan computation (U7).
+struct DaySlots: Codable, Equatable {
+    let workspaceID: UUID
+    let goalMinutes: Int
+    let reviewSlots: Int
+    var newSlots: Int
+    /// When the slots were (re)pinned: reviews due later (dueDate > pinnedAt) are off-plan (U6).
+    let pinnedAt: Date
+}
+```
+
+- `DailyActivity` gets `var slots: [DaySlots]?`: optional, one entry per workspace. The synthesized
+  `Codable` decodes a missing key as nil, so stored activity under `dailyStudyActivity.v1` still decodes
+  (the same precedent as `introducedIDs` and `dueTodayAnsweredIDs`).
+- `nextActivity` and `answerOnlyActivity` copy `activity`, so `slots` survives every answer.
+- `refresh(now:)` at rollover replaces the activity, which clears `slots`.
+- No SwiftData change. The earlier A1 draft's `DayPlanSnapshot`, `CatalogStore.entries(withIDs:for:)`
+  and `offPlanCount` are **dropped**.
+
+**2. Pure rules in `DailyPlan`** (unit-testable, Ints only):
+
+```swift
+/// U7: reviewSlots = min(reviewsAtPin, goal); newSlots = min(goal, newAvailable). nil goal → nil.
+static func slots(goal: Int?, reviewsAtPin: Int, newAvailable: Int) -> (reviews: Int, new: Int)?
+/// A1-D2: newSlots grows (never shrinks) only while the plan is not complete (completed < total).
+static func grownNewSlots(current: Int, goal: Int, newAvailable: Int, completed: Int, total: Int) -> Int
+/// N shown: min(reviewSlots, reviewsDone) + min(newSlots, newDone); M = reviewSlots + newSlots.
+static func slotProgress(reviewSlots: Int, newSlots: Int, reviewsDone: Int, newDone: Int)
+    -> (completed: Int, total: Int)
+```
+
+- **Remove the backlog rule:** delete `backlogFactor`. `plannedNewWords(goal:introducedToday:)` becomes
+  `max(0, goal - introducedToday)` (the `reviewLoad` parameter is gone).
+- Update the doc comments: "A review load above … empties the day's new words" and "`planned <= 0`
+  (backlog rule, …)".
+
+**3. Inputs, from existing `DailyActivity` sets.** No new per-answer state is needed.
+- **`reviewsAtPin`** (new `private func reviewsAtPin(in:now:)`) counts reviews due **at pin time**:
+  - non-new active words with `dueDate <= now` that are not completed today;
+  - plus pending non-new words;
+  - plus reviews already done today (the raw `reviewsDone` set below), so a mid-day re-pin keeps done
+    work inside the slots.
+
+  Reviews that become due after the pin are **off-plan** (U6: words due during the day are not added to
+  M). The old end-of-day `reviewLoad` in `plannedNewWordCount` (`DailyStudyStore.swift:186-193`) only
+  fed the backlog rule; with the rule gone, **delete it** together with the `reviewLoad` parameter.
+- **`newAvailable`** at pin time: the active never-reviewed workspace words (own + catalog words), plus
+  the words introduced today, plus, with a catalog, the available catalog entries. The entries come from
+  the `catalogEntries(goal)` closure; asking for `goal` is enough because the cap is N.
+- **`reviewsDone`:** distinct active workspace words in `completedIDs`, not in `pendingIDs`, in
+  `dueTodayAnsweredIDs`, and not in `introducedIDs`.
+  - This covers flashcard Hard/Good/Easy **and regular Quiz/Listening correct answers on words due
+    today** (A1-D1: they count, as they complete the word today already).
+  - A correct answer on a not-due word (free practice, Quiz on learned words) is not "due", so it never
+    counts.
+- **`newDone`:** distinct active workspace words in `introducedIDs` ∩ `completedIDs`, not in
+  `pendingIDs`. Catalog intros count once learned and graded. A folder session counts the same way.
+- **«Не помню» / a wrong answer** puts the word in `pendingIDs`, so it leaves done (N − 1), and the slot
+  is open again. **Reinforcement** (`affectsPlan: false`) never touches these sets (unchanged).
+
+**4. Store API** (`Stores/DailyStudyStore.swift`):
+
+```swift
+/// Pins today's slots for the workspace if none exist for today, or re-pins them when the goal
+/// changed (A1-D3, recounting reviewsAtPin at re-pin time). Calls refresh(now:) first. While the plan
+/// is not complete (completed < M) and newSlots < goal, it raises newSlots to min(goal, newAvailable now)
+/// (grow-only, A1-D2). Once complete, adding words never changes the slots, so the bar never drops.
+/// reviewSlots never change after the pin except on a goal re-pin.
+func ensureDayPlan(workspaceID: UUID, goalMinutes: Int?, workspaceWords: [Word], includesCatalog: Bool,
+                   catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date = .now) throws
+```
+
+- **Writes:** it writes only when something changes (`prepareSave`, then commit, as `review` does).
+  Repository errors are logged by `LoggingDailyActivityRepository` and rethrown; callers use `try?`.
+- **Scope helpers stay.** `progress(for:)` and `planSplit(for:)` keep their current meaning as
+  documented scope helpers, used by the `.review` / `.set` scopes and their existing tests. Only
+  `dayStatus` switches to the slot logic, so no mass rewrite of tests is needed.
+- **Reads stay pure.** `dayStatus(...)` gains `workspaceID: UUID?`. It reads the pinned slots for today
+  and that workspace, else computes **virtual** slots with the same rule (not stored). So `body` never
+  writes, and the numbers match what the pin will store.
+- **`dayStatus` returns:**
+  - `progress = Summary(completed: N, remaining: M - N)`, through `slotProgress`;
+  - `split = PlanSplit(reviews: reviewSlots, newWords: newSlots)`, so the capsules show the pinned slots
+    and add up to M;
+  - `plan`: a `TodayPlan` for the session math (below).
+- **Callers, all outside `body`:**
+  - TodayView: `refreshClock()` (on `onAppear` and scene `.active`), `onChange(of: workspaces.activeID)`,
+    `onChange(of: workspaces.active?.goalMinutes)` and `onChange(of: allWords.count)` (day 1 / new words,
+    for grow-only `newSlots`);
+  - TodaySessionView: `onAppear`, before `dayBefore` is captured.
+
+**5. Sessions** (`sessionPlan(.today)`, `batchKind`, `heroAction`). At most 10 words, no top-up.
+Workspace-level counts:
+- `openReviews = max(0, reviewSlots - reviewsDone)`;
+- `openNew = max(0, newSlots - introducedToday)`. The planned count includes pending introduced words,
+  so a pending new word does not open a second new slot.
+
+**`todayPlan`** uses `planned = openNew` in place of `plannedNewWordCount`. The 50/50 quota keeps the
+existing per-day rule (`newWordQuota` with goal N).
+
+**One function for both the hero and the session:**
+
+```swift
+/// Steps 1–3 below; the only source of what the next tap serves.
+private func nextBatch(scopeWords: [Word], plan: TodayPlan, slots: DaySlots, includesCatalog: Bool,
+                       catalogEntries: (_ limit: Int) -> [CatalogEntry], now: Date)
+    -> (kind: DailyPlan.BatchKind, words: [Word], intros: [CatalogEntry])
+```
+
+- `batchKind(...)` returns `nextBatch(...).kind`. It gains the `catalogEntries` closure, which only asks
+  for `sessionSize` entries in step 3.
+- `sessionPlan(.today)` uses `words` / `intros`, then the free-practice rule.
+
+The steps, in order, over the scope words:
+1. **Plan batch (`.plan`).** Built from `planParts(scope, plannedNewWords: openNew, quota:)`. Plan
+   reviews are the `reviews` part with `dueDate <= slots.pinnedAt` or pending. Later-due words are not
+   plan reviews (U6). The reviews are limited:
+   - `reviewBatch(parts.reviews, pendingIDs:, limit: openReviews + pendingNewInScope)`. Pending first,
+     then the most overdue. Pending new words are served but take no review slot;
+   - new words: `batchCounts` over the remaining free slots, 50/50 with «Все» (catalog words before
+     intros); a folder has no catalog;
+   - `.plan` when this yields anything.
+   - In a folder, the folder's new words fill the shared `openNew`.
+2. **Off-plan (`.offPlan`), defined here only.** Only when step 1 is empty:
+   - `planParts(scope, plannedNewWords: 0, quota: nil).reviews`: current non-new words (due now, not
+     done) and every pending word. The never-reviewed, non-pending words are excluded by planned-new 0,
+     since `dueDate = createdAt` at `Word.swift:63`;
+   - served by `reviewBatch(limit: 10)`;
+   - covers:
+     - due reviews beyond `reviewSlots`;
+     - reviews that became due after the pin;
+     - pending words outside the plan, e.g. a non-new word answered «Не помню» in free practice that
+       was never due today.
+3. **"Learn more" (`.extra`).** Only when steps 1 and 2 are empty: never-reviewed words beyond the plan
+   (`extraNewWords`) plus, with «Все», catalog entries, split 50/50. Unchanged code.
+4. **Free practice:** unchanged.
+
+**`heroAction`**, in order:
+1. `.none` → free practice;
+2. `.extra` → «Учить ещё»;
+3. `.offPlan` → «Продолжить»;
+4. plan done → «Учить ещё»;
+5. completed 0 → «Начать»;
+6. else «Продолжить».
+
+`.review`, `.set` and `.hardWords` are unchanged (AC-13).
+
+**6. Bar invariant.** Answers beyond the slots cannot move the bar, because both terms are capped by
+`min(...)`: off-plan due reviews, «Учить ещё» words and free practice. A due review answered after the
+review slots are full adds nothing. Sessions never serve a later-due word as a plan review (step 1
+filters on `pinnedAt`). If one is answered elsewhere (e.g. regular Quiz) while review slots are still
+open, it fills a slot: progress counts slots, not words (U7), and this is accepted.
+
+**7. Goal change, workspaces and rollover.**
+- **Goal change:** the next `ensureDayPlan` re-pins both slots with the new goal, from `reviewsAtPin`
+  recounted at re-pin time and the current `newAvailable` (a new `pinnedAt`). The done counts are derived from the activity sets, so
+  they are kept.
+- **Workspaces:** slots are keyed by `workspaceID`; switching back the same day keeps them.
+- **Rollover:** `refresh` clears them.
+
+**8. Hero.** The layout and copy are unchanged ("N из M слов", «за сегодня», status, capsules, bar).
+- After the plan it stays «M из M · Выполнен».
+- **M == 0** (no reviews due, no new words, no catalog) keeps «Нет повторений» with no caption, status
+  or fill. The CTA then follows `heroAction`: «Продолжить» for off-plan due words, «Учить ещё» or
+  «Свободная практика». An empty plan was never completed, so it does not say «Выполнен».
+
+**9. Done card** (`DailyPlan.dayCard`, `DayProgressCard`):
+- Signature: `dayCard(beforeCompleted:beforeTotal:afterCompleted:afterTotal:gradedCorrectly:)`.
+  `gradedCorrectly` is the number of distinct words graded Hard/Good/Easy on flashcards in this session
+  (from `results`).
+- `Result` adds `.beyondPlan(Int)`. Priority:
+  1. `.goalReached` (after done, before not done);
+  2. `.gained(n)` (n = after − before > 0, shown as «+N за эту тренировку»);
+  3. `.beyondPlan(k)`, only when after is done, with `k = gradedCorrectly - max(0, after.completed - before.completed)`
+     and k > 0 (shown as «+K сверх плана» on a full bar);
+  4. `.none`.
+- An Again that lowers N lets the bar step down (start ≤ end, clamped). This is accepted (N − 1).
+
+**10. Copy (en → ru).**
+
+| Key | en | ru | Note |
+|---|---|---|---|
+| `+%lld beyond the plan` | +%lld beyond the plan | +%lld сверх плана | new, no plural |
+
+No key becomes dead.
+
+**11. Docs.**
+- `DESIGN.md`, Today hero row: M = pinned review + new slots; only plan slots fill the bar; M == 0 →
+  «Нет повторений»; after the plan «M из M · Выполнен». Guided done row: «+K сверх плана». Remove the P9
+  wording.
+- `docs/architecture.md`:
+  - Study plan goal (`:174-199`):
+    - the slots replace the "plan set" and the backlog rule (`:183`);
+    - replace the stale `:185` sentence "after the plan, words answered grow both N and M";
+    - update the `batchKind` kinds list (`.plan`, `.offPlan`, `.extra`, `.none`) and the `heroAction`
+      labels;
+  - Word catalog › Plan math (`:212`): drop "0 under the backlog rule" from `plannedNewWordCount`; the
+    planned count is now `openNew`;
+  - Daily progress: done counts and pending → N − 1;
+  - Non-obvious constraints: `body` never pins.
+
+### Amended acceptance criteria
+
+- **AC-7 (replaced).** The hero shows N from M, where M = pinned `reviewSlots + newSlots` for the
+  workspace and N = capped done slots.
+  - Accepted examples: 10 min / 0 due → «0 из 10»; 6 due → «0 из 16»; 25 due → «0 из 20»; 30 min / 80 due
+    → «0 из 60».
+  - "Due" means due **at pin time** (`dueDate <= now`, or pending). Reviews that become due later in
+    the day are off-plan («Продолжить») and never added to M.
+  - Folders show the workspace's numbers.
+  - After the plan the hero stays «M из M · Выполнен».
+
+  Checks: U `testSlotExamplesFromTheUser`, `testHeroIsTheWorkspaceSlotsInEveryFolder`; E
+  `StudyPlanFlowTests`.
+- **AC-8 (amended).** The result line reads «✓ Дневная цель выполнена», else «+N за эту тренировку»,
+  else (plan done) «+K сверх плана» on a full bar, else nothing.
+  Checks: U `DailyPlanTests.testDayCard*`; E the guided test (goal reached); M an after-plan session.
+- **AC-14 (new): slot plan.**
+  - (a) Slots are pinned once per day and workspace. Another `ensureDayPlan` keeps them, except that
+    `newSlots` grows when new words appear **while the plan is not complete** (A1-D2). Once complete,
+    adding words never lowers the bar.
+  - (a2) `reviewSlots` counts reviews due at pin time. A review that becomes due later is off-plan.
+  - (b) New words learned in any folder fill the shared new slots.
+  - (c) The backlog rule is gone: 80 due at 30 min plans 30 reviews and 30 new.
+  - (d) Off-plan due reviews, «Учить ещё» words and free practice never move N or M once their slots
+    are full.
+  - (e) A correct regular-Quiz/Listening answer on a word due today counts as a done review; on a not-due
+    word it does not.
+  - (f) «Не помню» on a done word gives N − 1.
+  - (g) Reinforcement answers change nothing.
+  - (h) A goal change re-pins and keeps the done counts.
+  - (i) Each workspace has its own slots.
+  - (j) Rollover clears the slots.
+  - (k) Old stored activity decodes.
+  - (l) M == 0 shows «Нет повторений» with the right CTA.
+  - (m) Sessions follow the order: plan reviews → plan new → «Продолжить» off-plan due → «Учить ещё» →
+    free practice.
+
+  Checks: U one test each (below); E `QuizFlowTests` (e: off-plan, not due), `StudyPlanFlowTests` (d).
+- **AC-3/4/5** stay; their sources are now `openReviews` / `openNew` (no backlog).
+
+### Unit tests (MojSlownikTests)
+
+**`DailyPlanTests`:**
+- `testSlotsCapReviewsAtTheGoalAndNewAtAvailability`: (0 due, goal 10, 50 available) → (0, 10);
+  (6, 10, 50) → (6, 10); (25, 10, 50) → (10, 10); (80, 30, 100) → (30, 30); (0, 10, 4) → (0, 4);
+  nil goal → nil.
+- `testSlotProgressCapsEachSide`: reviewsDone 15 with 10 slots counts 10; newDone over newSlots is
+  capped.
+- `testPlannedNewWordsHasNoBacklogRule`: goal 5, 0 introduced → 5, whatever the review load (the
+  parameter is gone).
+- `testDayCardBeyondThePlanOnlyWhenDone`, `testDayCardPriority`, `testDayCardAgainMayStepDown`.
+- `testHeroAction` adds `.offPlan` → `.continue`.
+
+**`DailyStudyStoreTests` / `DailyStudyPlanTests`** (in-memory repository, fixed `now`):
+- `testSlotExamplesFromTheUser`: the four accepted examples through `dayStatus`.
+- `testEnsureDayPlanPinsOnceAndKeepsReviewSlots`: a newly due review after the pin leaves M unchanged.
+- `testReviewSlotsCountReviewsDueAtPinTimeOnly` (a2):
+  - fixed `now` = 09:00; one review due at 08:00 and one due at 15:00 the same day;
+  - pin at 09:00 → reviewSlots 1;
+  - at 16:00 (`now` + 7 h) M is unchanged, and once the plan review is done, `batchKind == .offPlan`
+    serves the 15:00 word;
+  - a goal re-pin at 16:00 counts 2 (recounted at re-pin time).
+- `testNewSlotsGrowWhenNewWordsAppear`: (0, 0) on an empty day; after 3 words are added, `ensure` →
+  newSlots 3; after 20 → 10 (cap). They never shrink.
+- `testNewSlotsDoNotGrowOnceThePlanIsComplete`: plan 3/3 done (newSlots 3); add 5 new words, `ensure` →
+  newSlots stays 3 and progress stays (3, 0), `isDone`. `DailyPlan.grownNewSlots` gets its own
+  `DailyPlanTests` case for completed == total vs completed < total.
+- `testLearningInAFolderFillsTheSharedNewSlots` (b).
+- `testBacklogNoLongerEmptiesNewWords` (c): 80 due at 30 min → `openNew` 30 and the plan batch includes
+  new words once the review slots are done.
+- `testOffPlanAnswersDoNotMoveTheBar` (d): after the plan is full, grade an off-plan due review, a
+  «Учить ещё» word and a free-practice word → progress unchanged.
+- `testQuizOnADueWordCountsAndOnANotDueWordDoesNot` (e).
+- `testAgainMovesADoneWordBack` (f).
+- `testReinforcementDoesNotCount` (g): extend the existing PR #27 test to assert progress is unchanged.
+- `testGoalChangeRePinsAndKeepsDoneCounts` (h).
+- `testSlotsArePerWorkspace` (i).
+- `testRolloverClearsSlots` (j): pin, `refresh(now: tomorrow)` → no stored slots; the next pin uses
+  tomorrow's load.
+- `testEnsureDayPlanRefreshesBeforeWriting`: the store's activity is from yesterday; `ensure(now: today)`
+  stores today's slots without yesterday's sets.
+- `testActivityWithoutSlotsDecodes` (k): legacy JSON (extend the `LegacyActivity` precedent at
+  `DailyStudyStoreTests.swift:266-272`) decodes with `slots == nil`; with slots it round-trips.
+- `testEmptyPlanShowsNoReviewsAndContinueForOffPlanDue` (l).
+- `testDayStatusInBodyNeverWrites`: a spy repository sees no `prepareSave` from `dayStatus`.
+
+**`SessionPlanTests`:**
+- `testSessionOrderPlanReviewsPlanNewOffPlanThenLearnMore` (m): 25 due + 15 new at 10 min →
+  - batch 1 has 10 reviews;
+  - after they are graded, batch 2 has 10 new (5/5 with a catalog);
+  - then `.offPlan` with 10 of the 15 off-plan due;
+  - then 5 more;
+  - then `.extra`.
+- `testPendingNotDueReviewWithFullSlotsIsOffPlanAndServed`:
+  - review slots are full (done);
+  - a non-new word that was not due today gets «Не помню» in free practice (so it is pending);
+  - → `batchKind == .offPlan`, and `sessionPlan(.today)` serves exactly that word;
+  - both come from the one `nextBatch` function.
+- `testOffPlanExcludesNeverReviewedWords`: a plan that is full, plus never-reviewed words outside it →
+  `.extra`, not `.offPlan`; a pending never-reviewed word → `.offPlan`.
+- `testPendingNewWordDoesNotOpenASecondNewSlot`.
+- Update `testFullDayOfBatchesCoversThePlanFiftyFifty` (goal 30, 7 due): M = 7 + 30 = 37 is unchanged.
+  Assert the pinned slots and the final `(37, 0)`.
+- Replace `testAfterThePlanExtraWordsGrowBothNumbersAndStayDone` (P9) with
+  `testAfterThePlanExtraWordsLeaveTheBarFull`.
+
+**Existing tests that assert the backlog rule and must change** (rewrite to the no-backlog rule, or
+delete):
+- `DailyPlanTests.swift:10` (`backlogFactor == 3`): delete.
+- `DailyPlanTests.swift:20-24` `testPlannedNewWordsAndBacklogBoundary`: becomes
+  `testPlannedNewWordsHasNoBacklogRule`.
+- `DailyPlanSplitTests.swift:43` `testNothingIsPlannedUnderTheBacklogRuleOrWhenTheGoalIsReached`: keep
+  only "goal reached → .zero".
+- `DailyStudyPlanTests.swift:103-133`: `testBacklogOverThreeGoalsEmptiesTheNewWordsAndStaysSoAfterAnswering`
+  is deleted or inverted to "new words stay planned"; `testFifteenReviewsAreNotABacklog…` is deleted
+  (its end-of-day "stable load" no longer exists). It is replaced by
+  `testReviewSlotsCountReviewsDueAtPinTimeOnly`.
+- `DailyStudyPlanTests.swift:261` `testSplitUnderBacklogHasNoNewWords`: becomes "split = (reviewSlots,
+  newSlots)".
+- `CatalogPlanMathTests.swift:56` (the "the backlog rule plans 0" message) and `:107`
+  `testQuotaIsNilWithoutAPlanAndZeroUnderTheBacklogRule`: keep the nil-plan case; the zero case comes
+  from "goal reached".
+- `SessionPlanTests.swift:155`: its comment mentions the backlog; reword it, the assertions stand.
+- `UITestFixtures.swift:41` (doc comment "below the backlog limit"): reword.
+
+### E2E and fixtures
+
+Expected values under U7. All run on an iOS 26 simulator with `-only-testing`.
+
+| Test / fixture | Expectation |
+|---|---|
+| `todayBatches` (10 min, 2 due, 12 new) | M = 2 + 10 = 12: «0 из 12», first batch 10. Unchanged. |
+| `dailyPlan` (5 min, 1 due, 6 new) / `testDailyPlanBatchAndLearnMore` | M = 6. After «Учить ещё» and grading the extra card, then Back at «Шаг 2», `todayProgress` stays "6 из 6. Осталось: 0", «Выполнен» (AC-14d). |
+| `folderPlanDone` (5 min, 5 introduced via `seedActivity`, folder 3 new) | newSlots = min(5, 3 + 5) = 5, reviewSlots 0: «5 из 5», «Выполнен», «Учить ещё». Unchanged. `seedActivity` also calls `ensureDayPlan` after the reviews (through the real store) so the pin exists at launch. |
+| `guidedSession` (5 min, kot new) | M = 0 + min(5, 1) = 1: «1 из 1», goal reached. Unchanged. |
+| `basicVocabulary` / `QuizFlowTests` | M = 0. After the quiz on not-due words, `todayProgress` stays "0 из 0. Осталось: 0" (AC-14e). The assertion changes from `"\(correct) из 5…"`. |
+| `dueForReview` / `TodayFlowTests`, `FlashcardsFlowTests` | 2 due, 0 new: «Осталось: 2», "2 из 2". Unchanged. |
+| `catalogStart`, `catalogSets` / `CatalogFlowTests` | newSlots 5 (catalog available): «5 новых». Unchanged. |
+| `studyProgress` / `testHardOnNewWordsKeepsTodayCompleted` | **Fixture change** (`UITestFixtures.swift:295-297`): хлеб is due at `calendar.date(byAdding: .hour, value: 36, to: calendar.startOfDay(for: now))`, i.e. clearly tomorrow at 12:00. reviewSlots = due at pin = the hard word only = 1; newSlots = min(10, 4) = 4; M = 5. The test keeps "4 из 5. Осталось: 1" with **no clock logic**. Verified still true: `UITestSupportTests.swift:96-99`: forecast tomorrow 1 (хлеб is > now and < start + 2 days) and week 2 (хлеб, окно); breakdown unchanged (хлеб stays learning); `dueDate <= now` count 5. Update the fixture doc comment ("forecast tomorrow 1 / week 2" still holds). |
+
+`UITestSupportTests.testFolderPlanDoneFixture…`: also assert the stored slots `(review 0, new 5)`. The
+fixture-name list is unchanged.
+
+### Risks
+
+- **Pin timing.** Before the first `ensureDayPlan` of a day, the hero shows virtual slots computed by the
+  same rule, so the numbers do not jump. A failed write is retried on the next event.
+- **Slots, not words.** A review that became due later can fill a review slot while an originally due
+  review stays due; the latter is then served off-plan. This is accepted by U7.
+- **Device-local slots** (like all `DailyActivity`). A second device pins its own.
+
+### Open questions (recommendation first)
+
+- **A1-D1: do regular Quiz/Listening correct answers on due words count as done reviews?**
+  **Recommended: yes** (via `dueTodayAnsweredIDs`). They already complete the word today.
+- **A1-D2: should `newSlots` grow when new words appear later the same day?** **Decided: yes, up to N,
+  never down, and only while the plan is not complete.** Otherwise day 1 (an empty workspace with no catalog) would stay «0 из 0» all day after
+  the user scans words.
+  - Alternative: pinned once.
+- **A1-D3: goal change mid-day.** **Recommended: re-pin both slots** (U7), and keep the done counts.
+- **A1-D4: the hero label for the off-plan due batch.** «Продолжить» (U7).
+
+### U8: the plan is N words in total (2026-12-01, user decision, supersedes "M = reviewSlots + newSlots ≤ 2N")
+
+The user expected «6 из 30» at 30 min and «6 из 10» at 10 min. The load N is the TOTAL number of plan
+words for the day: reviews (reinforcing known words) and new words together.
+
+- Split in half with spillover: reviewTarget = floor(N/2), newTarget = N - reviewTarget (the odd slot
+  goes to new words). r = min(reviews due at pin, reviewTarget); n = min(new available, newTarget);
+  spare = N - r - n is filled from reviews first (up to the due count), then from new words (up to available).
+  M = r + n ≤ N.
+- Examples (N = 10): 40 due → 5+5; 2 due → 2+8; 0 due → 0+10; no new words left → 10 reviews.
+  N = 5, 40 due → 2+3.
+- newSlots growth (while the plan is incomplete) is capped at N - reviewSlots.
+- Load picker copy: "%lld new words a day" becomes "%lld words a day" / "%lld слов в день" (plural forms),
+  so the picker matches the bar. Remove the dead key.
+- Everything else in A1/U7 is unchanged (pinning, per-workspace slots, off-plan «Продолжить», «+N сверх плана»).

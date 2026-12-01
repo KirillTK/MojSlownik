@@ -385,59 +385,6 @@
       },
       "comment" : "Today split capsule: new words in today's plan"
     },
-    "%lld new words a day" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld new word a day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld new words a day"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новое слово в день"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слова в день"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слов в день"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld новых слова в день"
-                }
-              }
-            }
-          }
-        }
-      },
-      "comment" : "Daily load row subtitle"
-    },
     "%lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -748,6 +695,76 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld words a day" : {
+      "comment" : "Daily load row subtitle",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld word a day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld words a day"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова в день"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слов в день"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слово в день"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова в день"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%lld beyond the plan" : {
+      "comment" : "Done screen Today card: words graded after the day's plan was already complete",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld beyond the plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld сверх плана"
           }
         }
       }
@@ -7985,7 +8002,7 @@
       "comment" : "Daily load tone"
     },
     "today" : {
-      "comment" : "Caption under the hero count ('24 of 60 words' / 'today'); lowercase, not the Today screen title",
+      "comment" : "Hero caption under the day's progress, lowercase; not the Today title",
       "localizations" : {
         "en" : {
           "stringUnit" : {

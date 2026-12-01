@@ -53,7 +53,7 @@ final class CatalogPlanMathTests: XCTestCase {
         XCTAssertEqual(store.catalogSlots(for: try catalogNewWords(6, offset: 10), quota: quota, now: now), 0)
         XCTAssertEqual(store.catalogSlots(for: try newWords(4), quota: quota, now: now), 5,
                        "own never-reviewed words do not take catalog slots")
-        XCTAssertEqual(store.catalogSlots(for: [], quota: .zero, now: now), 0, "the backlog rule plans 0")
+        XCTAssertEqual(store.catalogSlots(for: [], quota: .zero, now: now), 0, "a zero quota (goal reached) plans 0")
         XCTAssertEqual(store.catalogSlots(for: [], quota: nil, now: now), 0)
     }
 
@@ -104,7 +104,7 @@ final class CatalogPlanMathTests: XCTestCase {
         XCTAssertEqual(withKnown, .zero)
     }
 
-    func testQuotaIsNilWithoutAPlanAndZeroUnderTheBacklogRule() throws {
+    func testQuotaIsNilWithoutAPlanAndZeroWhenTheGoalIsReached() throws {
         let store = store()
         XCTAssertNil(store.newWordQuota(goalMinutes: nil, words: [], plannedNewWords: 5, availableCatalogEntries: 5,
                                         now: now))
@@ -229,7 +229,7 @@ final class CatalogPlanMathTests: XCTestCase {
     private func learnMore(_ extra: [Word], entries available: Int, store: DailyStudyStore,
                            includesCatalog: Bool = true, introduced: [Word]) -> DailyStudyStore.SessionPlan {
         let supply = entries(available)
-        return store.sessionPlan(.today, workspaceWords: introduced + extra, scopeWords: introduced + extra,
+        return store.sessionPlan(.today, workspaceID: nil, workspaceWords: introduced + extra, scopeWords: introduced + extra,
                                  includesCatalog: includesCatalog, goalMinutes: 5,
                                  catalogEntries: { _, limit in Array(supply.prefix(limit)) },
                                  setWords: { _ in [] }, now: now)
@@ -281,7 +281,7 @@ final class CatalogPlanMathTests: XCTestCase {
         let (store, introduced) = try storeAfterPlan()
         let folderWords = try newWords(3)
         let all = introduced + folderWords
-        let status = store.dayStatus(goalMinutes: 5, workspaceWords: all, includesCatalog: false,
+        let status = store.dayStatus(goalMinutes: 5, workspaceID: nil, workspaceWords: all, includesCatalog: false,
                                      catalogEntries: { _ in [] }, now: now)
         XCTAssertEqual(status.progress, .init(completed: 5, remaining: 0))
         XCTAssertTrue(status.progress.isDone)
@@ -303,16 +303,23 @@ final class CatalogPlanMathTests: XCTestCase {
 
     func testBatchKind() throws {
         let store = store()
-        func plan(planned: Int?, intros: Int = 0, more: Bool = false) -> DailyStudyStore.TodayPlan {
-            .init(planned: planned, quota: nil, intros: entries(intros), catalogHasMoreBeyondPlan: more)
+        let slots = DaySlots(workspaceID: UUID(), goalMinutes: 5, reviewSlots: 0, newSlots: 5, pinnedAt: now)
+        func plan(planned: Int?, intros: Int = 0) -> DailyStudyStore.TodayPlan {
+            .init(planned: planned, quota: nil, intros: entries(intros), catalogHasMoreBeyondPlan: false)
         }
-        XCTAssertEqual(store.batchKind(scopeWords: try newWords(2), scopePlan: plan(planned: 5), now: now), .plan)
-        XCTAssertEqual(store.batchKind(scopeWords: [], scopePlan: plan(planned: 5, intros: 1), now: now), .plan)
-        XCTAssertEqual(store.batchKind(scopeWords: try newWords(2), scopePlan: plan(planned: 0), now: now), .extra,
-                       "a folder with extras and the plan used elsewhere")
-        XCTAssertEqual(store.batchKind(scopeWords: [], scopePlan: plan(planned: 0, more: true), now: now), .extra)
-        XCTAssertEqual(store.batchKind(scopeWords: [], scopePlan: plan(planned: 0), now: now), .none)
-        XCTAssertEqual(store.batchKind(scopeWords: [], scopePlan: plan(planned: nil), now: now), .none)
+        func kind(_ scope: [Word], _ plan: DailyStudyStore.TodayPlan, slots: DaySlots? = slots,
+                  includesCatalog: Bool = false, available: Int = 0) -> DailyPlan.BatchKind {
+            store.batchKind(scopeWords: scope, workspaceWords: scope, scopePlan: plan, slots: slots,
+                            includesCatalog: includesCatalog,
+                            catalogEntries: { Array(entries(available).prefix($0)) }, now: now)
+        }
+        XCTAssertEqual(kind(try newWords(2), plan(planned: 5)), .plan)
+        XCTAssertEqual(kind([], plan(planned: 5, intros: 1)), .plan)
+        XCTAssertEqual(kind(try newWords(2), plan(planned: 0)), .extra, "a folder with extras and the plan used elsewhere")
+        XCTAssertEqual(kind([], plan(planned: 0), includesCatalog: true, available: 3), .extra,
+                       "catalog entries beyond the plan")
+        XCTAssertEqual(kind([], plan(planned: 0)), .none)
+        XCTAssertEqual(kind([], plan(planned: nil), slots: nil), .none)
     }
 
     func testProgressAndSplitCountCatalogEntriesAsNewWords() throws {

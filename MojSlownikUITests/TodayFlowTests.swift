@@ -37,11 +37,11 @@ final class TodayFlowTests: E2ETestCase {
         launch(.dailyPlan)
         waitForToday()
         waitForLabel(element("todaySplitReviews"), equals: "1 повторение")
-        waitForLabel(element("todaySplitNew"), equals: "5 новых")
-        waitForLabel(element("todayStatus"), equals: "Осталось: 6")
+        waitForLabel(element("todaySplitNew"), equals: "4 новых")
+        waitForLabel(element("todayStatus"), equals: "Осталось: 5")
         let progress = element("todayProgress")
         XCTAssertTrue(progress.waitForExistence(timeout: Self.defaultTimeout))
-        XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 6"), "\(progress.value ?? "nil")")
+        XCTAssertTrue(((progress.value as? String) ?? "").hasPrefix("0 из 5"), "\(progress.value ?? "nil")")
     }
 
     @MainActor

@@ -31,7 +31,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
                         "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
-                        "guidedCatalog", "todayBatches", "folderPlanDone"])
+                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -204,7 +204,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(all.filter(DailyPlan.isNew).map(\.polish), ["kot"])
         XCTAssertEqual(all.filter { $0.dueDate <= now && !DailyPlan.isNew($0) }.count, 0, "nothing is due")
         let study = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: now)
-        let plan = study.sessionPlan(.today, workspaceWords: all, scopeWords: all, includesCatalog: false,
+        let plan = study.sessionPlan(.today, workspaceID: nil, workspaceWords: all, scopeWords: all, includesCatalog: false,
                                      goalMinutes: 5, catalogEntries: { _, _ in [] }, setWords: { _ in [] },
                                      now: now)
         XCTAssertEqual(plan.words.map(\.polish), ["kot"])
@@ -607,24 +607,28 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(store.planSplit(for: all, plannedNewWords: planned, now: now),
                        DailyStudyStore.PlanSplit(reviews: 1, newWords: 5))
         func batch() -> DailyStudyStore.SessionPlan {
-            store.sessionPlan(.today, workspaceWords: all, scopeWords: all, includesCatalog: false,
+            store.sessionPlan(.today, workspaceID: nil, workspaceWords: all, scopeWords: all, includesCatalog: false,
                               goalMinutes: 5, catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
         }
-        XCTAssertEqual(batch().words.count, 6, "the plan (6) is below ten and is not topped up")
+        let status = store.dayStatus(goalMinutes: 5, workspaceID: nil, workspaceWords: all, includesCatalog: false,
+                                     catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(status.progress, .init(completed: 0, remaining: 5), "the plan is 5 words: 1 review + 4 new")
+        XCTAssertEqual(status.split, .init(reviews: 1, newWords: 4))
+        XCTAssertEqual(batch().words.count, 5, "the plan (5) is below ten and is not topped up")
         for word in batch().words { try store.review(.good, to: word, context: container.mainContext, now: now) }
-        XCTAssertEqual(batch().words.count, 1, "after the plan, the last new word")
+        XCTAssertEqual(batch().words.count, 2, "after the plan, the 2 remaining new words")
     }
 
-    func testTodayBatchesFixtureHasTwelveInThePlanAndATenWordFirstBatch() throws {
+    func testTodayBatchesFixtureHasTenInThePlanAndATenWordFirstBatch() throws {
         let resources = try AppResources.uiTest(
             UITestLaunchConfiguration(fixture: .todayBatches, prefill: nil), now: now)
         let all = try resources.container.mainContext.fetch(FetchDescriptor<Word>())
-        let status = resources.dailyStudy.dayStatus(goalMinutes: resources.workspaces.active?.goalMinutes,
+        let status = resources.dailyStudy.dayStatus(goalMinutes: resources.workspaces.active?.goalMinutes, workspaceID: nil,
                                                     workspaceWords: all, includesCatalog: false,
                                                     catalogEntries: { _ in [] }, now: now)
-        XCTAssertEqual(status.progress, .init(completed: 0, remaining: 12))
+        XCTAssertEqual(status.progress, .init(completed: 0, remaining: 10), "2 reviews + 8 new")
         let batch = resources.dailyStudy.sessionPlan(
-            .today, workspaceWords: all, scopeWords: all, includesCatalog: false,
+            .today, workspaceID: nil, workspaceWords: all, scopeWords: all, includesCatalog: false,
             goalMinutes: resources.workspaces.active?.goalMinutes,
             catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
         XCTAssertEqual(batch.words.count, 10)
@@ -639,22 +643,55 @@ final class UITestSupportTests: XCTestCase {
         let context = resources.container.mainContext
         let all = try context.fetch(FetchDescriptor<Word>())
         let goal = resources.workspaces.active?.goalMinutes
-        let status = resources.dailyStudy.dayStatus(goalMinutes: goal, workspaceWords: all, includesCatalog: false,
+        let status = resources.dailyStudy.dayStatus(goalMinutes: goal, workspaceID: resources.workspaces.activeID,
+                                                    workspaceWords: all, includesCatalog: false,
                                                     catalogEntries: { _ in [] }, now: now)
         XCTAssertEqual(status.progress, .init(completed: 5, remaining: 0))
         XCTAssertTrue(status.progress.isDone)
+        let suite = try XCTUnwrap(UserDefaults(suiteName: UITestLaunchConfiguration.defaultsSuite))
+        let stored = try XCTUnwrap(UserDefaultsDailyActivityRepository(defaults: suite).load()?.slots?.first,
+                                   "seedActivity pins the day's slots through the real store")
+        XCTAssertEqual(stored.reviewSlots, 0)
+        XCTAssertEqual(stored.newSlots, 5)
+        XCTAssertEqual(stored.workspaceID, resources.workspaces.activeID)
+        XCTAssertEqual(status.slots, stored)
         let memberships = MembershipIndex(try context.fetch(FetchDescriptor<FolderMembership>()))
         let folder = FolderStore.words(all, in: UITestFixture.lesson4ID, memberships: memberships)
         XCTAssertEqual(Set(folder.map(\.polish)), ["ser", "ryba", "okno"])
         let batch = resources.dailyStudy.sessionPlan(
-            .today, workspaceWords: all, scopeWords: folder, includesCatalog: false, goalMinutes: goal,
+            .today, workspaceID: nil, workspaceWords: all, scopeWords: folder, includesCatalog: false, goalMinutes: goal,
             catalogEntries: { _, _ in XCTFail("no catalog in a folder"); return [] }, setWords: { _ in [] }, now: now)
         XCTAssertEqual(batch.words.count, 3)
         XCTAssertTrue(batch.intros.isEmpty)
         let folderPlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: false)
-        XCTAssertEqual(resources.dailyStudy.batchKind(scopeWords: folder, scopePlan: folderPlan, now: now), .extra)
-        XCTAssertEqual(resources.dailyStudy.batchKind(scopeWords: all, scopePlan: status.plan, now: now), .extra,
+        XCTAssertEqual(resources.dailyStudy.batchKind(scopeWords: folder, workspaceWords: all, scopePlan: folderPlan,
+                                                      slots: status.slots, includesCatalog: false,
+                                                      catalogEntries: { _ in [] }, now: now), .extra)
+        XCTAssertEqual(resources.dailyStudy.batchKind(scopeWords: all, workspaceWords: all, scopePlan: status.plan,
+                                                      slots: status.slots, includesCatalog: false,
+                                                      catalogEntries: { _ in [] }, now: now), .extra,
                        "the whole workspace has the same 3 extra words")
+    }
+
+    func testOffPlanDueFixtureHasTheDonePlanAndAnOffPlanDueReview() throws {
+        let resources = try AppResources.uiTest(
+            UITestLaunchConfiguration(fixture: .offPlanDue, prefill: nil), now: now)
+        let all = try resources.container.mainContext.fetch(FetchDescriptor<Word>())
+        XCTAssertEqual(all.count, 3, "the quiz pool stays below 4")
+        let status = resources.dailyStudy.dayStatus(
+            goalMinutes: resources.workspaces.active?.goalMinutes, workspaceID: resources.workspaces.activeID,
+            workspaceWords: all, includesCatalog: false, catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(status.progress, .init(completed: 1, remaining: 0))
+        XCTAssertEqual(status.split, .init(reviews: 1, newWords: 0))
+        let kind = resources.dailyStudy.batchKind(scopeWords: all, workspaceWords: all, scopePlan: status.plan,
+                                                  slots: status.slots, includesCatalog: false,
+                                                  catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(kind, .offPlan)
+        let batch = resources.dailyStudy.sessionPlan(
+            .today, workspaceID: resources.workspaces.activeID, workspaceWords: all, scopeWords: all,
+            includesCatalog: false, goalMinutes: resources.workspaces.active?.goalMinutes,
+            catalogEntries: { _, _ in [] }, setWords: { _ in [] }, now: now)
+        XCTAssertEqual(batch.words.map(\.polish), ["kot"])
     }
 
     func testRemoteWorkspacesGermanWorkspaceHasGoalTwenty() {
