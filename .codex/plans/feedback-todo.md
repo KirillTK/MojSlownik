@@ -151,7 +151,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
       function so the game credit follows it.
 
-## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [~] planning
+## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged
 
 - [x] Design chosen 2026-12-02: entry C (dark «Разминка» card under the camera card), result R2 (yellow
       card + last-7 chart): [word-games/mockups.html](word-games/mockups.html)
@@ -166,7 +166,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       «Разминка» achievement, Today card + picker + games + R2 result, GamesFlowTests (5). Build clean,
       1229 unit tests green, 32 affected E2E green locally, reviews done; screenshots approved 2026-12-02
       after copy fixes («Изучили N слов», «На повтор: N», no picker hint, chart from the 2nd result)
-- [ ] PR → CI green → merge
+- [x] Device feedback 2026-12-02: True/false without a per-prompt window, explicit result card (✓ 0.6 s /
+      ✕ with the right pair 1.5 s, tap skips), boards fill the height up to a cap and are centred
+- [x] PR → CI green → merged. PR: #33
 - Manual (device): haptics, swipe feel, VoiceOver walk-through, Reduce Motion, AX5 Timed pairs live,
   background pause mid-round
 
