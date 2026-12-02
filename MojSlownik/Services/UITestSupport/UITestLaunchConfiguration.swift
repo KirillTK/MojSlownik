@@ -14,6 +14,8 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let catalogKey = "UITEST_CATALOG"
     /// Length of the "I already know this" undo window in seconds (1...600).
     static let undoSecondsKey = "UITEST_UNDO_SECONDS"
+    /// Word-game rounds: `standard` (default) or `quick` (frozen clock, stable order, short rounds).
+    static let gamesKey = "UITEST_GAMES"
     static let defaultsSuite = "MojSlownik.UITest"
 
     let fixture: UITestFixture
@@ -23,6 +25,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var quickAction: QuickAction?
     var catalog: UITestCatalog = .none
     var undoSeconds: Int?
+    var games: UITestGames = .standard
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -31,6 +34,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case unknownQuickAction(String)
         case unknownCatalog(String)
         case invalidUndoSeconds(String)
+        case unknownGames(String)
 
         var errorDescription: String? {
             switch self {
@@ -48,6 +52,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
                 return "Unknown UITEST_CATALOG '\(name)'. Known: \(known)"
             case .invalidUndoSeconds(let value):
                 return "Invalid UITEST_UNDO_SECONDS '\(value)'. Use a whole number from 1 to 600"
+            case .unknownGames(let name):
+                let known = UITestGames.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_GAMES '\(name)'. Known: \(known)"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -65,8 +72,15 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let quickActionName = environment[quickActionKey].flatMap { $0.isEmpty ? nil : $0 }
         let catalogName = environment[catalogKey].flatMap { $0.isEmpty ? nil : $0 }
         let undoSecondsText = environment[undoSecondsKey].flatMap { $0.isEmpty ? nil : $0 }
+        let gamesName = environment[gamesKey].flatMap { $0.isEmpty ? nil : $0 }
         guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
-                || quickActionName != nil || catalogName != nil || undoSecondsText != nil else { return nil }
+                || quickActionName != nil || catalogName != nil || undoSecondsText != nil
+                || gamesName != nil else { return nil }
+        var games = UITestGames.standard
+        if let gamesName {
+            guard let known = UITestGames(rawValue: gamesName) else { throw ParseError.unknownGames(gamesName) }
+            games = known
+        }
         var catalog = UITestCatalog.none
         if let catalogName {
             guard let known = UITestCatalog(rawValue: catalogName) else { throw ParseError.unknownCatalog(catalogName) }
@@ -110,13 +124,41 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             fixture = .empty
         }
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
-                                         quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds)
+                                         quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
+                                         games: games)
+    }
+
+    /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
+    /// shortens rounds (True/false 3 answers, Timed pairs 2 matches, Memory 2 pairs).
+    func makeEnvironment() -> GameRoundEnvironment {
+        switch games {
+        case .standard:
+            return .live
+        case .quick:
+            return GameRoundEnvironment(
+                makeClock: { FrozenGameClock() },
+                overrides: { kind, config in
+                    config.order = .stable
+                    config.memoryPairs = 2
+                    switch kind {
+                    case .trueFalse: config.answerLimit = 3
+                    case .timedPairs: config.answerLimit = 2
+                    case .memory: break
+                    }
+                },
+                seed: { 0 })
+        }
     }
 
     /// Cached for non-throwing call sites (Translator, WordListView). App launch calls
     /// parse(ProcessInfo.processInfo.environment) itself so errors surface.
     static let current: UITestLaunchConfiguration? =
         try? parse(ProcessInfo.processInfo.environment)
+}
+
+/// Word-game mode for UI tests.
+enum UITestGames: String, CaseIterable, Sendable {
+    case standard, quick
 }
 
 /// Account state for UI tests; always a network-free StaticAuthBackend.

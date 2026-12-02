@@ -3,7 +3,7 @@ import Foundation
 /// A named integer statistic; the only vocabulary achievements speak.
 enum AchievementMetric: String, CaseIterable, Codable {
     case wordCount, folderCount, categoriesCovered, learnedWords, masteredWords, maxIntervalDays
-    case totalAnswers, correctAnswers, listeningCorrect, perfectQuizzes
+    case totalAnswers, correctAnswers, listeningCorrect, perfectQuizzes, gamesPlayed
     case currentStreakDays, longestStreakDays
 }
 
@@ -115,6 +115,9 @@ enum AchievementCatalog {
         .init(id: "practice.listening.50", category: .practice, title: String(localized: "Sharp ear"),
               detail: String(localized: "50 correct answers in “Listening”"), symbol: "ear", points: 15,
               criterion: .threshold(.listeningCorrect, 50)),
+        .init(id: "practice.games.1", category: .practice, title: String(localized: "Warm-up"),
+              detail: String(localized: "Finish your first word game"), symbol: "gamecontroller", points: 5,
+              criterion: .threshold(.gamesPlayed, 1)),
         .init(id: "streak.days.3", category: .streak, title: String(localized: "Three days in a row"),
               detail: String(localized: "Practice 3 days in a row"), symbol: "flame", points: 10,
               criterion: .threshold(.longestStreakDays, 3)),

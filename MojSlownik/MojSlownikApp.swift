@@ -11,6 +11,7 @@ struct MojSlownikApp: App {
     @State private var catalog: CatalogStore
     @State private var dailyStudy: DailyStudyStore
     @State private var achievements: AchievementStore
+    @State private var games: GameStore
     @State private var auth: AuthStore
     @State private var sync: SyncStore
     @State private var quickActions: QuickActionStore
@@ -43,6 +44,7 @@ struct MojSlownikApp: App {
             _catalog = State(initialValue: resources.catalog)
             _dailyStudy = State(initialValue: resources.dailyStudy)
             _achievements = State(initialValue: resources.achievements)
+            _games = State(initialValue: resources.games)
             _auth = State(initialValue: resources.auth)
             _sync = State(initialValue: resources.sync)
             logger = resources.logger
@@ -65,6 +67,7 @@ struct MojSlownikApp: App {
                 .environment(catalog)
                 .environment(dailyStudy)
                 .environment(achievements)
+                .environment(games)
                 .environment(auth)
                 .environment(sync)
                 .environment(quickActions)
@@ -95,6 +98,7 @@ struct AppResources {
     let catalog: CatalogStore
     let dailyStudy: DailyStudyStore
     let achievements: AchievementStore
+    let games: GameStore
     let auth: AuthStore
     let sync: SyncStore
     let logger: any AppLogging
@@ -105,7 +109,9 @@ struct AppResources {
          calendar: Calendar = .autoupdatingCurrent, now: Date = .now,
          supabase: SupabaseClientProvider? = nil, logger: (any AppLogging)? = nil,
          authBackend: (any AuthBackend)? = nil, syncRemote: (any SyncRemote)? = nil,
-         catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4)) throws {
+         catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4),
+         gameRepository: (any GameRecordRepository)? = nil,
+         gameEnvironment: GameRoundEnvironment = .live) throws {
         let supabase = supabase ?? SupabaseClientProvider()
         let logger = logger ?? NoopAppLogger()
         if let configuration {
@@ -123,6 +129,9 @@ struct AppResources {
                                      calendar: calendar, now: now, logger: logger, changeSignal: changeSignal)
         achievements = AchievementStore(repository: UserDefaultsAchievementStateRepository(defaults: defaults),
                                         calendar: calendar, logger: logger)
+        games = GameStore(repository: gameRepository ?? UserDefaultsGameRecordRepository(defaults: defaults),
+                          dailyStudy: dailyStudy, achievements: achievements, logger: logger,
+                          environment: gameEnvironment)
         folders = FolderLibraryStore(repository: SwiftDataFolderRepository(container: container), logger: logger,
                                      changeSignal: changeSignal)
         vocabulary = VocabularyStore(repository: SwiftDataVocabularyRepository(container: container), logger: logger,
@@ -191,7 +200,8 @@ struct AppResources {
                                          defaults: defaults, now: now,
                                          authBackend: configuration.auth.makeBackend(), syncRemote: remote,
                                          catalogSource: configuration.catalog.makeSource(),
-                                         undoWindow: .seconds(configuration.undoSeconds ?? 4))
+                                         undoWindow: .seconds(configuration.undoSeconds ?? 4),
+                                         gameEnvironment: configuration.makeEnvironment())
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
         try configuration.fixture.seed(into: resources.container.mainContext, now: now)
         try configuration.fixture.seedActivity(dailyStudy: resources.dailyStudy,
@@ -205,7 +215,8 @@ struct AppResources {
         do {
             let resources = try AppResources(configuration: ModelConfiguration(isStoredInMemoryOnly: true),
                                              defaults: UserDefaults(suiteName: "MojSlownik.Previews")!,
-                                             authBackend: StaticAuthBackend())
+                                             authBackend: StaticAuthBackend(),
+                                             gameRepository: InMemoryGameRecordRepository())
             try WorkspaceCatalog.ensure(term: "pl", translation: "ru", context: resources.container.mainContext)
             try resources.workspaces.load()
             resources.auth.start()  // previews have no App .task; leave the `.unknown` spinner

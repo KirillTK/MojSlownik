@@ -56,6 +56,12 @@ struct DailyActivity: Codable, Equatable {
     var dueTodayAnsweredIDs: [PersistentIdentifier]?
     /// Pinned plan slots, one entry per workspace; nil in activity stored before they existed.
     var slots: [DaySlots]?
+    /// Words that reached knowledge tier 3 through a game today, in order; each counts once toward today's
+    /// plan (see `DailyStudyStore.gameCredits`); nil in older activity.
+    var gameMasteredIDs: [PersistentIdentifier]?
+    /// Words missed in a game today, in miss order; served first in the next Today batch; never affects
+    /// completion or progress. nil in activity stored before games.
+    var gameMissedIDs: [PersistentIdentifier]?
 }
 
 @MainActor
@@ -182,5 +188,54 @@ final class UserDefaultsInputSideRepository: InputSideRepository {
         var stored = (defaults.dictionary(forKey: key) as? [String: String]) ?? [:]
         stored[workspaceID.uuidString] = side.rawValue
         defaults.set(stored, forKey: key)
+    }
+}
+
+
+/// Personal bests and recent results of the word games (device-local, never synced).
+@MainActor
+protocol GameRecordRepository: AnyObject {
+    /// Missing, corrupt or unknown-version data gives an empty book.
+    func load() -> GameRecordBook
+    func save(_ book: GameRecordBook) throws
+}
+
+@MainActor
+final class UserDefaultsGameRecordRepository: GameRecordRepository {
+    private let defaults: UserDefaults
+    private let key: String
+
+    init(defaults: UserDefaults, key: String = "games.records.v1") {
+        self.defaults = defaults
+        self.key = key
+    }
+
+    func load() -> GameRecordBook {
+        guard let book = defaults.data(forKey: key).flatMap({ try? JSONDecoder().decode(GameRecordBook.self, from: $0) }),
+              book.version == GameRecordBook.currentVersion else { return GameRecordBook() }
+        return book
+    }
+
+    func save(_ book: GameRecordBook) throws {
+        var book = book
+        book.version = GameRecordBook.currentVersion
+        defaults.set(try JSONEncoder().encode(book), forKey: key)
+    }
+}
+
+@MainActor
+final class InMemoryGameRecordRepository: GameRecordRepository {
+    private(set) var book: GameRecordBook
+    var saveError: Error?
+
+    init(book: GameRecordBook = GameRecordBook()) {
+        self.book = book
+    }
+
+    func load() -> GameRecordBook { book }
+
+    func save(_ book: GameRecordBook) throws {
+        if let saveError { throw saveError }
+        self.book = book
     }
 }

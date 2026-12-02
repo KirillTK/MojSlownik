@@ -5,6 +5,7 @@ import SwiftUI
 struct WholeWordText: View {
     let text: String
     let baseSize: CGFloat
+    var color: Color = .appInk
 
     private static let scales: [CGFloat] = [1.0, 0.85, 0.7, 0.55, 0.4]
 
@@ -32,7 +33,7 @@ struct WholeWordText: View {
                     Text(text)
                         .font(.system(size: baseSize * scale, weight: .heavy))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(Color.appInk)
+                        .foregroundStyle(color)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
                 }
@@ -41,7 +42,7 @@ struct WholeWordText: View {
             Text(text)
                 .font(.system(size: baseSize * (Self.scales.last ?? 0.4), weight: .heavy))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color.appInk)
+                .foregroundStyle(color)
                 .lineLimit(max(1, words.count))
                 .minimumScaleFactor(0.3)
                 .fixedSize(horizontal: false, vertical: true)

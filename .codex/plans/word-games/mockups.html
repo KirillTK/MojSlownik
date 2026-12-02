@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игры · макеты</title>
+<style>
+:root{
+  --bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--subtle:#6B675C;--border:#E7E2D5;--surface2:#F0ECE1;
+  --accent:#FFD43B;--onAccent:#1C1B17;--accentText:#8A6A00;--accentStrong:#1C1B17;--soft:#FFF3BF;
+  --inverse:#1C1B17;--onInverse:#F4F1E8;--inverseEdge:#1C1B17;--edge:#E7E2D5;--mastery:#25704C;
+  --masterySurf:#E3F1E8;--error:#B3261E;--errorSurf:#FCE8E6;--learning:#B8860B;--track:#CDC5B0;--page:#E9E5DA;
+}
+:root[data-theme="dark"]{
+  --bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--subtle:#A8A293;--border:#2E2C26;--surface2:#2A2823;
+  --accentText:#FFD43B;--accentStrong:#FFD43B;--soft:#3A3318;--inverseEdge:#3A372F;--edge:#2E2C26;
+  --mastery:#8BD3A8;--masterySurf:#1C3125;--error:#FF8A80;--errorSurf:#3B1D1A;--learning:#FFD43B;--track:#46423A;--page:#0B0B09;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--page);border-bottom:1px solid var(--border)}
+header.top h1{font-size:18px;margin:0}
+.toggle{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:16px}
+section.group{margin:8px 0 44px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--subtle);margin:0 0 16px;max-width:860px}
+.row{display:flex;flex-wrap:wrap;gap:24px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--subtle);margin-top:8px;max-width:300px}
+figcaption b{color:var(--ink)}
+.flow{font-size:13px;color:var(--subtle);background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;max-width:860px;margin-bottom:16px}
+.flow b{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:8px;vertical-align:2px}
+.phone{width:300px;height:620px;border-radius:44px;background:var(--bg);border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600;flex:none}
+.nav{padding:4px 20px 6px;display:flex;justify-content:space-between;align-items:center;min-height:36px;color:var(--accentText);font-weight:500;font-size:15px;flex:none}
+.nav b{color:var(--ink)}
+.lt{font-size:30px;font-weight:800;margin:0 20px 6px}
+.content{flex:1;overflow:hidden;padding:0 20px;display:flex;flex-direction:column}
+.tabbar{height:62px;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:var(--bg);font-size:10px;color:var(--subtle);flex:none}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar .on{color:var(--accentStrong);font-weight:600}
+.tabbar .ti{font-size:20px}
+.h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--subtle);margin:14px 0 8px;display:flex;justify-content:space-between}
+.h span{color:var(--accentText);text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px}
+.btn{display:block;text-align:center;border-radius:16px;padding:15px;font-weight:800;background:var(--accent);color:var(--onAccent)}
+.link{color:var(--accentText);font-weight:600;text-align:center;padding:12px;font-size:15px}
+.dim{opacity:.45}
+/* Today fragments */
+.cam{display:flex;gap:12px;align-items:center;padding:14px}
+.cam .ct{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.cam b{display:block;font-size:16px}
+.cam small{display:block;color:var(--subtle);font-size:13px;margin-top:2px}
+.cam .chev{margin-left:auto;color:var(--subtle)}
+.seg{height:10px;border-radius:5px;background:var(--surface2);display:flex;gap:2px;overflow:hidden;margin:4px 0 8px}
+.seg i{display:block;height:100%}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--subtle)}
+.legend b{display:block;font-size:18px;color:var(--ink)}
+.prow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border);font-size:15px;min-height:48px}
+.prow:last-child{border-bottom:0}
+.prow .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:15px;flex:none}
+.prow .n{flex:1;font-weight:600}
+.prow .n small{display:block;color:var(--subtle);font-size:12px;font-weight:400}
+.prow .v{color:var(--subtle);font-size:13px;font-variant-numeric:tabular-nums}
+.prow .chev{color:var(--subtle);font-size:13px}
+.new{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--onAccent);margin-left:6px;vertical-align:1px}
+/* game tiles carousel */
+.tiles{display:flex;gap:10px;margin-right:-20px;overflow:hidden}
+.gt{width:128px;flex:none;padding:12px;display:flex;flex-direction:column;gap:6px}
+.gt .t{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center}
+.gt b{font-size:15px;line-height:1.2}
+.gt small{color:var(--subtle);font-size:12px;font-variant-numeric:tabular-nums}
+/* inverse game card */
+.gcard{background:var(--inverse);border:1px solid var(--inverseEdge);color:var(--onInverse);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.gcard .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.75}
+.gcard .tt{font-size:20px;font-weight:800;line-height:1.15}
+.gcard small{opacity:.75;font-size:13px}
+.gcard .chips{display:flex;gap:6px;flex-wrap:wrap}
+.gcard .chips span{background:rgba(244,241,232,.12);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.gcard .cta{background:var(--accent);color:var(--onAccent);border-radius:16px;text-align:center;padding:12px;font-weight:800}
+/* picker */
+.pick{padding:14px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.pick .t{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.pick b{display:block;font-size:17px}
+.pick small{display:block;color:var(--subtle);font-size:13px;margin-top:2px}
+.pick .best{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:12px;font-weight:700;background:var(--surface2);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.pick .chev{margin-left:auto;color:var(--subtle);align-self:center}
+.hint{display:flex;gap:8px;font-size:12px;color:var(--subtle);margin:6px 2px}
+/* game chrome */
+.ghead{display:flex;align-items:center;gap:10px;padding:4px 20px 8px;flex:none}
+.ghead .x{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ghead .score{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.ghead .score b{display:block;font-size:22px;font-weight:900;line-height:1}
+.ghead .score small{font-size:11px;color:var(--subtle);font-weight:600}
+.ghead .mult{background:var(--accent);color:var(--onAccent);font-weight:900;font-size:13px;border-radius:999px;padding:4px 9px}
+.timer{height:6px;border-radius:3px;background:var(--surface2);margin:0 20px 4px;flex:none}
+.timer i{display:block;height:100%;border-radius:3px;background:var(--accentStrong)}
+.tlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);font-weight:600;margin:0 20px 10px;font-variant-numeric:tabular-nums;flex:none}
+/* true/false */
+.tf{flex:1;margin:8px 0 12px;border-radius:28px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;padding:20px}
+.tf .w{font-size:34px;font-weight:900}
+.tf .eq{color:var(--subtle);font-size:18px}
+.tf .tr{font-size:24px;font-weight:700}
+.tf .q{position:absolute;bottom:14px;font-size:12px;color:var(--subtle)}
+.tf.tilt{transform:rotate(-6deg) translateX(-14px)}
+.tf .stamp{position:absolute;top:18px;right:18px;font-weight:900;font-size:13px;border:2px solid var(--error);color:var(--error);border-radius:8px;padding:3px 8px;transform:rotate(8deg)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.yn div{border-radius:16px;padding:14px 8px;text-align:center;font-weight:800;font-size:16px;background:var(--card);border:1px solid var(--edge)}
+.yn .no{color:var(--error)}
+.yn .yes{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+/* pairs */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;margin:6px 0 14px}
+.cols div{border-radius:14px;background:var(--card);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;min-height:52px;padding:6px}
+.cols .sel{background:var(--soft);border:2px solid var(--accentStrong)}
+.cols .ok{background:var(--masterySurf);border-color:var(--mastery);color:var(--ink)}
+.cols .bad{background:var(--errorSurf);border-color:var(--error)}
+.cols .in{border-style:dashed;color:var(--subtle)}
+.mk{font-size:12px;margin-right:4px}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;margin:6px 0 14px}
+.mem div{border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px;padding:4px;min-height:72px}
+.mem .back{background:var(--soft);border:1px solid var(--edge);color:var(--accentText);font-size:20px}
+.mem .face{background:var(--card);border:2px solid var(--accentStrong)}
+.mem .done{background:var(--surface2);color:var(--subtle);border:1px solid var(--edge)}
+/* results */
+.res{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:6px}
+.res .rt{width:64px;height:64px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:30px}
+.res h3{margin:6px 0 0;font-size:22px}
+.res .big{font-size:52px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.rec{display:inline-flex;gap:6px;align-items:center;background:var(--accent);color:var(--onAccent);font-weight:800;font-size:13px;border-radius:999px;padding:5px 12px}
+.res .sub{color:var(--subtle);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;padding:12px 6px;margin-top:6px}
+.stats span{font-size:11px;color:var(--subtle)}
+.stats b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.miss{width:100%;text-align:left;padding:12px 14px;margin-top:8px}
+.miss .mh{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.miss .mh i{font-style:normal;width:24px;height:24px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:12px}
+.miss ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.miss li{padding:4px 0;border-top:1px solid var(--border)}
+.miss li small{color:var(--subtle)}
+.rhero{background:var(--accent);color:var(--onAccent);border-radius:24px;padding:18px;width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.rhero .k{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.rhero .big{font-size:52px;font-weight:900;line-height:1}
+.rhero .row2{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.rhero .pill{background:var(--inverse);color:var(--accent);border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px}
+.rhero .bars{display:flex;gap:4px;align-items:flex-end;height:42px;margin-top:4px}
+.rhero .bars i{flex:1;background:rgba(28,27,23,.18);border-radius:4px}
+.rhero .bars i.me{background:var(--onAccent)}
+.bottom{margin-top:auto;padding-bottom:18px;display:flex;flex-direction:column;gap:2px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 10px 0}
+.empty .et{width:64px;height:64px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:28px;margin-bottom:10px}
+.empty h4{font-size:19px;margin:0 0 6px}
+.empty p{color:var(--subtle);font-size:14px;margin:0 0 10px}
+@media (max-width:680px){.row{justify-content:center}}
+</style></head>
+<body>
+<header class="top"><h1>Фаза 6 · Игры — макеты</h1><button class="toggle" id="t">Тёмная тема</button></header>
+<main>
+<div class="flow"><b>Выбрано пользователем (2026-12-02): вход C, результат R2.</b> <b>Что решали.</b> (1) Как игры появляются на «Сегодня»: варианты <b>A</b>, <b>B</b>, <b>C</b>. (2) Как выглядит экран результата: <b>R1</b> или <b>R2</b>.
+Экран выбора игры и сами три игры общие для всех вариантов (раздел G). Слова в игре берутся из словаря пары и из уже встреченных слов каталога.
+Игры не ставят «Хорошо» и не двигают расписание: слово, на котором вы ошиблись, попадёт в следующую порцию «Сегодня».
+Игры открываются push'ем, таб-бар скрыт (как в остальных тренировках). Иконки SF Symbols указаны в подписях: эмодзи в макете — заглушки.</div>
+
+<!-- ======================= A ======================= -->
+<section class="group">
+<h2>A · Строка «Игры» в списке тренировок</h2>
+<p>Минимальное вмешательство: «Другие тренировки» получают четвёртую строку «Игры» (<code>gamecontroller</code>), она открывает экран выбора игры.
+Главное действие экрана остаётся одно (карточка дня), игры не спорят с планом. Минус: их легко не заметить.</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+  <div class="content" style="padding-top:0">
+    <div class="h" style="margin-top:4px">Прогресс</div>
+    <div class="card" style="padding:12px 14px">
+      <div class="seg"><i style="width:30%;background:var(--mastery)"></i><i style="width:25%;background:var(--learning)"></i><i style="flex:1;background:var(--track)"></i></div>
+      <div class="legend"><span><b>36</b>выучено</span><span><b>30</b>учу</span><span><b>54</b>новые</span></div>
+    </div>
+    <div class="h">Другие тренировки</div>
+    <div class="card">
+      <div class="prow"><span class="pi">▭</span><span class="n">Карточки<small>Вспомнить перевод</small></span><span class="chev">›</span></div>
+      <div class="prow"><span class="pi">☑︎</span><span class="n">Тест<small>Выбрать правильный ответ</small></span><span class="chev">›</span></div>
+      <div class="prow"><span class="pi">👂</span><span class="n">На слух<small>Послушать и написать по-польски</small></span><span class="chev">›</span></div>
+      <div class="prow"><span class="pi">🎮</span><span class="n">Игры<small>Раунды на минуту: скорость и память</small></span><span class="chev">›</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div><figcaption><b>Сегодня, прокручено вниз.</b> Строка как остальные режимы (<code>ModeRow</code>, id <code>gamesModeRow</code>). Если слов меньше 6, строка неактивна, подпись «Нужно минимум 6 слов», как у теста.</figcaption></figure>
+</div>
+</section>
+
+<!-- ======================= B ======================= -->
+<section class="group">
+<h2>B · Карусель «Игры» с рекордами</h2>
+<p>Отдельная секция «ИГРЫ» после прогресса: три плитки, как у наборов, на каждой рекорд. Тап по плитке сразу запускает игру, «Все ›» открывает экран выбора.
+Заметнее, чем A, и видно, что есть что побить. Минус: на экране «Сегодня» становится две карусели (наборы и игры).</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+  <div class="content" style="padding-top:0">
+    <div class="h" style="margin-top:4px">Прогресс</div>
+    <div class="card" style="padding:12px 14px">
+      <div class="seg"><i style="width:30%;background:var(--mastery)"></i><i style="width:25%;background:var(--learning)"></i><i style="flex:1;background:var(--track)"></i></div>
+      <div class="legend"><span><b>36</b>выучено</span><span><b>30</b>учу</span><span><b>54</b>новые</span></div>
+    </div>
+    <div class="h">Игры <span>Все ›</span></div>
+    <div class="tiles">
+      <div class="card gt"><span class="t">⇆</span><b>Верно или нет</b><small>Рекорд 1 240</small></div>
+      <div class="card gt"><span class="t">⏱</span><b>Пары на время</b><small>Рекорд 860</small></div>
+      <div class="card gt"><span class="t">▦</span><b>Память</b><small>Ещё не играли</small></div>
+    </div>
+    <div class="h">Другие тренировки</div>
+    <div class="card">
+      <div class="prow"><span class="pi">▭</span><span class="n">Карточки<small>Вспомнить перевод</small></span><span class="chev">›</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div><figcaption><b>Секция «Игры».</b> Плитки — те же <code>SetTile</code> по геометрии (128 pt, 32 pt плитка <code>appAccentSoft</code>), подпись — рекорд моноширинными цифрами. На AX-размерах — список строк, как у наборов.</figcaption></figure>
+</div>
+</section>
+
+<!-- ======================= C ======================= -->
+<section class="group">
+<h2>C · Тёмная карточка «Разминка» после плана <span class="tag">выбрано</span></h2>
+<p>Отдельная карточка на <code>appInverseSurface</code> (как баннер и «Достижения») сразу под камерой: «Минутная разминка», три игры чипами, жёлтая кнопка «Играть».
+Самый яркий вход и задел под будущую «ежедневную разминку из 3 игр». Минус: второй жёлтый CTA на экране спорит с планом дня.</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><b>🇵🇱 Польский ⌄</b><span>👤</span></div>
+  <div class="content" style="padding-top:0">
+    <div class="card cam" style="margin-top:4px"><div class="ct">⌖</div><div><b>Наведите камеру на текст</b><small>Вывеска, меню, страница книги</small></div><span class="chev">›</span></div>
+    <div class="gcard" style="margin-top:14px">
+      <span class="k">Разминка · 1 минута</span>
+      <span class="tt">Проверьте скорость на своих словах</span>
+      <div class="chips"><span>Верно или нет</span><span>Пары</span><span>Память</span></div>
+      <small>Лучший результат сегодня: 1 240</small>
+      <div class="cta">Играть</div>
+    </div>
+    <div class="h">Прогресс</div>
+    <div class="card" style="padding:12px 14px">
+      <div class="seg"><i style="width:30%;background:var(--mastery)"></i><i style="width:25%;background:var(--learning)"></i><i style="flex:1;background:var(--track)"></i></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="on"><span class="ti">☀︎</span>Сегодня</div><div><span class="ti">📖</span>Словарь</div></div>
+</div><figcaption><b>Карточка «Разминка».</b> Кнопка «Играть» открывает экран выбора. Если хочется этот вариант, CTA лучше сделать текстовым («Выбрать игру ›»), чтобы на экране был один главный жёлтый.</figcaption></figure>
+</div>
+</section>
+
+<!-- ======================= G ======================= -->
+<section class="group">
+<h2>G · Выбор игры и три игры (общее для A/B/C)</h2>
+<p>Экран выбора — три крупные карточки с описанием и рекордом. В игре сверху: закрыть, таймер, счёт. Цвет никогда не единственный сигнал: верно/неверно дублируется значком ✓/✕ и подписью для VoiceOver.</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><span>‹ Сегодня</span><span></span></div>
+  <div class="lt">Игры</div>
+  <div class="content" style="padding-top:0">
+    <div class="card pick"><span class="t">⇆</span><div><b>Верно или нет</b><small>Перевод правильный? Отвечайте всё быстрее, серия умножает очки</small><span class="best">🏆 1 240</span></div><span class="chev">›</span></div>
+    <div class="card pick"><span class="t">⏱</span><div><b>Пары на время</b><small>Соединяйте слово и перевод, пока идёт минута</small><span class="best">🏆 860</span></div><span class="chev">›</span></div>
+    <div class="card pick"><span class="t">▦</span><div><b>Память</b><small>Откройте карточки и найдите пары. Без таймера</small><span class="best">Ещё не играли</span></div><span class="chev">›</span></div>
+    <div class="hint">ⓘ <span>Игры не меняют расписание повторений. Слова с ошибкой вернутся в «Сегодня».</span></div>
+  </div>
+</div><figcaption><b>Выбор игры.</b> Карточки — <code>cardStyle()</code>, 48 pt плитка. Символы: <code>arrow.left.arrow.right</code>, <code>timer</code>, <code>square.grid.3x3</code>; рекорд — <code>trophy</code> в капсуле <code>appSecondarySurface</code>. Подсказка — спокойная строка <code>info.circle</code>.</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="ghead"><span class="x">✕</span><span class="mult">×3</span><span class="score"><b>720</b><small>очков</small></span></div>
+  <div class="timer"><i style="width:58%"></i></div>
+  <div class="tlbl"><span>0:35</span><span>Серия 7</span></div>
+  <div class="content">
+    <div class="tf tilt"><span class="stamp">✕ НЕТ</span><span class="w">jabłko</span><span class="eq">=</span><span class="tr">груша</span><span class="q">Свайп ← нет · → да</span></div>
+    <div class="yn"><div class="no">✕ Нет</div><div class="yes">✓ Да</div></div>
+  </div>
+</div><figcaption><b>Верно или нет, 60 с.</b> Карточка «слово = перевод», свайп или кнопки (кнопки обязательны, свайп — ускоритель). Серия растит множитель ×2…×5; ошибка сбрасывает его. С каждой серией вопросы идут быстрее (короче окно ответа). Reduce Motion: без наклона, только смена прозрачности.</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="ghead"><span class="x">✕</span><span class="score"><b>440</b><small>очков</small></span></div>
+  <div class="timer"><i style="width:40%"></i></div>
+  <div class="tlbl"><span>0:24</span><span>Пар: 11</span></div>
+  <div class="content">
+    <div class="cols">
+      <div class="sel">kot</div><div>кошка</div>
+      <div class="ok"><span class="mk">✓</span>dom</div><div class="ok"><span class="mk">✓</span>дом</div>
+      <div>woda</div><div class="bad"><span class="mk">✕</span>хлеб</div>
+      <div class="in">chleb</div><div>вода</div>
+      <div>szkoła</div><div class="in">школа</div>
+    </div>
+  </div>
+</div><figcaption><b>Пары на время, 60 с.</b> Две колонки по 5. Найденная пара подсвечивается ✓ и заменяется новой (пунктир — «въезжающие» строки; Reduce Motion: просто появление). Очки за скорость пары, −50 за ошибку, ошибка мигает ✕.</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="ghead"><span class="x">✕</span><span class="score"><b>9</b><small>ходов</small></span></div>
+  <div class="tlbl" style="margin-top:6px"><span>Найдено 2 из 6</span><span></span></div>
+  <div class="content">
+    <div class="mem">
+      <div class="back">?</div><div class="face">dziękuję</div><div class="back">?</div>
+      <div class="done">✓ dom</div><div class="back">?</div><div class="back">?</div>
+      <div class="face">спасибо</div><div class="done">✓ дом</div><div class="back">?</div>
+      <div class="back">?</div><div class="done">✓ kot</div><div class="done">✓ кот</div>
+    </div>
+  </div>
+</div><figcaption><b>Память, без таймера.</b> 12 карточек (6 пар), сетка 3×4. Счёт — число ходов, рекорд = меньше ходов. Найденные пары гаснут и получают ✓. Переворот — как у флешкарты (<code>.snappy(0.35)</code>), Reduce Motion — смена прозрачности. На AX-размерах сетка 2 колонки и прокрутка.</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav"><span>‹ Сегодня</span><span></span></div>
+  <div class="lt">Игры</div>
+  <div class="content">
+    <div class="empty"><div class="et">🎮</div><h4>Пока мало слов для игр</h4><p>Нужно минимум 6 слов в словаре. Сейчас: 3.</p><span class="link">Открыть наборы</span></div>
+  </div>
+</div><figcaption><b>Мало слов.</b> Стандартное пустое состояние. В варианте A строка неактивна и сюда не ведёт; в B/C — этот экран.</figcaption></figure>
+</div>
+</section>
+
+<!-- ======================= R ======================= -->
+<section class="group">
+<h2>R1 · Результат: спокойный, как «Тренировка завершена»</h2>
+<p>Повторяет готовый экран итога сессии: плитка, заголовок, большое число, «Новый рекорд» капсулой, три цифры статистики, список слов с ошибками. Кнопки: «Ещё раз» (главная) и «Другая игра».</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="content" style="padding-top:12px">
+    <div class="res">
+      <div class="rt">🏆</div>
+      <h3>Верно или нет</h3>
+      <div class="big">1 380</div>
+      <span class="rec">★ Новый рекорд</span>
+      <span class="sub">Прошлый рекорд: 1 240</span>
+      <div class="card stats"><span><b>31</b>ответов</span><span><b>94%</b>точность</span><span><b>×5</b>лучшая серия</span></div>
+      <div class="card miss"><div class="mh"><i>☀︎</i>Вернутся в «Сегодня»: 2</div>
+        <ul><li>jabłko <small>— яблоко</small></li><li>szkoła <small>— школа</small></li></ul></div>
+    </div>
+    <div class="bottom"><div class="btn">Ещё раз</div><div class="link">Другая игра</div></div>
+  </div>
+</div><figcaption><b>Новый рекорд.</b> Плитка <code>trophy</code> (без рекорда — <code>flag.checkered</code>), число <code>.largeTitle.heavy</code> monospaced с <code>numericText</code>. «Новый рекорд» — капсула <code>appAccent</code> + текст, не только цвет. Список ошибок — максимум 5 строк + «и ещё N».</figcaption></figure>
+
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="content" style="padding-top:12px">
+    <div class="res">
+      <div class="rt">🏁</div>
+      <h3>Пары на время</h3>
+      <div class="big">720</div>
+      <span class="sub">Рекорд: 860 · не хватило 140</span>
+      <div class="card stats"><span><b>14</b>пар</span><span><b>2</b>ошибки</span><span><b>4,1 с</b>на пару</span></div>
+      <div class="card miss"><div class="mh"><i>✓</i>Без ошибок в словах</div></div>
+    </div>
+    <div class="bottom"><div class="btn">Ещё раз</div><div class="link">Другая игра</div></div>
+  </div>
+</div><figcaption><b>Без рекорда.</b> Строка «не хватило 140» мотивирует сыграть снова. Если ошибок нет — одна строка вместо списка.</figcaption></figure>
+</div>
+</section>
+
+<section class="group">
+<h2>R2 · Результат: жёлтая карточка с историей <span class="tag">выбрано</span></h2>
+<p>Счёт в жёлтой карточке (как карточка дня) и мини-график последних 7 игр: видно рост. Ярче и «игровее», но больше новых элементов (график, хранение истории, а не только рекорда).</p>
+<div class="row">
+<figure><div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="content" style="padding-top:12px">
+    <div class="res">
+      <div class="rhero">
+        <span class="k">Верно или нет</span>
+        <span class="big">1 380</span>
+        <div class="row2"><span>Прошлый рекорд 1 240</span><span class="pill">★ Рекорд</span></div>
+        <div class="bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:90%"></i><i class="me" style="height:100%"></i></div>
+      </div>
+      <div class="card stats"><span><b>31</b>ответов</span><span><b>94%</b>точность</span><span><b>×5</b>серия</span></div>
+      <div class="card miss"><div class="mh"><i>☀︎</i>Вернутся в «Сегодня»: 2</div>
+        <ul><li>jabłko <small>— яблоко</small></li></ul></div>
+    </div>
+    <div class="bottom"><div class="btn">Ещё раз</div><div class="link">Другая игра</div></div>
+  </div>
+</div><figcaption><b>R2.</b> Нужно хранить историю результатов, а не только рекорд; график скрыт от VoiceOver (есть текст). Две жёлтые зоны (карточка и «Ещё раз») — нарушает правило одного главного действия, «Ещё раз» пришлось бы сделать inverse внутри карточки.</figcaption></figure>
+</div>
+</section>
+</main>
+<script>
+const b=document.getElementById('t');
+b.onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme!=='dark';d.dataset.theme=dark?'dark':'light';b.textContent=dark?'Светлая тема':'Тёмная тема'};
+</script>
+</body></html>

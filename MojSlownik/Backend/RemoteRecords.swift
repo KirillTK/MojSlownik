@@ -79,6 +79,9 @@ struct RemoteWordRecord: Decodable, Equatable, Sendable {
     let consecutiveSoftMisses: Int
     /// Absent on rows from before the `lapse_count` column; read as 0.
     var lapseCount: Int? = nil
+    /// Word-game quarter steps and their base tier; absent on rows from before the migration.
+    var gameTierQuarters: Int? = nil
+    var gameTierBase: Int? = nil
     /// FSRS memory; null until a device reviews the word after the FSRS migration.
     var fsrsState: Int? = nil
     var fsrsStability: Double? = nil
@@ -103,6 +106,8 @@ struct RemoteWordRecord: Decodable, Equatable, Sendable {
         case knowledgeTier = "knowledge_tier"
         case consecutiveSoftMisses = "consecutive_soft_misses"
         case lapseCount = "lapse_count"
+        case gameTierQuarters = "game_tier_quarters"
+        case gameTierBase = "game_tier_base"
         case fsrsState = "fsrs_state"
         case fsrsStability = "fsrs_stability"
         case fsrsDifficulty = "fsrs_difficulty"
@@ -190,6 +195,8 @@ struct ValidatedRemoteWord: Equatable, Sendable {
     let knowledgeTier: Int?
     let consecutiveSoftMisses: Int
     var lapseCount: Int = 0
+    var gameTierQuarters: Int = 0
+    var gameTierBase: Int? = nil
     /// The FSRS memory when the row carries a complete, valid block; nil = derive from SM-2.
     var fsrs: FSRSMemory? = nil
     var catalogEntryID: String? = nil
@@ -352,6 +359,8 @@ enum RemoteRecordValidator {
             throw RemoteRecordError.invalidCatalogEntry
         }
 
+        let gameTier = validGameTier(quarters: record.gameTierQuarters, base: record.gameTierBase)
+
         return ValidatedRemoteWord(
             id: record.id, workspaceID: record.workspaceID, term: term, translation: translation,
             enteredSide: enteredSide, category: category,
@@ -359,8 +368,16 @@ enum RemoteRecordValidator {
             easeFactor: record.easeFactor, intervalDays: record.intervalDays,
             repetitions: record.repetitions, dueDate: record.dueDate, lastReviewGrade: grade,
             knowledgeTier: record.knowledgeTier, consecutiveSoftMisses: record.consecutiveSoftMisses,
-            lapseCount: record.lapseCount ?? 0, fsrs: validFSRS(record, now: now),
-            catalogEntryID: record.catalogEntryID)
+            lapseCount: record.lapseCount ?? 0, gameTierQuarters: gameTier.0, gameTierBase: gameTier.1,
+            fsrs: validFSRS(record, now: now), catalogEntryID: record.catalogEntryID)
+    }
+
+    /// The word-game counter of a row. It never rejects a row: quarters in -3...3, a base in 0...3 (or nil)
+    /// and no quarters without a base; anything else gives the defaults `(0, nil)`, so corrupt server data
+    /// costs at most the fraction of a tier.
+    static func validGameTier(quarters: Int?, base: Int?) -> (Int, Int?) {
+        guard let quarters, (-3...3).contains(quarters), let base, (0...3).contains(base) else { return (0, nil) }
+        return (quarters, base)
     }
 
     /// The FSRS block of a word row, or nil when it is absent, incomplete or out of range (the row
@@ -563,6 +580,8 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
     let knowledgeTier: Int?
     let consecutiveSoftMisses: Int
     var lapseCount: Int = 0
+    var gameTierQuarters: Int = 0
+    var gameTierBase: Int? = nil
     var fsrsState: Int? = nil
     var fsrsStability: Double? = nil
     var fsrsDifficulty: Double? = nil
@@ -572,8 +591,8 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
 
     static let selectColumns = "id,user_id,workspace_id,term,translation,entered_side,category,created_at,"
         + "updated_at,deleted_at,ease_factor,interval_days,repetitions,due_date,last_review_grade,"
-        + "knowledge_tier,consecutive_soft_misses,lapse_count,fsrs_state,fsrs_stability,fsrs_difficulty,"
-        + "fsrs_learning_step,fsrs_last_review,catalog_entry_id"
+        + "knowledge_tier,consecutive_soft_misses,lapse_count,game_tier_quarters,game_tier_base,fsrs_state,"
+        + "fsrs_stability,fsrs_difficulty,fsrs_learning_step,fsrs_last_review,catalog_entry_id"
 
     enum CodingKeys: String, CodingKey {
         case id, term, translation, category, repetitions
@@ -589,6 +608,8 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
         case knowledgeTier = "knowledge_tier"
         case consecutiveSoftMisses = "consecutive_soft_misses"
         case lapseCount = "lapse_count"
+        case gameTierQuarters = "game_tier_quarters"
+        case gameTierBase = "game_tier_base"
         case fsrsState = "fsrs_state"
         case fsrsStability = "fsrs_stability"
         case fsrsDifficulty = "fsrs_difficulty"
@@ -616,6 +637,8 @@ struct RemoteWordUpsert: Encodable, Equatable, Sendable {
         try container.encode(knowledgeTier, forKey: .knowledgeTier)
         try container.encode(consecutiveSoftMisses, forKey: .consecutiveSoftMisses)
         try container.encode(lapseCount, forKey: .lapseCount)
+        try container.encode(gameTierQuarters, forKey: .gameTierQuarters)
+        try container.encode(gameTierBase, forKey: .gameTierBase)
         try container.encode(fsrsState, forKey: .fsrsState)
         try container.encode(fsrsStability, forKey: .fsrsStability)
         try container.encode(fsrsDifficulty, forKey: .fsrsDifficulty)

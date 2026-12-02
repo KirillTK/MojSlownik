@@ -113,4 +113,41 @@ final class AchievementLedgerTests: XCTestCase {
         XCTAssertEqual(ledger.longestStreakDays, 0)
         XCTAssertNil(ledger.lastStudyDay)
     }
+
+    func testGameFinishedCountsAGameAndExtendsTheStreakLikeAnAnswer() {
+        var ledger = AchievementLedger()
+        ledger.apply(.gameFinished, now: date(2026, 11, 16), calendar: calendar)
+        XCTAssertEqual(ledger.gamesPlayed, 1)
+        XCTAssertEqual(ledger.currentStreakDays, 1)
+        ledger.apply(.gameFinished, now: date(2026, 11, 16, 20), calendar: calendar)
+        XCTAssertEqual(ledger.gamesPlayed, 2)
+        XCTAssertEqual(ledger.currentStreakDays, 1, "the same day counts once")
+        ledger.apply(.gameFinished, now: date(2026, 11, 17), calendar: calendar)
+        XCTAssertEqual(ledger.currentStreakDays, 2)
+        ledger.apply(.gameFinished, now: date(2026, 11, 20), calendar: calendar)
+        XCTAssertEqual(ledger.currentStreakDays, 1, "a gap restarts the streak")
+        XCTAssertEqual(ledger.longestStreakDays, 2)
+        XCTAssertEqual(ledger.totalAnswers, 0)
+        XCTAssertEqual(ledger.correctAnswers, 0)
+        XCTAssertEqual(ledger.metrics[.gamesPlayed], 4)
+    }
+
+    func testGamesPlayedDecodesToZeroFromAnOldPayload() throws {
+        let ledger = try JSONDecoder().decode(AchievementLedger.self, from: Data(#"{"totalAnswers":3}"#.utf8))
+        XCTAssertEqual(ledger.gamesPlayed, 0)
+        let round = try JSONDecoder().decode(AchievementLedger.self,
+                                             from: JSONEncoder().encode({ var l = AchievementLedger(); l.apply(.gameFinished, now: .now, calendar: calendar); return l }()))
+        XCTAssertEqual(round.gamesPlayed, 1)
+    }
+
+    func testTheWarmUpAchievementUnlocksAtTheFirstGame() throws {
+        let definition = try XCTUnwrap(AchievementCatalog.definition(id: "practice.games.1"))
+        XCTAssertEqual(definition.points, 5)
+        XCTAssertEqual(definition.symbol, "gamecontroller")
+        XCTAssertEqual(AchievementEvaluator.newlyUnlocked(catalog: [definition], metrics: AchievementMetrics(),
+                                                          unlocked: []), [])
+        XCTAssertEqual(AchievementEvaluator.newlyUnlocked(catalog: [definition],
+                                                          metrics: AchievementMetrics([.gamesPlayed: 1]),
+                                                          unlocked: []), ["practice.games.1"])
+    }
 }

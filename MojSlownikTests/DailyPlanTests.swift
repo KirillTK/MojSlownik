@@ -228,4 +228,57 @@ final class DailyPlanTests: XCTestCase {
         XCTAssertEqual(DailyPlan.reviewBatch([newer, older], pendingIDs: [], limit: 9).map(\.polish),
                        ["older", "newer"])
     }
+
+    // MARK: Word games
+
+    @MainActor
+    func testLeadingGameMissesRules() throws {
+        let container = try ModelContainer(for: AppSchema.schema,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let words = (0..<14).map { Word(russian: "r\($0)", polish: "p\($0)", side: .term) }
+        words.forEach(container.mainContext.insert)
+        let batch = Array(words[0..<6])
+        let intros = [CatalogFixtures.entry("a"), CatalogFixtures.entry("b"), CatalogFixtures.entry("c")]
+
+        let untouched = DailyPlan.leadingGameMisses(missed: [], words: batch, intros: intros, kind: .plan)
+        XCTAssertEqual(untouched.words, batch)
+        XCTAssertEqual(untouched.intros.count, 3)
+        XCTAssertEqual(untouched.kind, .plan)
+
+        // Misses lead in their order; a missed word that is in the batch is not repeated.
+        let lead = DailyPlan.leadingGameMisses(missed: [words[3], words[10]], words: batch, intros: [], kind: .plan)
+        XCTAssertEqual(lead.words.map(\.persistentModelID),
+                       [words[3], words[10], words[0], words[1], words[2], words[4], words[5]].map(\.persistentModelID))
+
+        // Capped at the session size; intros fill only the remaining room.
+        let capped = DailyPlan.leadingGameMisses(missed: Array(words[6..<14]), words: batch, intros: intros, kind: .plan)
+        XCTAssertEqual(capped.words.count, 10)
+        XCTAssertEqual(capped.words.prefix(8).map(\.persistentModelID), words[6..<14].map(\.persistentModelID))
+        XCTAssertTrue(capped.intros.isEmpty)
+        let room = DailyPlan.leadingGameMisses(missed: [words[6]], words: Array(batch.prefix(3)), intros: intros,
+                                               kind: .plan)
+        XCTAssertEqual(room.words.count, 4)
+        XCTAssertEqual(room.intros.count, 3, "10 - 4 leaves room for all three")
+        let tight = DailyPlan.leadingGameMisses(missed: [words[6]], words: Array(batch.prefix(3)), intros: intros,
+                                                kind: .plan, limit: 5)
+        XCTAssertEqual(tight.intros.count, 1)
+
+        // Kind mapping: none becomes offPlan only when misses exist.
+        XCTAssertEqual(DailyPlan.leadingGameMisses(missed: [words[1]], words: [], intros: [], kind: .none).kind, .offPlan)
+        XCTAssertEqual(DailyPlan.leadingGameMisses(missed: [], words: [], intros: [], kind: .none).kind, .none)
+        for kind in [DailyPlan.BatchKind.plan, .offPlan, .extra] {
+            XCTAssertEqual(DailyPlan.leadingGameMisses(missed: [words[1]], words: batch, intros: [], kind: kind).kind, kind)
+        }
+    }
+
+    func testCreditedProgressCapsAtTheTotalAndReportsTheExcess() {
+        XCTAssertEqual(DailyPlan.creditedProgress(slotCompleted: 2, total: 10, gameCredits: 1).completed, 3)
+        XCTAssertEqual(DailyPlan.creditedProgress(slotCompleted: 2, total: 10, gameCredits: 1).beyondPlan, 0)
+        let capped = DailyPlan.creditedProgress(slotCompleted: 4, total: 5, gameCredits: 3)
+        XCTAssertEqual(capped.completed, 5)
+        XCTAssertEqual(capped.beyondPlan, 2)
+        let none = DailyPlan.creditedProgress(slotCompleted: 0, total: 0, gameCredits: 0)
+        XCTAssertEqual(none.completed, 0)
+        XCTAssertEqual(none.beyondPlan, 0)
+    }
 }

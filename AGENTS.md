@@ -41,6 +41,8 @@ English. Code, comments, file names and project instructions are English.
   do not rename or remove persisted properties without a migration.
 - Only Services/Practice/FSRSScheduler.swift imports FSRS (in tests only
   MojSlownikTests/FSRSSchedulerTests.swift); scheduling goes through SRSEngine.
+- Games never touch FSRS (no SRSEngine grade, no due/interval change); they write only the knowledge tier and
+  its synced quarter counter, through `DailyStudyStore.recordGameRound`.
 - Achievements: catalog/evaluator in Services/Achievements/Achievements.swift, state in
   Stores/AchievementStore.swift (see docs/architecture.md).
 - Filter due words in memory with words.filter(\.isDue), not SwiftData #Predicate.

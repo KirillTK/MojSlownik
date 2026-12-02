@@ -117,4 +117,14 @@ final class AppLogTests: XCTestCase {
         XCTAssertNotNil(LogEvent.studyPlanChanged.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
         XCTAssertEqual(LogKey.minutes.rawValue, "minutes")
     }
+
+    func testGameEventsAndKeysMatchTheServerContract() {
+        let events: [LogEvent] = [.gameStarted, .gameFinished, .gameAbandoned]
+        XCTAssertEqual(events.map(\.rawValue), ["game.started", "game.finished", "game.abandoned"])
+        for event in events {
+            XCTAssertNotNil(event.rawValue.range(of: LogEvent.serverPattern, options: .regularExpression))
+        }
+        XCTAssertEqual([LogKey.game, .green, .scoreBucket, .record, .missed].map(\.rawValue),
+                       ["game", "green", "score_bucket", "record", "missed"])
+    }
 }

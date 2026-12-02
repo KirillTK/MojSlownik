@@ -71,6 +71,23 @@
       },
       "comment" : "Both arguments are language names in the genitive"
     },
+    "%@ s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ с"
+          }
+        }
+      },
+      "comment" : "Seconds per pair; the argument is a formatted number"
+    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -331,6 +348,59 @@
         }
       },
       "comment" : "Daily load row title"
+    },
+    "%lld moves" : {
+      "comment" : "Memory score: number of moves",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld move"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld moves"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ход"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хода"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ходов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld хода"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld new" : {
       "localizations" : {
@@ -593,6 +663,59 @@
       },
       "comment" : "Today split capsule: reviews in today's plan"
     },
+    "%lld seconds" : {
+      "comment" : "Game timer VoiceOver value",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунда"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунды"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунд"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld секунды"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld topics" : {
       "comment" : "Topic count",
       "localizations" : {
@@ -752,6 +875,23 @@
         }
       }
     },
+    "%lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        }
+      },
+      "comment" : "Accuracy percent; ru has a narrow no-break space before the sign"
+    },
     "+%lld beyond the plan" : {
       "comment" : "Done screen Today card: words graded after the day's plan was already complete",
       "localizations" : {
@@ -785,6 +925,23 @@
           }
         }
       }
+    },
+    "+%lld to today’s plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld to today’s plan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld к плану дня"
+          }
+        }
+      },
+      "comment" : "Games: formatted value"
     },
     "10 words repeated correctly 3 times in a row" : {
       "localizations" : {
@@ -910,6 +1067,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аккаунт"
+          }
+        }
+      }
+    },
+    "Accuracy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accuracy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точность"
           }
         }
       }
@@ -1188,6 +1361,22 @@
         }
       }
     },
+    "Another game" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another game"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другая игра"
+          }
+        }
+      }
+    },
     "Answers" : {
       "localizations" : {
         "en" : {
@@ -1220,6 +1409,23 @@
         }
       },
       "comment" : "Accessibility value of the practice progress bar"
+    },
+    "At least %lld words needed · now %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %1$lld words needed · now %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно минимум %1$lld слов · сейчас %2$lld"
+          }
+        }
+      },
+      "comment" : "Games card status: the minimum word count (6) and the current count; no plural because the minimum is a constant and a plural key may have one argument"
     },
     "At least 4 words needed" : {
       "localizations" : {
@@ -1353,6 +1559,39 @@
         }
       }
     },
+    "Best multiplier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best multiplier"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучший множитель"
+          }
+        }
+      }
+    },
+    "Best: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекорд: %@"
+          }
+        }
+      },
+      "comment" : "VoiceOver value of a game card; the argument is the score text"
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -1400,6 +1639,23 @@
           }
         }
       }
+    },
+    "Card %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточка %lld"
+          }
+        }
+      },
+      "comment" : "Memory card VoiceOver label"
     },
     "Category" : {
       "localizations" : {
@@ -1477,6 +1733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите папку"
+          }
+        }
+      }
+    },
+    "Choose a game" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a game"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать игру"
           }
         }
       }
@@ -1671,6 +1943,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продолжить без аккаунта"
+          }
+        }
+      }
+    },
+    "Correct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верно"
           }
         }
       }
@@ -2041,6 +2329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить слово"
+          }
+        }
+      }
+    },
+    "Couldn’t save word progress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save word progress"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить прогресс слов"
           }
         }
       }
@@ -2482,6 +2786,22 @@
         }
       }
     },
+    "Face down" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face down"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыта"
+          }
+        }
+      }
+    },
     "Feats" : {
       "localizations" : {
         "en" : {
@@ -2546,6 +2866,22 @@
         }
       }
     },
+    "Finish your first word game" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish your first word game"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыграйте первую игру"
+          }
+        }
+      }
+    },
     "Finishing recognition…" : {
       "localizations" : {
         "en" : {
@@ -2578,6 +2914,22 @@
         }
       },
       "comment" : "Accessibility label of the spinner shown while the last undo banner is up"
+    },
+    "First result" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First result"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый результат"
+          }
+        }
+      }
     },
     "First word" : {
       "localizations" : {
@@ -2822,6 +3174,23 @@
         }
       }
     },
+    "For review: %lld" : {
+      "comment" : "Result screen: missed words that come back for review",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For review: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На повтор: %lld"
+          }
+        }
+      }
+    },
     "Forgotten at least %lld times" : {
       "localizations" : {
         "en" : {
@@ -2874,6 +3243,23 @@
         }
       },
       "comment" : "Hard-word rule"
+    },
+    "Found %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найдено %1$lld из %2$lld"
+          }
+        }
+      },
+      "comment" : "Memory progress: pairs found of all pairs"
     },
     "Free practice" : {
       "localizations" : {
@@ -2954,6 +3340,39 @@
           }
         }
       }
+    },
+    "Games" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Игры"
+          }
+        }
+      }
+    },
+    "Games need at least %lld words in your dictionary. Now: %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games need at least %1$lld words in your dictionary. Now: %2$lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для игр нужно минимум %1$lld слов в словаре. Сейчас: %2$lld."
+          }
+        }
+      },
+      "comment" : "Games empty state: minimum and current word count; no plural, see the games card status"
     },
     "Give 100 answers in practice" : {
       "localizations" : {
@@ -3246,6 +3665,38 @@
       },
       "comment" : "VoiceOver hint of the Learn set button"
     },
+    "Is the translation right? Answer faster and faster, a streak multiplies points" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is the translation right? Answer faster and faster, a streak multiplies points"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод правильный? Отвечайте всё быстрее, серия умножает очки"
+          }
+        }
+      }
+    },
+    "Is this the right translation?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is this the right translation?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это правильный перевод?"
+          }
+        }
+      }
+    },
     "I’m typing in" : {
       "localizations" : {
         "en" : {
@@ -3345,6 +3796,23 @@
         }
       }
     },
+    "Last result: %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last result: %1$@ · %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний результат: %1$@ · %2$@"
+          }
+        }
+      },
+      "comment" : "Games card status: the game title and its score text"
+    },
     "Learn" : {
       "localizations" : {
         "en" : {
@@ -3411,6 +3879,59 @@
         }
       },
       "comment" : "Set screen: primary button that starts the set session"
+    },
+    "Learned %lld words" : {
+      "comment" : "Result screen: words that turned green in this round",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Learned %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Learned %lld words"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Изучили %lld слово"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Изучили %lld слова"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Изучили %lld слов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Изучили %lld слова"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Learning" : {
       "localizations" : {
@@ -3640,6 +4161,38 @@
         }
       }
     },
+    "Match a word and its translation while the minute runs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match a word and its translation while the minute runs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соединяйте слово и перевод, пока идёт минута"
+          }
+        }
+      }
+    },
+    "Memory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память"
+          }
+        }
+      }
+    },
     "Merge" : {
       "localizations" : {
         "en" : {
@@ -3687,6 +4240,55 @@
           }
         }
       }
+    },
+    "Mistakes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistakes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибки"
+          }
+        }
+      }
+    },
+    "Moves" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ходы"
+          }
+        }
+      }
+    },
+    "Multiplier %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiplier %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Множитель %lld"
+          }
+        }
+      },
+      "comment" : "VoiceOver label of the multiplier pill"
     },
     "Nature" : {
       "localizations" : {
@@ -3753,6 +4355,22 @@
         }
       }
     },
+    "New record" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый рекорд"
+          }
+        }
+      }
+    },
     "New word" : {
       "localizations" : {
         "en" : {
@@ -3813,6 +4431,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дальше"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
           }
         }
       }
@@ -3929,6 +4563,22 @@
         }
       }
     },
+    "No word mistakes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No word mistakes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без ошибок в словах"
+          }
+        }
+      }
+    },
     "No words" : {
       "localizations" : {
         "en" : {
@@ -3945,6 +4595,22 @@
         }
       }
     },
+    "Not a pair" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a pair"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не пара"
+          }
+        }
+      }
+    },
     "Not bad, keep practicing" : {
       "localizations" : {
         "en" : {
@@ -3957,6 +4623,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неплохо, продолжайте тренироваться"
+          }
+        }
+      }
+    },
+    "Not enough different words for this game yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough different words for this game yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока мало разных слов для этой игры"
+          }
+        }
+      }
+    },
+    "Not enough words for games yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough words for games yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока мало слов для игр"
+          }
+        }
+      }
+    },
+    "Not played yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not played yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не играли"
           }
         }
       }
@@ -4043,6 +4757,22 @@
       },
       "comment" : "Dictionary empty state action: selects the Today tab"
     },
+    "Open sets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open sets"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть наборы"
+          }
+        }
+      }
+    },
     "Open the set" : {
       "localizations" : {
         "en" : {
@@ -4059,6 +4789,22 @@
         }
       },
       "comment" : "VoiceOver hint of a set row or tile"
+    },
+    "Opens the list of games" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the list of games"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает список игр"
+          }
+        }
+      }
     },
     "Organizer" : {
       "localizations" : {
@@ -4125,6 +4871,55 @@
       },
       "comment" : "Today section header above the practice modes"
     },
+    "Pair found" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair found"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пара найдена"
+          }
+        }
+      }
+    },
+    "Pairs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pairs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пары"
+          }
+        }
+      }
+    },
+    "Pairs: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pairs: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пар: %lld"
+          }
+        }
+      },
+      "comment" : "Timed pairs: matched pairs so far"
+    },
     "People" : {
       "localizations" : {
         "en" : {
@@ -4153,6 +4948,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В день"
+          }
+        }
+      }
+    },
+    "Per pair" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per pair"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На пару"
           }
         }
       }
@@ -4205,6 +5016,22 @@
         }
       },
       "comment" : "Kicker of the Today day card"
+    },
+    "Play again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё раз"
+          }
+        }
+      }
     },
     "Point the camera at text" : {
       "localizations" : {
@@ -4383,6 +5210,23 @@
         }
       }
     },
+    "Previous best %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous best %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлый рекорд %@"
+          }
+        }
+      },
+      "comment" : "Result screen; the argument is the score text"
+    },
     "Progress" : {
       "localizations" : {
         "en" : {
@@ -4510,6 +5354,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Распознаём текст на кадре…"
+          }
+        }
+      }
+    },
+    "Record" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекорд"
           }
         }
       }
@@ -4806,6 +5666,22 @@
       },
       "comment" : "VoiceOver hint of the Review set button"
     },
+    "Round over" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round over"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раунд окончен"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "en" : {
@@ -4933,6 +5809,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эрудит"
+          }
+        }
+      }
+    },
+    "Score" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счёт"
           }
         }
       }
@@ -5397,6 +6289,23 @@
         }
       }
     },
+    "Streak %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серия %lld"
+          }
+        }
+      },
+      "comment" : "True or false streak"
+    },
     "Streak: %lld days" : {
       "localizations" : {
         "en" : {
@@ -5483,6 +6392,22 @@
         }
       },
       "comment" : "VoiceOver label of the Account study-plan header"
+    },
+    "Swipe ← no · → yes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe ← no · → yes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свайп ← нет · → да"
+          }
+        }
+      }
     },
     "Sync" : {
       "localizations" : {
@@ -5641,6 +6566,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите, чтобы изменить выбор блока"
+          }
+        }
+      }
+    },
+    "Test your speed on your own words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test your speed on your own words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте скорость на своих словах"
           }
         }
       }
@@ -5886,6 +6827,22 @@
         }
       }
     },
+    "Three one-minute games on your words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three one-minute games on your words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три игры по минуте на ваших словах"
+          }
+        }
+      }
+    },
     "Time & numbers" : {
       "localizations" : {
         "en" : {
@@ -5898,6 +6855,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время и числа"
+          }
+        }
+      }
+    },
+    "Time left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось времени"
+          }
+        }
+      }
+    },
+    "Timed pairs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timed pairs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пары на время"
           }
         }
       }
@@ -6131,6 +7120,22 @@
       },
       "comment" : "Section header: flag and endonym of the translation language"
     },
+    "Translations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переводы"
+          }
+        }
+      }
+    },
     "Travel" : {
       "localizations" : {
         "en" : {
@@ -6147,6 +7152,22 @@
         }
       }
     },
+    "True or false" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "True or false"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верно или нет"
+          }
+        }
+      }
+    },
     "Try again" : {
       "localizations" : {
         "en" : {
@@ -6159,6 +7180,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ещё раз"
+          }
+        }
+      }
+    },
+    "Turn cards over and find the pairs. No timer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn cards over and find the pairs. No timer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте карточки и найдите пары. Без таймера"
           }
         }
       }
@@ -6261,6 +7298,55 @@
         }
       }
     },
+    "Warm-up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разминка"
+          }
+        }
+      }
+    },
+    "Warm-up · 1 minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up · 1 minute"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разминка · 1 минута"
+          }
+        }
+      }
+    },
+    "Warm-up: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разминка: %@"
+          }
+        }
+      },
+      "comment" : "Games card VoiceOver label; the argument is the game titles as a localized list"
+    },
     "We’ll start new words with them. The rest come after." : {
       "localizations" : {
         "en" : {
@@ -6357,6 +7443,22 @@
         }
       },
       "comment" : "Accessibility label of the category menu: the word, then the topic name"
+    },
+    "Words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Words"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слова"
+          }
+        }
+      }
     },
     "Words and folders from this iPhone will go to the account, and the account’s words will appear on this iPhone. Nothing is deleted." : {
       "localizations" : {
@@ -6472,6 +7574,22 @@
         }
       }
     },
+    "Wrong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверно"
+          }
+        }
+      }
+    },
     "Wrong answer" : {
       "localizations" : {
         "en" : {
@@ -6484,6 +7602,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неверный ответ"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да"
           }
         }
       }
@@ -6619,6 +7753,23 @@
           }
         }
       }
+    },
+    "and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "и ещё %lld"
+          }
+        }
+      },
+      "comment" : "Games: formatted value"
     },
     "best streak %lld days" : {
       "localizations" : {
@@ -8101,6 +9252,23 @@
         }
       },
       "comment" : "Sync time; the argument is a time such as 12:14"
+    },
+    "×%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        }
+      },
+      "comment" : "Multiplier pill and best-multiplier stat"
     },
     "Świetnie! Perfect!" : {
       "localizations" : {

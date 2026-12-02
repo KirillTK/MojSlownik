@@ -38,6 +38,7 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 | Translation | `Services/Translation/TranslationService.swift`: `Translator` facade; implementations in `AppleTranslator.swift`, `GoogleWebTranslator.swift`, `MyMemoryTranslator.swift`. `Services/Language/Language.swift` is the central descriptor table (10 languages a stored workspace may use: names, speech/OCR/provider codes, Apple identifier, script, case rule; the wizard offers only `studyOrder` pl/en/de and `translationOrder` ru/uk/en, plus the languages of soft-deleted pairs so they can be restored) and `LanguagePair`; `TranslationAlternatives.swift` parses, filters and merges extra translation candidates. |
 | Camera and results | `Views/Dictionary/ScannerView.swift`: permission, VisionKit live line tap, transient frame capture/freeze, full-screen still-image OCR, tappable OCR text blocks with multi-select, and translation of all recognized text; compact bilingual quick-add cards and an explicit correction menu opening nested `AddWordView`. Captured images stay in memory only and can be retaken. `Services/Scanning/ScannedTextTokenizer.swift` recognizes text in the captured image, maps Vision bounds through aspect-fill, and groups/orders recognized items into stable blocks. |
 | Practice | `Views/Today/TodayView.swift` (the Today tab): day card with the reviews/new split, camera card, Progress card, mode list (flashcards, quiz, adaptive listening; Listening feedback shows `term — translation`) and the Achievements row; the session screens stay in `Views/Practice/`; `Services/Practice/KnowledgeProgressService.swift`: shared per-word confidence and typed-answer scoring; `Views/Practice/ListeningPracticeView.swift`/`Services/Practice/ListeningQuestion.swift`: audio recognition choices, translation input and audio dictation selected by confidence; `Stores/DailyStudyStore.swift`: atomic word-confidence and local daily activity updates; `Services/Practice/DailyPlan.swift`: the daily new-word goal rules (pure); `Services/Practice/SRSEngine.swift`: FSRS card scheduling (through `FSRSScheduler`) and last card grade; `Services/Practice/GuidedSession.swift` + `Views/Practice/TodaySessionView.swift`: the guided Today session; `Services/Practice/QuizQuestion.swift`: quiz question generation; `Services/Practice/FSRSMigration.swift`: one-time SM-2 to FSRS conversion; `Models/ReviewLogEntry.swift`: the append-only review log. |
+| Games | `Services/Games/` (pure: `GameKind` registry, `GamePool`, `GameDeck`, the three round engines, `GameResult`, `GameRecords`, `GameClock`), `Stores/GameStore.swift` (records, config, finished-round hand-off, log), `Stores/GameRoundSession.swift` (one running round), `Views/Games/` (Today card, picker, `GameScreen` host, `GameRoundView`, the three game views, the result). See Games below. |
 | Achievements | `Services/Achievements/Achievements.swift`: metrics, definitions, catalog and pure evaluator; `Services/Achievements/AchievementLedger.swift`: lifetime practice counters and events; `Stores/AchievementStore.swift`: unlocks, banner queue (`recordNextUnlocksSilently` skips banners for unlocks caused by just-pulled vocabulary); `Views/Practice/AchievementsView.swift` plus `Views/Components/Achievement*.swift`. |
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
@@ -193,6 +194,47 @@ ten random scoped words remains available when none are due or pending.
 Session progress counts answers (including retry attempts); the completion screen
 separately reports unique words and total answers.
 
+### Daily progress and word games
+
+- `DailyActivity.gameMissedIDs` (optional, day-scoped) lists the words missed in a game today, in miss order.
+  `nextBatch` leads with them (`DailyPlan.leadingGameMisses`, at most 10 words, `.none` becomes `.offPlan`); it is a
+  separate list on purpose (not `pendingIDs`: that would change completion and slots). In the whole-workspace scope
+  every miss leads, in a folder scope only that folder's misses (the rest lead once the filter is cleared). A
+  plan-affecting answer (flashcards, quiz, listening) takes the word off the list; reinforcement does not.
+- `DailyActivity.gameMasteredIDs` (optional, day-scoped) is the live green credit: words that reached knowledge tier 3
+  through a game today. `dayStatus` adds the credits not already counted by a slot to the slot progress, capped at M
+  (`DailyPlan.creditedProgress`); the excess is `DayStatus.gameBeyondPlan`. The credit is sticky until midnight (losing
+  tier 3, turning pending or free practice does not remove it; a word is never counted by both a slot and a credit).
+  A credited, non-pending word is skipped by today's batches but keeps its FSRS due date.
+
+### Games
+
+- **Registry:** `GameKind` (`trueFalse`, `timedPairs`, `memory`) carries title, symbol, score order, default config and
+  `makeRound`, which checks `GamePool.isPlayable(for:)` first and returns a typed `GameSetupError`.
+- **Pool and deck:** `GamePool` is targets (prompts, misses, correct ids) plus filler (distractors and refills only),
+  deduped on normalized term/translation; every correctness, distractor and board check compares meaning sets
+  (`GameMeaning`, split on `,` and `;`). `GameDeck` draws targets first, avoids repeats and meaning conflicts, and gives
+  non-consuming distractors. The workspace game's pool is the whole active workspace (minimum 6 words).
+- **Engines:** `TrueFalseRound`, `TimedPairsRound` and `MemoryRound` are value types; every time is passed in. All timers
+  read an injected `GameClock` (`SystemGameClock`, `FrozenGameClock`, `ManualGameClock`); view-side feedback delays are
+  cancellable tasks and never use it. `GameRoundSession` (per round, `@Observable`) forwards intents, runs a 100 ms
+  tick with a `tick(at:)` seam and reports the end exactly once; `GameRoundView` is host-agnostic (pool, config, clock in;
+  `GameResult` or `GameAbandon` out).
+- **Records:** `GameRecordBook` (UserDefaults `games.records.v1`, version 1) keeps the best and the last 7 results per
+  workspace and game; a closed round records nothing.
+- **Hybrid rule with FSRS:** a game never grades a card, never calls `SRSEngine` and never changes `dueDate`, stability,
+  interval or lapses. `DailyStudyStore.recordGameRound` is the only write: one net quarter step per word per round
+  (wrong or timeout wins), the miss list and the green credit, one change signal per round, full rollback on a failed save.
+  Memory gives no misses and no knowledge change.
+- **Knowledge steps:** each net step is ±0.25 tier (`KnowledgeProgressService.applyGameStep`, bounded 0…3, a step past
+  a bound is dropped). The accumulator is `Word.gameTierQuarters` with `gameTierBase`; any full tier change (quiz,
+  flashcard grade, game, sync pull) resets it, and a base that no longer matches the tier reads as stale (0), which also
+  neutralizes older clients that change the tier without the counter. A changed tier or counter bumps `updatedAt` once.
+  Both fields sync with the word (last-write-wins).
+- **"Green" in games** means knowledge tier 3 (the ring), not the Progress card's «выучено» (interval ≥ 21 days).
+- **Future hooks:** `GamePool.make(targets:filler:)` for a guided stage or weak-word decks, `GameConfig.startLevel` for
+  workouts, `recordGameRound` for any host. A finished game counts as a study day for the streak.
+
 ### Word catalog
 
 - **Format.** `Resources/Catalog/catalog-concepts.json` (concept id, level, topic = `WordCategory`, part of
@@ -251,7 +293,7 @@ Data flows one way: sources -> `AchievementMetrics` -> `AchievementEvaluator` ->
 `AchievementStore` (unlocks) -> UI. Metrics are named integers (`AchievementMetric`).
 Derived metrics (`AchievementMetrics.vocabulary`) are recomputed from Word/WordFolder
 records and are retroactive; recorded metrics come from `AchievementLedger`
-(lifetime answers, listening, perfect quizzes, streaks), updated by
+(lifetime answers, listening, perfect quizzes, finished games, streaks; a finished game extends the streak like an answer), updated by
 `AchievementStore.record` after each accepted flashcard, quiz or listening answer.
 Both persist nothing but `achievements.v1` in UserDefaults (unlock dates, ledger,
 `didInitialSync`). Unlocks are permanent: falling metrics or deleted words never
@@ -318,6 +360,9 @@ existing duplicate behaviour and is accepted; neither word is deleted.
 
 `public.words.lapse_count` (migration `20261122120000_words_lapse_count.sql`, defaulted, CHECK >= 0)
 syncs `Word.lapseCount`.
+`public.words.game_tier_quarters` / `game_tier_base` (migration `20261202120000_words_game_tier.sql`, defaulted, CHECK ranges) sync the word-game
+accumulator with the word (last-write-wins). `RemoteRecordValidator.validGameTier` never rejects a row: an out-of-range or inconsistent
+counter becomes the defaults `(0, nil)`; push sends the validated values, pull sets tier and counter from the same row.
 
 `public.words.fsrs_state/stability/difficulty/learning_step/last_review` (migration
 `20261123100000_words_fsrs_state.sql`, nullable or defaulted, range CHECKs) sync the FSRS memory
@@ -547,7 +592,7 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
   (`@Query` is stored as `stored…` plus a filtered computed property); no `#Predicate`.
   A write sets `updatedAt` only when a persisted field changed; `DailyStudyStore.review`
   and `recordPracticeAnswer` bump it unconditionally. Legacy `updatedAt == nil` reads as
-  `createdAt` (`lastModifiedAt`). `achievements.v1` and `dailyStudyActivity.v1` formats are
+  `createdAt` (`lastModifiedAt`). `achievements.v1`, `dailyStudyActivity.v1` (with the optional `gameMissedIDs`/`gameMasteredIDs`) and `games.records.v1` (`GameRecordBook`, version 1) formats are
   owned by `ProgressRepositories.swift` and must stay byte-compatible.
 - Due words and search results are filtered in memory after `@Query`. Flashcards
   use all due words, or up to 10 random words if none are due. Again sets `dueDate`
@@ -660,7 +705,7 @@ fixtures or add new ones (with unit tests in `UITestSupportTests`) and never see
 through UI steps. Typed E2E input must be ASCII; Cyrillic sources arrive via
 `UITEST_PREFILL`. Run with the `MojSlownikE2E` scheme (parallel classes on simulator
 clones). `UITEST_CATALOG` (`none`, the default, or `sample`: seven pl ← ru concepts decoded by the real loader) selects the catalog;
-`UITEST_UNDO_SECONDS` sets the undo window; the `catalogStart` fixture is day 1 with goal 5. Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
+`UITEST_UNDO_SECONDS` sets the undo window; `UITEST_GAMES=quick` freezes the game clock, keeps the pool order and shortens rounds (the `wordGames` fixture: 8 words, goal 5, ryba the one due review one counted answer from green); the `catalogStart` fixture is day 1 with goal 5. Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
 
 CI (`.github/workflows/ci.yml`, PRs to `main`, pushes to `main`, manual dispatch):
 `Change scope`, `Build & unit tests`, `E2E build`, E2E shards and `Branch freshness`

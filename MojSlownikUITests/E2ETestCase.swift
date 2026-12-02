@@ -6,7 +6,7 @@ import XCTest
 class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestFixture` (names are pinned by a unit test).
     enum Fixture: String {
-        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog, todayBatches, folderPlanDone, offPlanDue
+        case empty, basicVocabulary, dueForReview, foldersOrdered, freshInstall, multiWorkspace, sameScriptWorkspace, syncedVocabulary, studyProgress, dailyPlan, catalogStart, catalogSets, guidedSession, guidedCatalog, todayBatches, folderPlanDone, offPlanDue, wordGames
     }
 
     /// Mirrors the app-side `UITestAuthState` (a network-free auth backend).
@@ -22,6 +22,11 @@ class E2ETestCase: XCTestCase {
     /// Mirrors the app-side `UITestCatalog` (the bundled word catalog source; default none).
     enum CatalogState: String {
         case none, sample
+    }
+
+    /// Mirrors the app-side `UITestGames`: `quick` freezes the game clock, keeps the pool order and shortens rounds.
+    enum GamesMode: String {
+        case quick
     }
 
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
@@ -75,7 +80,7 @@ class E2ETestCase: XCTestCase {
     func launch(_ fixture: Fixture, prefill: String? = nil, auth: AuthState? = nil,
                 sync: SyncState? = nil, quickAction: String? = nil,
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
-                contentSize: ContentSize? = nil) -> XCUIApplication {
+                contentSize: ContentSize? = nil, games: GamesMode? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -96,6 +101,9 @@ class E2ETestCase: XCTestCase {
         }
         if let catalog {
             app.launchEnvironment["UITEST_CATALOG"] = catalog.rawValue
+        }
+        if let games {
+            app.launchEnvironment["UITEST_GAMES"] = games.rawValue
         }
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)

@@ -12,8 +12,8 @@ final class AchievementEvaluatorTests: XCTestCase {
         let all = AchievementCatalog.all
         let ids = all.map(\.id)
         XCTAssertEqual(Set(ids).count, ids.count)
-        XCTAssertEqual(all.count, 15)
-        XCTAssertEqual(all.reduce(0) { $0 + $1.points }, 240)
+        XCTAssertEqual(all.count, 16)
+        XCTAssertEqual(all.reduce(0) { $0 + $1.points }, 245)
         for item in all {
             XCTAssertGreaterThan(item.points, 0)
             XCTAssertFalse(item.category.title.isEmpty)

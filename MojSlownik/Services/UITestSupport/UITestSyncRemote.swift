@@ -264,6 +264,7 @@ final class InMemorySyncRemote: SyncRemote {
                 easeFactor: row.easeFactor, intervalDays: row.intervalDays, repetitions: row.repetitions,
                 dueDate: row.dueDate, lastReviewGrade: row.lastReviewGrade, knowledgeTier: row.knowledgeTier,
                 consecutiveSoftMisses: row.consecutiveSoftMisses, lapseCount: row.lapseCount,
+                gameTierQuarters: row.gameTierQuarters, gameTierBase: row.gameTierBase,
                 fsrsState: row.fsrsState, fsrsStability: row.fsrsStability,
                 fsrsDifficulty: row.fsrsDifficulty, fsrsLearningStep: row.fsrsLearningStep,
                 fsrsLastReview: row.fsrsLastReview, catalogEntryID: row.catalogEntryID), at: at)
@@ -351,7 +352,8 @@ extension RemoteWordRecord {
             deletedAt: deletedAt ?? self.deletedAt, easeFactor: easeFactor, intervalDays: intervalDays,
             repetitions: repetitions, dueDate: dueDate, lastReviewGrade: lastReviewGrade,
             knowledgeTier: knowledgeTier, consecutiveSoftMisses: consecutiveSoftMisses,
-            lapseCount: lapseCount, fsrsState: fsrsState, fsrsStability: fsrsStability,
+            lapseCount: lapseCount, gameTierQuarters: gameTierQuarters, gameTierBase: gameTierBase,
+            fsrsState: fsrsState, fsrsStability: fsrsStability,
             fsrsDifficulty: fsrsDifficulty, fsrsLearningStep: fsrsLearningStep, fsrsLastReview: fsrsLastReview,
             catalogEntryID: catalogEntryID)
     }

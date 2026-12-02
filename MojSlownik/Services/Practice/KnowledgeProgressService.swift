@@ -10,6 +10,8 @@ enum KnowledgeProgressService {
     static let maximumTier = 3
     static let softMatchThreshold = 0.7
     static let softMissesBeforeDrop = 2
+    /// Word games move the tier in quarters: this many same-direction steps make one tier.
+    static let gameStepsPerTier = 4
 
     struct Assessment: Equatable {
         let isCorrect: Bool
@@ -27,10 +29,44 @@ enum KnowledgeProgressService {
         return word.easeFactor > 2.5 ? 3 : 2
     }
 
+    /// One word-game quarter step (-1 or +1; other values are clamped). The quarters accumulate in
+    /// `gameTierQuarters` on top of `gameTierBase`; a base that no longer matches the tier is stale
+    /// and restarts from 0. A step past a bound is dropped. Four quarters in one direction change the
+    /// tier by one and reset the accumulator. Never touches the schedule.
+    @discardableResult
+    static func applyGameStep(_ quarters: Int, to word: Word) -> (tier: Int, tierChanged: Bool) {
+        let step = min(max(quarters, -1), 1)
+        let current = tier(for: word)
+        if word.gameTierBase != current {
+            word.gameTierQuarters = 0
+            word.gameTierBase = current
+        }
+        guard step != 0, !(step > 0 && current == maximumTier), !(step < 0 && current == minimumTier) else {
+            return (current, false)
+        }
+        word.gameTierQuarters += step
+        if abs(word.gameTierQuarters) >= gameStepsPerTier {
+            let newTier = bounded(current + step)
+            word.knowledgeTier = newTier
+            word.gameTierQuarters = 0
+            word.gameTierBase = newTier
+            word.consecutiveSoftMisses = 0
+            return (newTier, newTier != current)
+        }
+        if word.knowledgeTier == nil { word.knowledgeTier = current }
+        return (current, false)
+    }
+
     @discardableResult
     static func apply(_ answer: KnowledgeAnswer, to word: Word) -> Assessment {
         let previousTier = tier(for: word)
         word.knowledgeTier = previousTier
+        defer {
+            if tier(for: word) != previousTier {
+                word.gameTierQuarters = 0
+                word.gameTierBase = nil
+            }
+        }
 
         switch answer {
         case .choice(let isCorrect):
@@ -76,8 +112,13 @@ enum KnowledgeProgressService {
     }
 
     static func setTier(from grade: ReviewGrade, on word: Word) {
+        let previousTier = tier(for: word)
         word.knowledgeTier = tier(for: grade)
         word.consecutiveSoftMisses = 0
+        if tier(for: grade) != previousTier {
+            word.gameTierQuarters = 0
+            word.gameTierBase = nil
+        }
     }
 
     private static func tier(for grade: ReviewGrade) -> Int {

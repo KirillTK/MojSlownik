@@ -110,6 +110,7 @@ private enum RootTab: Hashable {
         .environment(resources.catalog)
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
+        .environment(resources.games)
         .environment(resources.auth)
         .environment(resources.sync)
         .environment(QuickActionStore())

@@ -397,6 +397,9 @@ final class SwiftDataSyncStore {
         word.knowledgeTier = remote.knowledgeTier
         word.consecutiveSoftMisses = remote.consecutiveSoftMisses
         word.lapseCount = remote.lapseCount
+        // Tier and counter come from the same validated row, so they are consistent.
+        word.gameTierQuarters = remote.gameTierQuarters
+        word.gameTierBase = remote.gameTierBase
         // Clamp corrupt or foreign schedules like the launch normalizer. Callers mark the row
         // synced right after, so the clamp never makes it dirty.
         if let fixed = ScheduleNormalizer.normalized(SRSState(word: word), uuid: word.uuid, now: now) {
@@ -578,6 +581,8 @@ final class SwiftDataSyncStore {
             let ease = word.easeFactor.isFinite ? word.easeFactor : 2.5
             let interval = word.intervalDays.isFinite ? word.intervalDays : 0
             let tierRange = KnowledgeProgressService.minimumTier...KnowledgeProgressService.maximumTier
+            let gameTier = RemoteRecordValidator.validGameTier(quarters: word.gameTierQuarters,
+                                                               base: word.gameTierBase)
             let memory = FSRSMigration.effective(SRSState(word: word), now: now)
             // An unknown side code pushes `term`.
             let side = languages[word.effectiveWorkspaceID].map { word.enteredSide(in: $0) } ?? .term
@@ -594,6 +599,7 @@ final class SwiftDataSyncStore {
                 knowledgeTier: word.knowledgeTier.flatMap { tierRange.contains($0) ? $0 : nil },
                 consecutiveSoftMisses: max(0, word.consecutiveSoftMisses),
                 lapseCount: max(0, word.lapseCount),
+                gameTierQuarters: gameTier.0, gameTierBase: gameTier.1,
                 fsrsState: memory.state, fsrsStability: memory.stability, fsrsDifficulty: memory.difficulty,
                 fsrsLearningStep: memory.learningStep, fsrsLastReview: memory.lastReviewedAt,
                 catalogEntryID: word.catalogEntryID)
@@ -609,6 +615,7 @@ final class SwiftDataSyncStore {
                         intervalDays: valid.intervalDays, repetitions: valid.repetitions, dueDate: valid.dueDate,
                         lastReviewGrade: valid.lastReviewGrade?.rawValue, knowledgeTier: valid.knowledgeTier,
                         consecutiveSoftMisses: valid.consecutiveSoftMisses, lapseCount: valid.lapseCount,
+                        gameTierQuarters: valid.gameTierQuarters, gameTierBase: valid.gameTierBase,
                         fsrsState: record.fsrsState, fsrsStability: record.fsrsStability,
                         fsrsDifficulty: record.fsrsDifficulty, fsrsLearningStep: record.fsrsLearningStep ?? 0,
                         fsrsLastReview: record.fsrsLastReview, catalogEntryID: valid.catalogEntryID)))

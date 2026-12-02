@@ -10,6 +10,7 @@ struct TodayView: View {
     @Environment(AchievementStore.self) private var achievements
     @Environment(FolderLibraryStore.self) private var folders
     @Environment(CatalogStore.self) private var catalog
+    @Environment(GameStore.self) private var games
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,10 +35,8 @@ struct TodayView: View {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
                 let now = max(timeline.date, refreshDate)
                 // The hero is always the whole workspace's plan; a folder only narrows the session.
-                let status = dailyStudy.dayStatus(
-                    goalMinutes: workspaces.active?.goalMinutes, workspaceID: workspaces.activeID,
-                    workspaceWords: allWords, includesCatalog: workspaces.active != nil,
-                    catalogEntries: catalogEntries, now: now)
+                let status = dailyStudy.dayStatus(workspaces: workspaces, catalog: catalog,
+                                                  storedWords: storedAllWords, now: now)
                 let scopePlan = DailyStudyStore.scopePlan(status.plan, includesCatalog: selectedFolderID == nil)
                 let batch = dailyStudy.batchKind(scopeWords: words, workspaceWords: allWords, scopePlan: scopePlan,
                                                  slots: status.slots, includesCatalog: selectedFolderID == nil,
@@ -75,6 +74,7 @@ struct TodayView: View {
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
                                            identifier: "todayCameraCard") { openScanner() }
                             if !allWords.isEmpty {
+                                gamesCard
                                 if !words.isEmpty {
                                     StudyProgressCard(breakdown: breakdown, forecast: forecast,
                                                       hardWordCount: hardWordCount, folderID: selectedFolderID)
@@ -91,6 +91,7 @@ struct TodayView: View {
             }
             .floatingActionButtons(.today, onScan: openScanner, onAdd: { showAddSheet = true })
             .catalogDestinations()
+            .gameDestinations()
             .background(Color.appBackground)
             // The ScrollView sits inside a TimelineView, so the classic tab bar does not track it and
             // would stay transparent over the content; keep the system bar material visible.
@@ -127,6 +128,13 @@ struct TodayView: View {
         refreshDate = .now
         dailyStudy.refresh(now: refreshDate)
         ensureDayPlan()
+    }
+
+    /// The warm-up card: the pool is always the whole workspace, whatever folder is selected.
+    private var gamesCard: some View {
+        let status = GamesEntryStatus.make(pool: games.pool(for: allWords),
+                                           lastResult: workspaces.activeID.flatMap { games.lastResult(workspaceID: $0) })
+        return GamesEntryCard(status: status) { path.append(GameRoute.picker) }
     }
 
     private func catalogEntries(limit: Int) -> [CatalogEntry] {
@@ -606,4 +614,5 @@ private struct ModeRow: View {
         .environment(resources.catalog)
         .environment(resources.dailyStudy)
         .environment(resources.achievements)
+        .environment(resources.games)
 }

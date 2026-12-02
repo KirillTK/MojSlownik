@@ -109,6 +109,29 @@ enum DailyPlan {
         return Array((pending + others).prefix(max(0, limit)))
     }
 
+    /// Today's game misses lead the next batch (miss order, at most `limit`), then the batch words that are
+    /// not among them; intros fill the remaining room. `.none` becomes `.offPlan` when misses exist (there
+    /// is something to continue); other kinds are kept. Empty `missed` returns the input unchanged.
+    static func leadingGameMisses(missed: [Word], words: [Word], intros: [CatalogEntry], kind: BatchKind,
+                                  limit: Int = sessionSize) -> (kind: BatchKind, words: [Word], intros: [CatalogEntry]) {
+        guard !missed.isEmpty else { return (kind, words, intros) }
+        let limit = max(0, limit)
+        let lead = Array(missed.prefix(limit))
+        // Array.contains on purpose: persistent IDs are not hashed here (see docs/architecture.md).
+        let leadIDs = lead.map(\.persistentModelID)
+        let rest = words.filter { !leadIDs.contains($0.persistentModelID) }
+        let merged = Array((lead + rest).prefix(limit))
+        let room = max(0, limit - merged.count)
+        return (kind == .none ? .offPlan : kind, merged, Array(intros.prefix(room)))
+    }
+
+    /// Slot progress plus today's green game credits: completed is capped at `total`, the excess is
+    /// beyond the plan.
+    static func creditedProgress(slotCompleted: Int, total: Int, gameCredits: Int) -> (completed: Int, beyondPlan: Int) {
+        let sum = max(0, slotCompleted) + max(0, gameCredits)
+        return (min(max(0, total), sum), max(0, sum - max(0, total)))
+    }
+
     static func isNew(_ word: Word) -> Bool {
         StudyProgress.stage(of: word) == .new
     }
