@@ -7,12 +7,10 @@ final class GameRoundSessionTests: XCTestCase {
 
     private var finished: [GameResult] = []
 
-    private func session(_ kind: GameKind, pool: GamePool? = nil, limit: Int? = nil, window: Bool = false,
-                         clock: ManualGameClock = ManualGameClock()) -> GameRoundSession {
+    private func session(_ kind: GameKind, pool: GamePool? = nil, limit: Int? = nil, clock: ManualGameClock = ManualGameClock()) -> GameRoundSession {
         var config = kind.defaultConfig
         config.order = .stable
         config.answerLimit = limit
-        config.answerWindowEnabled = window
         return GameRoundSession(kind: kind, pool: pool ?? S.pool(8), config: config, clock: clock) { [unowned self] in
             finished.append($0)
         }
@@ -100,17 +98,16 @@ final class GameRoundSessionTests: XCTestCase {
         XCTAssertNil(session.remainingSeconds)
     }
 
-    func testFeedbackCountTracksAnswersTimeoutsMatchesAndMismatches() {
-        let tf = session(.trueFalse, window: true)
+    func testFeedbackCountTracksAnswersMatchesAndMismatches() {
+        let tf = session(.trueFalse)
         tf.answer(true)
         XCTAssertEqual(tf.feedbackCount, 1)
         XCTAssertEqual(tf.feedback, .correct(points: 10))
         tf.answer(true)
         XCTAssertEqual(tf.feedbackCount, 2)
         XCTAssertEqual(tf.feedback, .wrong)
-        tf.tick(at: 5)
-        XCTAssertEqual(tf.feedbackCount, 3)
-        XCTAssertEqual(tf.feedback, .timeout)
+        tf.tick(at: 30)
+        XCTAssertEqual(tf.feedbackCount, 2, "a tick gives no feedback: prompts never expire")
 
         let pairs = session(.timedPairs)
         pairs.select(.term, slot: 0)
@@ -135,13 +132,6 @@ final class GameRoundSessionTests: XCTestCase {
         memory.flip(1)
         XCTAssertEqual(memory.feedbackCount, 1)
         memory.hideMismatch()
-    }
-
-    func testTickDrivenTimeoutCountsFeedbackOnce() {
-        let session = session(.trueFalse, window: true)
-        session.tick(at: 4)
-        session.tick(at: 4.05)
-        XCTAssertEqual(session.feedbackCount, 1)
     }
 
     func testAbandonWhilePlayingReturnsAbandonAndNeverFinishes() {
@@ -199,7 +189,6 @@ final class GameRoundSessionLifecycleTests: XCTestCase {
         let clock = ManualGameClock()
         var config = GameKind.trueFalse.defaultConfig
         config.order = .stable
-        config.answerWindowEnabled = false
         let session = GameRoundSession(kind: .trueFalse, pool: GameTestSupport.pool(8), config: config,
                                        clock: clock) { _ in }
         var ticks = 0

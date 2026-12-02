@@ -74,7 +74,7 @@ struct GameScreen: View {
             phase = .unplayable(error)
             return
         }
-        config = games.config(for: kind, voiceOverRunning: UIAccessibility.isVoiceOverRunning)
+        config = games.config(for: kind)
         clock = games.makeClock()
         games.roundStarted(kind)
         phase = .playing(UUID())

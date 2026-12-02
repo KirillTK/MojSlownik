@@ -1947,6 +1947,22 @@
         }
       }
     },
+    "Correct" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верно"
+          }
+        }
+      }
+    },
     "Correct answer" : {
       "localizations" : {
         "en" : {
@@ -5650,22 +5666,6 @@
       },
       "comment" : "VoiceOver hint of the Review set button"
     },
-    "Right" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Верно"
-          }
-        }
-      }
-    },
     "Round over" : {
       "localizations" : {
         "en" : {
@@ -6887,22 +6887,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пары на время"
-          }
-        }
-      }
-    },
-    "Time’s up" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time’s up"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Время вышло"
           }
         }
       }

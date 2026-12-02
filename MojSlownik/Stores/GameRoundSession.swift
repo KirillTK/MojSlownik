@@ -5,7 +5,6 @@ import Observation
 enum GameFeedback: Equatable {
     case correct(points: Int)
     case wrong
-    case timeout
     case match(points: Int)
     case mismatch
 }
@@ -24,7 +23,7 @@ final class GameRoundSession {
     /// Set when the pool cannot make this round: no round exists and no tick runs.
     private(set) var setupError: GameSetupError?
     private(set) var feedback: GameFeedback?
-    /// Increases once per answer, timeout, match and mismatch (not for select/deselect, and in Memory only
+    /// Increases once per answer, match and mismatch (not for select/deselect, and in Memory only
     /// for a found pair): the trigger for haptics and announcements.
     private(set) var feedbackCount = 0
     private(set) var isFinished = false
@@ -72,10 +71,9 @@ final class GameRoundSession {
     func tick(at time: TimeInterval) {
         guard !isFinished, let current = state else { return }
         var next = current
-        var outcome: GameFeedback?
         switch next {
         case .trueFalse(var round):
-            if round.tick(at: time) == .timeout { outcome = .timeout }
+            round.tick(at: time)
             next = .trueFalse(round)
         case .timedPairs(var round):
             round.tick(at: time)
@@ -84,9 +82,8 @@ final class GameRoundSession {
             break
         }
         if let seconds = config.roundSeconds { remainingSeconds = max(0, seconds - next.elapsed(at: time)) }
-        if outcome != nil || next.isFinished || next.answerCount != current.answerCount || next.score != current.score {
+        if next.isFinished || next.answerCount != current.answerCount || next.score != current.score {
             state = next
-            if let outcome { record(outcome) }
             finishIfNeeded(at: time)
         }
     }
@@ -131,7 +128,6 @@ final class GameRoundSession {
         switch outcome {
         case .correct(let points): record(.correct(points: points))
         case .wrong: record(.wrong)
-        case .timeout: record(.timeout)
         case .ignored: break
         }
         finishIfNeeded(at: time)

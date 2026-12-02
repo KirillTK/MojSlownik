@@ -34,11 +34,11 @@ struct GameResult: Equatable {
     let stats: GameStats
     /// Unique target word ids answered or matched correctly at least once.
     let correctWordIDs: [UUID]
-    /// Unique target word ids with a wrong answer, a timeout or a mismatch, in order of first miss.
+    /// Unique target word ids with a wrong answer or a mismatch, in order of first miss.
     let missedWordIDs: [UUID]
     let elapsed: TimeInterval
 
-    /// The per-round net knowledge step per word, in quarters: -1 for a missed word (wrong or timeout wins),
+    /// The per-round net knowledge step per word, in quarters: -1 for a missed word (wrong wins),
     /// +1 for a correct word that was not missed (however many times). Memory changes nothing.
     var knowledgeSteps: [UUID: Int] {
         guard kind != .memory else { return [:] }

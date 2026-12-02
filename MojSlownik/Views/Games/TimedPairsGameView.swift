@@ -24,28 +24,35 @@ struct TimedPairsGameView: View {
     @State private var flashTask: Task<Void, Never>?
     @State private var shake: CGFloat = 0
 
+    private static let maxTileHeight: CGFloat = 96
+
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 ScrollView {
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         header("Words")
-                        column(.term)
+                        column(.term, fills: false)
                         header("Translations").padding(.top, AppSpacing.s)
-                        column(.translation)
+                        column(.translation, fills: false)
                     }
                     .padding(AppSpacing.l)
                 }
             } else {
-                ScrollView {
+                // The tiles grow to fill the free height up to a cap; the board is centred in the leftover.
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
                     HStack(alignment: .top, spacing: AppSpacing.s) {
-                        column(.term)
-                        column(.translation)
+                        column(.term, fills: true)
+                        column(.translation, fills: true)
                     }
-                    .padding(.horizontal, AppSpacing.l)
-                    .padding(.top, AppSpacing.xs)
+                    .frame(maxHeight: Self.maxTileHeight * 5 + AppSpacing.xs * 4)
+                    .layoutPriority(1)
+                    Spacer(minLength: 0)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .padding(.horizontal, AppSpacing.l)
+                .padding(.top, AppSpacing.xs)
+                .padding(.bottom, AppSpacing.m)
             }
         }
         .sensoryFeedback(trigger: session.feedbackCount) { _, _ in
@@ -63,18 +70,19 @@ struct TimedPairsGameView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func column(_ side: GameSide) -> some View {
+    private func column(_ side: GameSide, fills: Bool) -> some View {
         let tiles = side == .term ? round.terms : round.translations
         return VStack(spacing: AppSpacing.xs) {
             ForEach(Array(tiles.indices), id: \.self) { slot in
                 let tile = displayedTile(side, slot: slot)
-                tileButton(tile, side: side, slot: slot)
+                tileButton(tile, side: side, slot: slot, fills: fills)
                     .id(tile.wordID)
                     .transition(.asymmetric(insertion: reduceMotion ? .opacity
                                                 : .move(edge: .trailing).combined(with: .opacity),
                                             removal: .identity))
             }
         }
+        .frame(maxHeight: fills ? .infinity : nil)
         .animation(reduceMotion ? .snappy(duration: 0.2) : .snappy(duration: 0.3),
                    value: tiles.map(\.wordID))
     }
@@ -98,7 +106,7 @@ struct TimedPairsGameView: View {
         return selected == slot ? .selected : .idle
     }
 
-    private func tileButton(_ tile: TimedPairsRound.Tile, side: GameSide, slot: Int) -> some View {
+    private func tileButton(_ tile: TimedPairsRound.Tile, side: GameSide, slot: Int, fills: Bool) -> some View {
         let state = state(side, slot: slot)
         let identifier = side == .term ? "pairsTerm-\(slot)" : "pairsTranslation-\(slot)"
         return Button { tap(side, slot: slot) } label: {
@@ -115,7 +123,7 @@ struct TimedPairsGameView: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(foreground(state))
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: fills ? .infinity : nil)
             .background(background(state), in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous)

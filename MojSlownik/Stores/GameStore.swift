@@ -59,11 +59,10 @@ final class GameStore {
         GamePool.workspace(words)
     }
 
-    /// The kind's default config, a fresh seed, the VoiceOver window rule and the environment overrides.
-    func config(for kind: GameKind, voiceOverRunning: Bool) -> GameConfig {
+    /// The kind's default config, a fresh seed and the environment overrides.
+    func config(for kind: GameKind) -> GameConfig {
         var config = kind.defaultConfig
         config.order = .shuffled(seed: environment.seed())
-        config.answerWindowEnabled = !voiceOverRunning
         environment.overrides(kind, &config)
         return config
     }

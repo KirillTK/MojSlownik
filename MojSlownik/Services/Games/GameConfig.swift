@@ -26,8 +26,6 @@ struct GameConfig: Equatable {
     /// Starting difficulty step (for future workouts).
     var startLevel: Int = 0
     var order: GameOrder = .stable
-    /// False while VoiceOver runs: a True/false card never expires.
-    var answerWindowEnabled: Bool = true
 }
 
 /// How a host builds clocks, config overrides and seeds. `.live` is the app; UI tests swap it.

@@ -10,18 +10,23 @@ struct MemoryGameView: View {
     @State private var hideTask: Task<Void, Never>?
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: AppSpacing.s),
-                            count: dynamicTypeSize >= .xxxLarge ? 2 : 3)
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: AppSpacing.s) {
-                ForEach(round.cards) { card in
-                    MemoryCardView(card: card) { flip(card.id) }
+        Group {
+            if dynamicTypeSize >= .xxxLarge {
+                let columns = Array(repeating: GridItem(.flexible(), spacing: AppSpacing.s), count: 2)
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: AppSpacing.s) {
+                        ForEach(round.cards) { card in
+                            MemoryCardView(card: card, fills: false) { flip(card.id) }
+                        }
+                    }
+                    .padding(.horizontal, AppSpacing.l)
+                    .padding(.top, AppSpacing.xs)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+            } else {
+                filledGrid
             }
-            .padding(.horizontal, AppSpacing.l)
-            .padding(.top, AppSpacing.xs)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .sensoryFeedback(.success, trigger: session.feedbackCount)
         .onChange(of: round.hasOpenMismatch) {
             hideTask?.cancel()
@@ -34,6 +39,31 @@ struct MemoryGameView: View {
         .onDisappear { hideTask?.cancel() }
     }
 
+    /// 3-column board: cards grow to fill the free height up to a cap; the board is centred in the leftover.
+    private var filledGrid: some View {
+        let rows = stride(from: 0, to: round.cards.count, by: 3).map { Array(round.cards[$0..<min($0 + 3, round.cards.count)]) }
+        return VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            VStack(spacing: AppSpacing.s) {
+                ForEach(rows.indices, id: \.self) { row in
+                    HStack(spacing: AppSpacing.s) {
+                        ForEach(rows[row]) { card in
+                            MemoryCardView(card: card, fills: true) { flip(card.id) }
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: (Self.maxCardHeight + AppSpacing.s) * CGFloat(rows.count))
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, AppSpacing.l)
+        .padding(.top, AppSpacing.xs)
+        .padding(.bottom, AppSpacing.m)
+    }
+
+    private static let maxCardHeight: CGFloat = 120
+
     private func flip(_ index: Int) {
         hideTask?.cancel()
         session.flip(index)
@@ -42,6 +72,7 @@ struct MemoryGameView: View {
 
 private struct MemoryCardView: View {
     let card: MemoryRound.Card
+    let fills: Bool
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -57,7 +88,7 @@ private struct MemoryCardView: View {
                     .opacity(isFaceUp ? 1 : 0)
                     .rotation3DEffect(.degrees(reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
             }
-            .frame(minHeight: 88)
+            .frame(minHeight: 88, maxHeight: fills ? .infinity : nil)
             .rotation3DEffect(.degrees(reduceMotion || !isFaceUp ? 0 : 180), axis: (x: 0, y: 1, z: 0))
             .animation(reduceMotion ? .linear(duration: 0.15) : .snappy(duration: 0.35), value: card.state)
             .contentShape(Rectangle())

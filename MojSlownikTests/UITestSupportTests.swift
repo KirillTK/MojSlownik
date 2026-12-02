@@ -733,7 +733,7 @@ final class UITestSupportTests: XCTestCase {
         let context = resources.container.mainContext
         let all = try context.fetch(FetchDescriptor<Word>())
         let pool = resources.games.pool(for: all)
-        let config = resources.games.config(for: .trueFalse, voiceOverRunning: false)
+        let config = resources.games.config(for: .trueFalse)
         var round = TrueFalseRound(pool: pool, config: config)
         round.start(at: 0)
         XCTAssertEqual(round.prompt?.word.term, "ryba")

@@ -4,9 +4,8 @@ import XCTest
 final class TrueFalseRoundTests: XCTestCase {
     private typealias S = GameTestSupport
 
-    private func config(limit: Int? = nil, seconds: TimeInterval? = 60, window: Bool = true,
-                        order: GameOrder = .stable) -> GameConfig {
-        GameConfig(roundSeconds: seconds, answerLimit: limit, order: order, answerWindowEnabled: window)
+    private func config(limit: Int? = nil, seconds: TimeInterval? = 60,                         order: GameOrder = .stable) -> GameConfig {
+        GameConfig(roundSeconds: seconds, answerLimit: limit, order: order)
     }
 
     private func started(_ pool: GamePool, _ config: GameConfig) -> TrueFalseRound {
@@ -128,38 +127,18 @@ final class TrueFalseRoundTests: XCTestCase {
         XCTAssertEqual(again.missedIDs.count, 2)
     }
 
-    func testWindowShrinksFromFourToTheFloor() {
-        XCTAssertEqual(TrueFalseRound.window(streak: 0), 4.0)
-        XCTAssertEqual(TrueFalseRound.window(streak: 4), 3.0)
-        XCTAssertEqual(TrueFalseRound.window(streak: 10), 1.5)
-        XCTAssertEqual(TrueFalseRound.window(streak: 50), 1.5)
-        XCTAssertEqual(TrueFalseRound.window(streak: 2, startLevel: 2), 3.0)
-    }
-
-    func testExpiryCountsAsAMissOnlyWhenTheWindowIsEnabled() {
-        var enabled = started(S.pool(8), config())
-        let word = enabled.prompt!.word
-        XCTAssertEqual(enabled.tick(at: 3.9), .ignored)
-        XCTAssertEqual(enabled.tick(at: 4.0), .timeout)
-        XCTAssertEqual(enabled.missedIDs, [word.id])
-        XCTAssertEqual(enabled.answers, 1)
-        XCTAssertEqual(enabled.streak, 0)
-        XCTAssertNotEqual(enabled.prompt?.word.id, word.id)
-
-        var disabled = started(S.pool(8), config(window: false))
-        XCTAssertEqual(disabled.tick(at: 30), .ignored)
-        XCTAssertTrue(disabled.missedIDs.isEmpty)
-        XCTAssertNil(disabled.windowRemaining(at: 30))
-    }
-
-    func testLateAnswerAfterTheWindowIsATimeout() {
+    func testThereIsNoPerPromptTimeLimit() {
         var round = started(S.pool(8), config())
-        XCTAssertEqual(round.answer(true, at: 4.5), .timeout)
-        XCTAssertEqual(round.missedIDs.count, 1)
+        let prompt = round.prompt
+        round.tick(at: 30)
+        XCTAssertEqual(round.prompt, prompt, "a prompt never expires")
+        XCTAssertEqual(round.answers, 0)
+        XCTAssertTrue(round.missedIDs.isEmpty)
+        XCTAssertEqual(round.answer(round.prompt!.isTrue, at: 45), .correct(points: 10))
     }
 
     func testRoundEndsAtSixtySecondsAndDropsTheOpenPrompt() {
-        var round = started(S.pool(8), config(window: false))
+        var round = started(S.pool(8), config())
         round.answer(round.prompt!.isTrue, at: 10)
         XCTAssertEqual(round.answers, 1)
         round.tick(at: 59.9)
@@ -177,7 +156,7 @@ final class TrueFalseRoundTests: XCTestCase {
         XCTAssertTrue(round.isFinished)
         let score = round.score
         XCTAssertEqual(round.answer(true, at: 1), .ignored)
-        XCTAssertEqual(round.tick(at: 100), .ignored)
+        round.tick(at: 100)
         XCTAssertEqual(round.score, score)
         XCTAssertEqual(round.answers, 3)
     }
@@ -186,13 +165,15 @@ final class TrueFalseRoundTests: XCTestCase {
         var round = started(S.pool(8), config())
         round.pause(at: 2)
         XCTAssertTrue(round.isPaused)
-        XCTAssertEqual(round.tick(at: 100), .ignored)
+        round.tick(at: 100)
+        XCTAssertFalse(round.isFinished)
         XCTAssertEqual(round.answer(true, at: 100), .ignored)
         round.resume(at: 100)
         XCTAssertEqual(round.elapsed(at: 101), 3, accuracy: 0.0001)
-        XCTAssertEqual(round.windowRemaining(at: 101)!, 1, accuracy: 0.0001)
-        XCTAssertEqual(round.tick(at: 101.9), .ignored)
-        XCTAssertEqual(round.tick(at: 102), .timeout)
+        round.tick(at: 157.9)
+        XCTAssertFalse(round.isFinished)
+        round.tick(at: 158)
+        XCTAssertTrue(round.isFinished)
     }
 
     func testStatsAndAccuracy() {

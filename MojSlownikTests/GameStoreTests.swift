@@ -237,21 +237,19 @@ final class GameStoreTests: XCTestCase {
         let quick = makeStore(environment: UITestLaunchConfiguration(fixture: .wordGames, prefill: nil,
                                                                      games: .quick).makeEnvironment())
         XCTAssertTrue(quick.makeClock() is FrozenGameClock)
-        let tf = quick.config(for: .trueFalse, voiceOverRunning: false)
+        let tf = quick.config(for: .trueFalse)
         XCTAssertEqual(tf.answerLimit, 3)
         XCTAssertEqual(tf.order, .stable)
-        XCTAssertEqual(quick.config(for: .timedPairs, voiceOverRunning: false).answerLimit, 2)
-        XCTAssertEqual(quick.config(for: .memory, voiceOverRunning: false).memoryPairs, 2)
+        XCTAssertEqual(quick.config(for: .timedPairs).answerLimit, 2)
+        XCTAssertEqual(quick.config(for: .memory).memoryPairs, 2)
         XCTAssertEqual(tf.roundSeconds, 60)
-        XCTAssertNil(quick.config(for: .memory, voiceOverRunning: false).roundSeconds)
+        XCTAssertNil(quick.config(for: .memory).roundSeconds)
     }
 
-    func testLiveConfigIsShuffledWithAFreshSeedAndVoiceOverDisablesTheWindow() {
-        let normal = store.config(for: .trueFalse, voiceOverRunning: false)
-        XCTAssertTrue(normal.answerWindowEnabled)
+    func testLiveConfigIsShuffledWithAFreshSeed() {
+        let normal = store.config(for: .trueFalse)
         XCTAssertNil(normal.answerLimit)
         guard case .shuffled = normal.order else { return XCTFail() }
-        XCTAssertFalse(store.config(for: .trueFalse, voiceOverRunning: true).answerWindowEnabled)
         XCTAssertTrue(store.makeClock() is SystemGameClock)
         XCTAssertEqual(store.pool(for: words).count, 8)
     }

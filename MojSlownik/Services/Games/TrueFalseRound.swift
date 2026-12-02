@@ -1,7 +1,7 @@
 import Foundation
 
-/// True/false: "term = translation", answer yes or no. The answer window shrinks with the streak and the
-/// multiplier grows with it. A value type; every time is passed in (`GameClock` seconds).
+/// True/false: "term = translation", answer yes or no. The multiplier grows with the streak (x1...x5); the
+/// only time limit is the round timer. A value type; every time is passed in (`GameClock` seconds).
 struct TrueFalseRound {
     struct Prompt: Equatable {
         let word: GameWord
@@ -13,7 +13,6 @@ struct TrueFalseRound {
     enum Feedback: Equatable {
         case correct(points: Int)
         case wrong
-        case timeout
         /// Finished, paused or not started: nothing changed.
         case ignored
     }
@@ -38,7 +37,6 @@ struct TrueFalseRound {
 
     private var elapsedBefore: TimeInterval = 0
     private var runningSince: TimeInterval?
-    private var promptStartElapsed: TimeInterval = 0
 
     init(pool: GamePool, config: GameConfig) {
         self.pool = pool
@@ -55,29 +53,15 @@ struct TrueFalseRound {
 
     static func multiplier(forStreak streak: Int) -> Int { min(5, 1 + max(0, streak) / 3) }
 
-    /// Seconds the current prompt may stay open.
-    static func window(streak: Int, startLevel: Int = 0) -> TimeInterval {
-        max(1.5, 4.0 - 0.25 * Double(startLevel + streak))
-    }
-
-    var window: TimeInterval { Self.window(streak: streak, startLevel: config.startLevel) }
-
     /// Running time of the round (paused intervals excluded).
     func elapsed(at time: TimeInterval) -> TimeInterval {
         elapsedBefore + (runningSince.map { max(0, time - $0) } ?? 0)
-    }
-
-    /// Seconds left of the current prompt's window; nil when the window is off or nothing is open.
-    func windowRemaining(at time: TimeInterval) -> TimeInterval? {
-        guard config.answerWindowEnabled, prompt != nil, !isFinished else { return nil }
-        return max(0, window - (elapsed(at: time) - promptStartElapsed))
     }
 
     mutating func start(at time: TimeInterval) {
         guard !started else { return }
         started = true
         runningSince = time
-        promptStartElapsed = 0
         showNextPrompt(at: time)
     }
 
@@ -92,25 +76,16 @@ struct TrueFalseRound {
         runningSince = time
     }
 
-    /// Ends the round at the time limit (a pending prompt is dropped) and expires an open window.
-    /// Returns `.timeout` when the window expired.
-    @discardableResult
-    mutating func tick(at time: TimeInterval) -> Feedback {
-        guard started, !isFinished, runningSince != nil else { return .ignored }
-        if endIfTimeUp(at: time) { return .ignored }
-        if let remaining = windowRemaining(at: time), remaining <= 0 {
-            return registerMiss(at: time, timeout: true)
-        }
-        return .ignored
+    /// Ends the round at the time limit (a pending prompt is dropped). There is no per-prompt time limit.
+    mutating func tick(at time: TimeInterval) {
+        guard started, !isFinished, runningSince != nil else { return }
+        _ = endIfTimeUp(at: time)
     }
 
     @discardableResult
     mutating func answer(_ yes: Bool, at time: TimeInterval) -> Feedback {
         guard started, !isFinished, runningSince != nil, let prompt else { return .ignored }
         if endIfTimeUp(at: time) { return .ignored }
-        if let remaining = windowRemaining(at: time), remaining <= 0 {
-            return registerMiss(at: time, timeout: true)
-        }
         if yes == prompt.isTrue {
             let points = 10 * multiplier
             maxMultiplier = max(maxMultiplier, multiplier)
@@ -125,17 +100,17 @@ struct TrueFalseRound {
             advance(at: time)
             return .correct(points: points)
         }
-        return registerMiss(at: time, timeout: false)
+        return registerMiss(at: time)
     }
 
-    private mutating func registerMiss(at time: TimeInterval, timeout: Bool) -> Feedback {
+    private mutating func registerMiss(at time: TimeInterval) -> Feedback {
         if let word = prompt?.word, pool.isTarget(word.id), !missedIDs.contains(word.id) {
             missedIDs.append(word.id)
         }
         streak = 0
         answers += 1
         advance(at: time)
-        return timeout ? .timeout : .wrong
+        return .wrong
     }
 
     private mutating func advance(at time: TimeInterval) {
@@ -143,7 +118,6 @@ struct TrueFalseRound {
             finish(at: time)
             return
         }
-        promptStartElapsed = elapsed(at: time)
         showNextPrompt(at: time)
     }
 
