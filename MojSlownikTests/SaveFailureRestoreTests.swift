@@ -160,4 +160,60 @@ final class SaveFailureRestoreTests: XCTestCase {
         XCTAssertEqual(folder.name, "Урок")
         XCTAssertEqual(folder.updatedAt, originalUpdatedAt)
     }
+
+    // MARK: Word-game counter
+
+    func testPracticeAnswerRestoresTheGameCounterWhenSaveFails() throws {
+        let container = try readOnlyContainer()
+        let word = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Word>()).first)
+        word.knowledgeTier = 2
+        word.gameTierQuarters = 3
+        word.gameTierBase = 2
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: t0)
+
+        XCTAssertThrowsError(try store.recordPracticeAnswer(
+            word: word, answer: .choice(isCorrect: true), context: container.mainContext, mode: .quiz,
+            now: t0.addingTimeInterval(60)))
+
+        XCTAssertEqual(word.knowledgeTier, 2)
+        XCTAssertEqual(word.gameTierQuarters, 3, "apply reset the counter; a failed save must put it back")
+        XCTAssertEqual(word.gameTierBase, 2)
+    }
+
+    func testReviewRestoresTheGameCounterWhenSaveFails() throws {
+        let container = try readOnlyContainer()
+        let word = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Word>()).first)
+        word.knowledgeTier = 1
+        word.gameTierQuarters = 3
+        word.gameTierBase = 2
+        let store = DailyStudyStore(repository: InMemoryDailyActivityRepository(), now: t0)
+
+        XCTAssertThrowsError(try store.review(.easy, to: word, context: container.mainContext,
+                                              now: t0.addingTimeInterval(60)))
+
+        XCTAssertEqual(word.knowledgeTier, 1)
+        XCTAssertEqual(word.gameTierQuarters, 3)
+        XCTAssertEqual(word.gameTierBase, 2)
+    }
+
+    func testAGameRoundRestoresEveryWordAndPublishesNoActivityWhenSaveFails() throws {
+        let container = try readOnlyContainer()
+        let word = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Word>()).first)
+        word.knowledgeTier = 2
+        word.gameTierQuarters = 3
+        word.gameTierBase = 2
+        let updatedAt = word.updatedAt
+        let repository = InMemoryDailyActivityRepository()
+        let store = DailyStudyStore(repository: repository, now: t0)
+
+        XCTAssertThrowsError(try store.recordGameRound(steps: [(word, 1)], missed: [word],
+                                                      context: container.mainContext,
+                                                      now: t0.addingTimeInterval(60)))
+
+        XCTAssertEqual(word.knowledgeTier, 2)
+        XCTAssertEqual(word.gameTierQuarters, 3)
+        XCTAssertEqual(word.gameTierBase, 2)
+        XCTAssertEqual(word.updatedAt, updatedAt)
+        XCTAssertNil(repository.stored, "no activity is published when the save fails")
+    }
 }

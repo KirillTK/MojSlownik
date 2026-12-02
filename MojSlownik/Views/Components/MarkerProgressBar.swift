@@ -6,6 +6,8 @@ struct MarkerProgressBar: View {
     var track: Color = .appSecondarySurface
     var fill: Color = .appAccentStrong
     var height: CGFloat = 8
+    /// False for fast-ticking values (the game timer): the bar jumps instead of animating each change.
+    var animated: Bool = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -21,7 +23,7 @@ struct MarkerProgressBar: View {
             }
         }
         .frame(height: height)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: clamped)
+        .animation(animated && !reduceMotion ? .snappy(duration: 0.3) : nil, value: clamped)
         .accessibilityHidden(true)
     }
 }

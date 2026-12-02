@@ -356,6 +356,8 @@ final class LegacySchemaMigrationTests: XCTestCase {
 
         XCTAssertEqual(words.count, 2)
         XCTAssertTrue(words.allSatisfy { $0.lapseCount == 0 && $0.intervalDays == 12 && $0.repetitions == 4 })
+        // The word-game counter is additive too: a store written without it reads 0 / nil.
+        XCTAssertTrue(words.allSatisfy { $0.gameTierQuarters == 0 && $0.gameTierBase == nil })
         // The FSRS fields are additive too: filled at launch from the SM-2 fields; no due date moves.
         XCTAssertTrue(words.allSatisfy {
             $0.fsrsStateRawValue == 2 && $0.fsrsStability == 12 && $0.fsrsDifficulty != nil

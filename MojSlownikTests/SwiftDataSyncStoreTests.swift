@@ -599,4 +599,88 @@ final class SwiftDataSyncStoreTests: XCTestCase {
         XCTAssertFalse(pending.rows.contains { $0.id == workspace.id })
         XCTAssertEqual(pending.invalid["invalid_plan"], 1)
     }
+
+    // MARK: Word-game counter
+
+    func testGameCounterRoundTripsThroughPendingAndApplyOnAFreshStore() throws {
+        let id = UUID()
+        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: id, updatedAt: t0.addingTimeInterval(-60),
+                                                                   tier: 2, gameQuarters: 3, gameBase: 2))])
+        XCTAssertEqual(try Kit.word(container, id)?.gameTierQuarters, 3)
+        XCTAssertEqual(try Kit.word(container, id)?.gameTierBase, 2)
+        try Kit.edit(container, id, at: t0) { $0.repetitions = 2 }
+        let row = try XCTUnwrap(store.pendingWords(ownerID: Kit.owner, now: t0, excluding: []).rows.first)
+        XCTAssertEqual(row.payload.gameTierQuarters, 3)
+        XCTAssertEqual(row.payload.gameTierBase, 2)
+
+        // Pull the pushed row into a fresh store.
+        let other = try Kit.makeContainer()
+        try Kit.insertWorkspace(other)
+        let fresh = SwiftDataSyncStore(container: other, now: { self.t0 })
+        let pushed = RemoteWordRecord(
+            id: id, userID: Kit.owner, workspaceID: row.payload.workspaceID, term: row.payload.term,
+            translation: row.payload.translation, enteredSide: row.payload.enteredSide, category: row.payload.category,
+            createdAt: row.payload.createdAt, updatedAt: t0, deletedAt: nil, easeFactor: row.payload.easeFactor,
+            intervalDays: row.payload.intervalDays, repetitions: row.payload.repetitions, dueDate: row.payload.dueDate,
+            lastReviewGrade: row.payload.lastReviewGrade, knowledgeTier: row.payload.knowledgeTier,
+            consecutiveSoftMisses: row.payload.consecutiveSoftMisses, lapseCount: row.payload.lapseCount,
+            gameTierQuarters: row.payload.gameTierQuarters, gameTierBase: row.payload.gameTierBase)
+        _ = try fresh.applyWords([try Kit.validated(pushed)])
+        XCTAssertEqual(try Kit.word(other, id)?.gameTierQuarters, 3)
+        XCTAssertEqual(try Kit.word(other, id)?.gameTierBase, 2)
+        XCTAssertEqual(try Kit.word(other, id)?.knowledgeTier, 2)
+    }
+
+    func testAPulledRowReplacesTheLocalTierAndCounterExactlyAndStaysClean() throws {
+        let synced = t0.addingTimeInterval(-600)
+        let id = try Kit.insertWord(container, polish: "g", syncedAt: synced)
+        try Kit.edit(container, id, at: synced) {
+            $0.knowledgeTier = 2
+            $0.gameTierQuarters = 3
+            $0.gameTierBase = 2
+        }
+        let newer = t0.addingTimeInterval(-60)
+        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: id, term: "g", updatedAt: newer, tier: 3,
+                                                                   gameQuarters: 0, gameBase: 3))])
+        let word = try XCTUnwrap(Kit.word(container, id))
+        XCTAssertEqual(word.knowledgeTier, 3)
+        XCTAssertEqual(word.gameTierQuarters, 0)
+        XCTAssertEqual(word.gameTierBase, 3)
+        XCTAssertFalse(word.isSyncDirty, "a pull does not mark the row dirty")
+        XCTAssertEqual(word.serverUpdatedAt, newer)
+    }
+
+    func testAPulledRowFromAnOlderClientMakesTheNextGameStepStartFromZero() throws {
+        let id = UUID()
+        // An older app moved the tier to 2 and left the counter at 2 quarters on base 1.
+        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: id, updatedAt: t0.addingTimeInterval(-60),
+                                                                   tier: 2, gameQuarters: 2, gameBase: 1))])
+        let context = ModelContext(container)
+        let word = try XCTUnwrap(context.fetch(FetchDescriptor<Word>()).first { $0.uuid == id })
+        XCTAssertEqual(word.gameTierQuarters, 2)
+        KnowledgeProgressService.applyGameStep(1, to: word)
+        XCTAssertEqual(word.gameTierQuarters, 1, "the stale quarters restarted from 0")
+        XCTAssertEqual(word.gameTierBase, 2)
+    }
+
+    func testAnInvalidServerCounterNeverRejectsTheWordAndIsPulledAsDefaults() throws {
+        let id = UUID()
+        _ = try store.applyWords([try Kit.validated(Kit.remoteWord(id: id, updatedAt: t0.addingTimeInterval(-60),
+                                                                   tier: 2, gameQuarters: 9, gameBase: 8))])
+        let word = try XCTUnwrap(Kit.word(container, id))
+        XCTAssertEqual(word.knowledgeTier, 2)
+        XCTAssertEqual(word.gameTierQuarters, 0)
+        XCTAssertNil(word.gameTierBase)
+    }
+
+    func testALocallyCorruptCounterIsPushedAsTheDefaults() throws {
+        let id = try Kit.insertWord(container, polish: "c")
+        try Kit.edit(container, id, at: t0) {
+            $0.gameTierQuarters = 7
+            $0.gameTierBase = 9
+        }
+        let row = try XCTUnwrap(store.pendingWords(ownerID: Kit.owner, now: t0, excluding: []).rows.first)
+        XCTAssertEqual(row.payload.gameTierQuarters, 0)
+        XCTAssertNil(row.payload.gameTierBase)
+    }
 }

@@ -19,12 +19,12 @@ camera-overlay colours in ScannerView and shadow colours of floating elements).
 | `subtleText` | secondary text/metadata | #6B675C | #A8A293 |
 | `appBorder` | hairline dividers, card edge | #E7E2D5 | #2E2C26 |
 | `appSecondarySurface` | neutral fill: unselected chips, category capsules, inputs, pronounce button | #F0ECE1 | #2A2823 |
-| `appAccent` | accent fill only: primary button, Today hero, selected chip, unlocked tile, Add FAB, scan-photo selection | #FFD43B | #FFD43B |
+| `appAccent` | accent fill only: primary button, Today hero, game result hero, selected chip, unlocked tile, Add FAB, scan-photo selection | #FFD43B | #FFD43B |
 | `appOnAccent` | on-accent: text/icons on appAccent | #1C1B17 | #1C1B17 |
 | `appAccentText` | accent foreground: accent-coloured text/icons on paper/card | #8A6A00 | #FFD43B |
 | `appAccentStrong` | control tint: TabView, progress fill, checkmarks | #1C1B17 | #FFD43B |
 | `appAccentSoft` | soft yellow surface: mode-icon tiles, camera/action card tiles, saved scan chips, replay button, language pill | #FFF3BF | #3A3318 |
-| `appInverseSurface` | ink surface: CTA inside Today hero, Achievements hero, banner | #1C1B17 | #1C1B17 |
+| `appInverseSurface` | ink surface: CTA inside Today hero, Achievements hero, banner, games entry card, record pill | #1C1B17 | #1C1B17 |
 | `appOnInverse` | text on appInverseSurface (appAccent also allowed) | #F4F1E8 | #F4F1E8 |
 | `appCardEdge` | 1 pt card edge stroke (not a shadow) | #E7E2D5 | #2E2C26 |
 | `appRingTrack` | knowledge ring track (graphic) | #CDC5B0 | #46423A |
@@ -112,11 +112,11 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 
 | Component | Spec |
 |---|---|
-| Primary button | `PrimaryButtonStyle(kind:)`: full width, min height 50, radius button, `.body.bold`. `.accent`: yellow + `appOnAccent`; `.inverse` (inside the yellow hero only): ink + yellow; `.ink` (Apple sign-in): `appInverseSurface` + `appOnInverse` + 1 pt `appInverseEdge`; `.card` (Google sign-in): `cardBackground` + `appInk` + 1 pt `appCardEdge`; `.ink`/`.card` disabled: opacity 0.5. Disabled `.accent`: `appSecondarySurface` + `subtleText`. Pressed: scale 0.97 + opacity 0.9 (opacity only with Reduce Motion) |
+| Primary button | `PrimaryButtonStyle(kind:)`: full width, min height 50, radius button, `.body.bold`. `.accent`: yellow + `appOnAccent`; `.inverse` (inside the yellow hero only): ink + yellow; `.ink` (Apple sign-in): `appInverseSurface` + `appOnInverse` + 1 pt `appInverseEdge`; `.card` (Google sign-in, True/false answer buttons): `cardBackground` + `appInk` + 1 pt `appCardEdge`; `.ink`/`.card` disabled: opacity 0.5. Disabled `.accent`: `appSecondarySurface` + `subtleText`. Pressed: scale 0.97 + opacity 0.9 (opacity only with Reduce Motion) |
 | Floating buttons | `FloatingActionButtons` (Views/Components), overlaid bottom trailing on both tabs (Сегодня and Словарь), always visible; spacing `AppSpacing.s`, radius button, floating shadow, trailing `l`, bottom `m`. Add: `fabSize` square (`@ScaledMetric` 56, max 72), yellow + `appOnAccent` `plus`, VoiceOver «Добавить слово». Scan: icon only (no text), `fabSize - 4` square, `cardBackground` with a 1 pt `appCardEdge` stroke, ink `text.viewfinder` (`.title2.medium`), VoiceOver «Сканировать текст». Ids: `scanButton` / `addWordButton` on Словарь, `todayScanButton` / `todayAddWordButton` on Сегодня. Scroll content gets `.floatingActionsBottomMargin()` (applied directly to the scroll view) so the last row clears them |
 | Secondary actions | No custom secondary button; text actions are system `Button` with `appAccentText` tint |
 | Chip | `chipStyle(isSelected:)`: padding 14, visible capsule min height 36, 44 pt hit frame. Selected yellow + `appOnAccent`, else `appSecondarySurface` + `appInk`. Callers set no colours on the label |
-| Progress bar | `MarkerProgressBar(value:track:fill:height:)`: capsule, value clamped 0…1, `.snappy` change (none with Reduce Motion), hidden from accessibility; callers supply label/value |
+| Progress bar | `MarkerProgressBar(value:track:fill:height:animated:)`: capsule, value clamped 0…1, `.snappy` change (none with Reduce Motion or `animated: false`, used by the game timer), hidden from accessibility; callers supply label/value |
 | Card | `cardStyle()` |
 | Segmented progress bar | `ProgressSegmentsBar(segments:track:height:spacing:)`: non-zero segments in an `HStack` (spacing 2), width proportional to value, clipped to a capsule over an `appSecondarySurface` track; `.snappy(0.3)` change (none with Reduce Motion), hidden from accessibility; callers supply label/value. Callers always pass the `new` segment (`ProgressSegmentsBar.Segment.knowledge(learned:learning:new:)`, `appRingTrack`): the bar sizes segments against the sum of the visible ones, so learned and learning alone would fill it |
 | Progress card | Сегодня, between the camera card and «Другие тренировки»; section header «ПРОГРЕСС», then one `cardStyle()` card (padding `AppSpacing.m`). Segmented bar (12 pt `@ScaledMetric`: learned `appMastery`, learning `appLearning`, new `appRingTrack`), legend of three columns (count `.title2.heavy` monospaced `numericText`, 8 pt dot, `.footnote` `subtleText` label «выучено / учу / новые»; stacks as rows at AX), 1 pt `appBorder` hairlines, forecast row (32 pt `appAccentSoft` tile with ink `calendar`, «Завтра N · за неделю M» `.body`, «Повторения по расписанию» `.footnote`; not interactive) and, when N > 0, a hard-words row (`appWarningSurface` tile with `appWarning` `exclamationmark.triangle`, «Трудные слова», «Забыты 6 раз и больше», trailing N and `chevron.right`; `NavigationLink` with `TileButtonStyle`, min height 44). Bar + legend are one VoiceOver element; hidden when the scope has no words |
@@ -134,6 +134,14 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 | List row | line 1: Polish word (`.title3.bold`, at least 160 pt), ring, pronounce; line 2: translation, category capsule, folder menu |
 | Knowledge ring | `@ScaledMetric` 22, line width 0.2x size, `appRingTrack` track, arc filled 25/50/75/100 % for tiers 0–3 in error / `appCaution` / `appLearning` / `appMastery`; labels unchanged |
 | Achievement tile | unlocked: yellow + `appOnAccent` filled glyph; locked: `appSecondarySurface` + `subtleText` outline glyph + `lock`; radius 0.32x size, default 40 |
+| Games entry card | `GamesEntryCard` on Сегодня, right after the camera card, any folder scope, only when the workspace has words: one `Button` (`TileButtonStyle`) and one VoiceOver element (label «Разминка: …», value = the status line, id `todayGamesCard`). `appInverseSurface` + 1 pt `appInverseEdge`, radius hero, padding `m`, no shadow: kicker «РАЗМИНКА · 1 МИНУТА», `.title3.bold` title, one line of game titles «Верно или нет · Пары на время · Память» (`.subheadline.semibold`, `appOnInverse`, wraps as text, hidden from VoiceOver), the status line (last result, intro, «Нужно минимум 6 слов · сейчас N» or «Пока мало разных слов для этой игры»; `appOnInverse` 0.75) and the CTA «Выбрать игру ›» in `appAccent` (allowed on inverse) |
+| Game picker card | `GamePickerView` (pushed, inline «Игры»): `NavigationLink` + `TileButtonStyle` + `cardStyle()`, padding `m`, min 44: 48 pt `@ScaledMetric` `appAccentSoft` tile with the game glyph (tile above the text at AX), `.headline` title, `.subheadline` `subtleText` description and a best capsule (`appSecondarySurface`, `trophy` + score, «N ходов» for Memory, or «Ещё не играли»); a game whose board cannot be filled is disabled (0.45 opacity) with «Пока мало разных слов для этой игры». One element: label title, value «Рекорд: …», hint description, id `gameCard-<kind>`. |
+| Game chrome | `GameChrome`, `.safeAreaInset(edge: .top)` of a round on `appBackground`, padding `l`/`xs`: the score `.headline` monospaced `numericText` (id `gameScore`), the multiplier pill (`appAccentSoft` capsule, «×3», id `gameMultiplier`) and «Серия N» for True/false, «Пар: N» for Timed pairs, «Найдено N из M» (`gameProgress`) and the move count for Memory; timed games add the time «0:35» (id `gameTimer`) and a 6 pt `MarkerProgressBar(animated: false)`. The round view owns the xmark close item (`gameCloseButton`) and hides the back button |
+| True/false card | Flashcard geometry (`cardBackground`, radius flashcard, min 260): the term in `WholeWordText`, «=» in `subtleText`, the translation `.title2.semibold`. Always two `.card` buttons «Нет»/«Да» (ids `trueFalseNoButton`/`trueFalseYesButton`); swipe is an accelerator (offset and ≤12° tilt, a stamp past 30 pt, answer past 100 pt; Reduce Motion: stamp only). The answer badge («Верно», «Неверно», «Время вышло») has an icon and text, shows for 0.35 s and never blocks the next answer. One element (id `trueFalseCard`) with «Да»/«Нет» named actions |
+| Pair tile | Timed pairs, a `Button` (min 52, radius control, `.body.semibold`, ids `pairsTerm-N`/`pairsTranslation-N`): idle `cardBackground`; selected `appAccentSoft` + 2 pt `appAccentStrong` + «Выбрано»; matched `appMasterySurface` + `checkmark` (0.35 s); wrong `appErrorSurface` + `xmark` + a 6 pt shake (0.5 s). At AX the columns stack under «Слова»/«Переводы» headers |
+| Memory card | `LazyVGrid` of 3 columns (2 at AX), min 88, radius card: face down `appSecondarySurface` + `questionmark` («Карточка N», «Закрыта»); face up `cardBackground` + `appCardEdge`; matched `appMasterySurface` + `checkmark`, 0.7 opacity, «Пара найдена», disabled. Ids `memoryCard-N` |
+| Game result hero | `GameResultView`: `appAccent`, radius hero, kicker with the game title, the score (`@ScaledMetric` 56 heavy; Memory adds the «ходов» suffix), «Прошлый рекорд N» / «Первый результат», the «Рекорд» pill (`appInverseSurface` + `appAccent`, `star.fill`), the decorative chart of the last results (shown from 2 results, 24 pt wide bars), and «Ещё раз» (`PrimaryButtonStyle(kind: .inverse)`). Ids `gameResultCard`, `gameResultScore`, `gameResultPreviousBest`, `gameResultRecord`, `gamePlayAgainButton` |
+| Game result cards | `cardStyle()` cards below the hero: stats (3 values, rows at AX, id `gameResultStats`), «Изучили N слов» (plural; ring at tier 3, up to 3 words, «+K к плану дня» / «+K сверх плана» footer, ids `gameResultKnowledge`/`gameResultPlanCredit`) and «На повтор: N» (up to 5 rows, `sun.max`; «Без ошибок в словах» when empty; id `gameResultMissed`), then the «Другая игра» text action (`gameOtherGameButton`) |
 | Banner | always `appInverseSurface` in both themes, radius 20, 1 pt `appInverseEdge`, `appOnInverse` text, yellow badge and "+N" pill, shadow black 0.25 r15 y6 |
 | Rating buttons | `cardBackground` + `appBorder`, radius control, min height 50; one-line label (title `.body.semibold`), no next-interval caption and no VoiceOver value; only Не помню is red text and Легко a yellow fill; 2x2 grid, one column at AX |
 | New-word card | `CatalogIntroCard` inside the flashcard session; its face is `CatalogEntryFace` (also used by the word preview, with a status pill instead of «Новое слово»): flashcard geometry (`cardBackground`, radius flashcard, 1 pt `appCardEdge`, min height 300), not a button and no flip. Pills «Новое слово» (`sparkles`, ink on `appAccentSoft`) and «Еда и напитки» (ink on `appSecondarySurface`), `.caption.bold`, stacked at AX, hidden from VoiceOver; pronounce overlay top trailing; `WholeWordText` term, gloss `.title3.semibold`, part of speech `.footnote` `subtleText`; example block (1 pt `appBorder` hairline, `.body` example, `.subheadline` `subtleText` translation). Below: «Учить» (`PrimaryButtonStyle(.accent)`, the only accent button; id `catalogLearnButton`) and «Я уже знаю это» (text button, `appAccentText`, min 44; id `catalogKnownButton`). One VoiceOver element (label «Новое слово, Еда и напитки: term — gloss, part of speech», example as value), id `catalogIntroCard`; no haptic |
@@ -165,6 +173,7 @@ card 18 (grouped cards, mode tiles), hero 24 (Today/Achievements hero, prompt ca
 - **Recoverable service errors (e.g. auto-translation failed):** a calm `subtleText` `.footnote` line with `info.circle` under the field ("Автоперевод недоступен — впишите перевод вручную"). No red: the user can continue manually. The raw service message goes only into the accessibility label. Red `appError` is reserved for failed saves/destructive problems (system alert via `errorAlert`).
 - **Secondary actions on chips/cards (e.g. scan word chips):** tap does the primary action; long press opens a native `.contextMenu` (edit, add/remove, topic submenu). Every context-menu action is also exposed as a named `accessibilityAction`, and the screen hint mentions the long press ("Удерживайте слово, чтобы исправить или выбрать тему").
 - **Practice screens** (guided session, flashcards, quiz, listening, hard words, set sessions) hide the tab bar (`.toolbar(.hidden, for: .tabBar)`); bottom actions must clear the home indicator only.
+- **Games empty state:** the standard empty state (`gamecontroller`, «Пока мало слов для игр», the minimum and the current count, id `gamesEmptyState`) with «Открыть наборы» (`gamesOpenSetsButton`) only when the pair has a catalog; the same view says «Пока мало разных слов для этой игры» when a game's board cannot be filled.
 - **Empty states:** 64 pt `appAccentSoft` tile with an ink outline symbol, `.title3.bold` title, `subtleText` body, optional `appAccentText` text action. Root-screen empty states fill the available height (a `ScrollView` with `containerRelativeFrame(.vertical)`, so they scroll instead of clipping at AX sizes) and stay clear of floating buttons.
 - **Today empty (no words and no catalog entries for the pair):** the yellow day card in its empty variant (title «Начнём с первых слов», CTA «Сканировать текст»), then the «Добавить слово вручную» action card and the Achievements row. No folder picker, camera card, progress card or modes.
 - **Dictionary empty:** the standard empty state (`character.book.closed`, «Здесь будут ваши слова», text pointing to the camera button, «+» and the Сегодня tab) with the text action «Открыть «Сегодня»» (id `openTodayButton`) that selects the Сегодня tab; both floating buttons stay visible.
@@ -201,6 +210,11 @@ Mode and achievements icons sit on `appAccentSoft` tiles with an ink glyph.
 | Catalog topics (outline) | food `fork.knife`, home `house`, travel `airplane`, nature `leaf`, people `person.2`, work `briefcase`, health `cross.case`; All topics / Other: `square.grid.2x2` |
 | Hard words (row, pill) | `exclamationmark.triangle` |
 | Correct / wrong badges | `checkmark` / `xmark` |
+| Games entry / games empty state | `gamecontroller` |
+| True/false · Timed pairs · Memory | `arrow.left.arrow.right` · `timer` · `rectangle.grid.3x2` |
+| Game best capsule / new-record pill | `trophy` / `star.fill` (state) |
+| Memory face-down card | `questionmark` |
+| Game close · answer badges · time out | `xmark` · `checkmark.circle.fill`/`xmark.circle.fill` · `clock` |
 | Set screen done state | `checkmark.circle` |
 | Correct / wrong answer state | `checkmark.circle.fill` / `xmark.circle.fill` |
 | Session result | `flag.checkered` (perfect: `trophy`) |
@@ -227,14 +241,22 @@ Every animation is 0.2–0.35 s `.snappy`/`.smooth`, never blocks the next actio
 | Primary button press | scale 0.97 | opacity only |
 | Answer feedback | opacity + scale 0.98, `.smooth(duration: 0.25)` | opacity |
 | Banner | top move + opacity | opacity |
+| True/false drag | offset + rotation ≤ 12°, spring back `.snappy(0.3)` | no offset/rotation; stamp only |
+| True/false next card, pair replacement | trailing move + opacity `.snappy(0.3)` | opacity |
+| Wrong pair flash | 6 pt shake 0.2 s | none (icon + surface stay) |
+| Memory flip | flashcard flip `.snappy(0.35)` | opacity crossfade |
+| Game result bars | 0.3 s delay, `.snappy(0.3)` grow | final values |
+| Round → result | opacity `.smooth(0.25)` | no animation |
 
-No animation under the finger in lists.
+No animation under the finger in lists. Feedback and replacement delays (answer badges, matched/wrong tiles, the Memory mismatch) are cancellable view tasks and never block the next input.
 
 | Event | Haptic (`.sensoryFeedback`) |
 |---|---|
 | Choosing a category chip / translation alternative | `.selection` |
 | Flashcard rating | `.selection` |
 | Quiz / listening answer | `.success` / `.error` |
+| True/false answer, Timed pairs match / mismatch | `.success` / `.error` |
+| Memory pair found (none on a flip or a mismatch) | `.success` |
 | Word saved (single source: `WordSavedHaptic`, mounted once at the root; the active workspace's word count, not on a workspace switch) | light impact |
 | Achievement banner (in `AchievementTracker`, mounted once) | light impact |
 

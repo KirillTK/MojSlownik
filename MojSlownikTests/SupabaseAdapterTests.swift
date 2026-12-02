@@ -115,14 +115,14 @@ final class SupabaseAdapterTests: XCTestCase {
                        ["id", "user_id", "workspace_id", "term", "translation", "entered_side", "category",
                         "created_at", "deleted_at", "ease_factor", "interval_days", "repetitions", "due_date",
                         "last_review_grade", "knowledge_tier", "consecutive_soft_misses", "lapse_count",
-                        "fsrs_state", "fsrs_stability", "fsrs_difficulty", "fsrs_learning_step",
+                        "game_tier_quarters", "game_tier_base", "fsrs_state", "fsrs_stability", "fsrs_difficulty", "fsrs_learning_step",
                         "fsrs_last_review", "catalog_entry_id"])
         for legacy in ["term_language", "translation_language", "entered_language", "folder_ids"] {
             XCTAssertFalse(object.keys.contains(legacy), "\(legacy) no longer exists on the server")
         }
         XCTAssertFalse(object.keys.contains("updated_at"), "the server assigns updated_at")
         for key in ["deleted_at", "last_review_grade", "knowledge_tier", "fsrs_state", "fsrs_stability",
-                    "fsrs_difficulty", "fsrs_last_review", "catalog_entry_id"] {
+                    "fsrs_difficulty", "fsrs_last_review", "catalog_entry_id", "game_tier_base"] {
             XCTAssertTrue(object[key] is NSNull, "\(key) must be an explicit null")
         }
         // The select list names exactly the decoded columns.
@@ -267,5 +267,49 @@ final class SupabaseAdapterTests: XCTestCase {
         let provider = SupabaseClientProvider()
         _ = SupabaseSyncRemote(provider: provider)
         XCTAssertFalse(provider.isClientCreated)
+    }
+
+    func testWordUpsertEncodesTheGameCounterWithAnExplicitNullBase() throws {
+        func upsert(quarters: Int, base: Int?) -> RemoteWordUpsert {
+            RemoteWordUpsert(
+                id: UUID(), userID: UUID(), workspaceID: WorkspaceID.legacy, term: "kot", translation: "кот",
+                enteredSide: "translation", category: "other",
+                createdAt: Date(timeIntervalSince1970: 1_800_000_000), deletedAt: nil, easeFactor: 2.5,
+                intervalDays: 0, repetitions: 0, dueDate: Date(timeIntervalSince1970: 1_800_000_000),
+                lastReviewGrade: nil, knowledgeTier: 2, consecutiveSoftMisses: 0,
+                gameTierQuarters: quarters, gameTierBase: base)
+        }
+        let set = try jsonObject(upsert(quarters: 3, base: 2))
+        XCTAssertEqual(set["game_tier_quarters"] as? Int, 3)
+        XCTAssertEqual(set["game_tier_base"] as? Int, 2)
+        let none = try jsonObject(upsert(quarters: 0, base: nil))
+        XCTAssertEqual(none["game_tier_quarters"] as? Int, 0)
+        XCTAssertTrue(none["game_tier_base"] is NSNull)
+        let columns = Set(RemoteWordUpsert.selectColumns.split(separator: ",").map(String.init))
+        XCTAssertTrue(columns.isSuperset(of: ["game_tier_quarters", "game_tier_base"]))
+    }
+
+    func testWordRecordDecodesTheGameCounterAndOldRowsWithoutIt() throws {
+        func json(extra: String) -> Data {
+            Data("""
+            {"id":"\(UUID().uuidString)","user_id":"\(UUID().uuidString)",
+             "workspace_id":"\(WorkspaceID.legacy.uuidString)","term":"kot","translation":"кот",
+             "entered_side":"translation","category":"other","created_at":"2026-11-17T22:50:00.123Z",
+             "updated_at":"2026-11-17T22:50:00.123Z","deleted_at":null,"ease_factor":2.5,"interval_days":0,
+             "repetitions":0,"due_date":"2026-11-17T22:50:00.123Z","last_review_grade":null,
+             "knowledge_tier":2,"consecutive_soft_misses":0\(extra)}
+            """.utf8)
+        }
+        let decoder = PostgrestClient.Configuration.jsonDecoder
+        let with = try decoder.decode(RemoteWordRecord.self, from: json(extra: #","game_tier_quarters":3,"game_tier_base":2"#))
+        XCTAssertEqual(with.gameTierQuarters, 3)
+        XCTAssertEqual(with.gameTierBase, 2)
+        let without = try decoder.decode(RemoteWordRecord.self, from: json(extra: ""))
+        XCTAssertNil(without.gameTierQuarters)
+        XCTAssertNil(without.gameTierBase)
+        let nulls = try decoder.decode(RemoteWordRecord.self,
+                                       from: json(extra: #","game_tier_quarters":0,"game_tier_base":null"#))
+        XCTAssertEqual(nulls.gameTierQuarters, 0)
+        XCTAssertNil(nulls.gameTierBase)
     }
 }

@@ -272,6 +272,32 @@ final class DailyStudyStore {
         return SlotCounts(reviewsDone: reviewsDone, newDone: newDone, introduced: introduced)
     }
 
+    /// Today's green game credits: words that reached tier 3 through a game today (`gameMasteredIDs`), minus
+    /// the words the slot progress currently counts (completed, not pending, introduced or answered while
+    /// due). Sticky: no tier, pending or free-practice check, so progress never goes backwards and a word
+    /// is never counted by both a slot and a credit.
+    private func gameCredits(in workspaceWords: [Word], now: Date) -> [Word] {
+        guard calendar.isDate(activity.day, inSameDayAs: now) else { return [] }
+        let masteredIDs = activity.gameMasteredIDs ?? []
+        guard !masteredIDs.isEmpty else { return [] }
+        let introducedIDs = activity.introducedIDs ?? []
+        let dueTodayIDs = activity.dueTodayAnsweredIDs ?? []
+        return workspaceWords.filter(\.isActive).filter { word in
+            let id = word.persistentModelID
+            guard masteredIDs.contains(id) else { return false }
+            let countedBySlot = activity.completedIDs.contains(id) && !activity.pendingIDs.contains(id)
+                && (introducedIDs.contains(id) || dueTodayIDs.contains(id))
+            return !countedBySlot
+        }
+    }
+
+    /// Today's missed game words in miss order, mapped to active words of the scope.
+    private func gameMissedWords(in scopeWords: [Word], now: Date) -> [Word] {
+        guard calendar.isDate(activity.day, inSameDayAs: now) else { return [] }
+        let words = scopeWords.filter(\.isActive)
+        return (activity.gameMissedIDs ?? []).compactMap { id in words.first { $0.persistentModelID == id } }
+    }
+
     /// Reviews due at pin time: non-new words due now and not done, pending non-new words, and the reviews
     /// already done today (so a mid-day re-pin keeps done work inside the slots).
     private func reviewsAtPin(in words: [Word], counts: SlotCounts, now: Date) -> Int {
@@ -360,6 +386,8 @@ final class DailyStudyStore {
         let progress: Summary
         let split: PlanSplit
         let slots: DaySlots?
+        /// Green game credits past the plan's total (over-fulfilment); 0 without games or a goal.
+        var gameBeyondPlan: Int = 0
     }
 
     /// Pure read for views: the pinned slots, or the same numbers computed (not stored) before the pin.
@@ -377,14 +405,31 @@ final class DailyStudyStore {
                                               catalogNewWords: plan.catalogCount, now: now),
                              slots: nil)
         }
-        let counts = slotCounts(in: workspaceWords.filter(\.isActive), now: now)
+        let activeWords = workspaceWords.filter(\.isActive)
+        let counts = slotCounts(in: activeWords, now: now)
         let done = DailyPlan.slotProgress(reviewSlots: slots.reviewSlots, newSlots: slots.newSlots,
                                           reviewsDone: counts.reviewsDone, newDone: counts.newDone)
+        let credited = DailyPlan.creditedProgress(slotCompleted: done.completed, total: done.total,
+                                                  gameCredits: gameCredits(in: activeWords, now: now).count)
         let plan = todayPlan(goalMinutes: goalMinutes, workspaceWords: workspaceWords,
                              includesCatalog: includesCatalog, catalogEntries: catalogEntries, slots: slots, now: now)
         return DayStatus(plan: plan,
-                         progress: Summary(completed: done.completed, remaining: done.total - done.completed),
-                         split: PlanSplit(reviews: slots.reviewSlots, newWords: slots.newSlots), slots: slots)
+                         progress: Summary(completed: credited.completed, remaining: done.total - credited.completed),
+                         split: PlanSplit(reviews: slots.reviewSlots, newWords: slots.newSlots), slots: slots,
+                         gameBeyondPlan: credited.beyondPlan)
+    }
+
+    /// `dayStatus` for the active workspace, the way Today and the game screen both compute it.
+    func dayStatus(workspaces: WorkspaceStore, catalog: CatalogStore, storedWords: [Word],
+                   now: Date = .now) -> DayStatus {
+        dayStatus(goalMinutes: workspaces.active?.goalMinutes, workspaceID: workspaces.activeID,
+                  workspaceWords: WorkspaceScope.words(storedWords, workspaceID: workspaces.activeID),
+                  includesCatalog: workspaces.active != nil,
+                  catalogEntries: { limit in
+                      workspaces.active.map {
+                          catalog.entries(for: $0, storedWords: storedWords, excluding: [], limit: limit)
+                      } ?? []
+                  }, now: now)
     }
 
     /// The plan as a scope sees it: unchanged for the whole workspace; for a folder no quota,
@@ -404,7 +449,26 @@ final class DailyStudyStore {
     /// 3. `.extra`: further never-reviewed words (and catalog entries) beyond the plan;
     /// 4. `.none`: free practice.
     /// Without slots (no goal) only due reviews are served.
+    ///
+    /// Game rules on top (see `DailyPlan.leadingGameMisses`): a word credited green by a game today is skipped
+    /// unless it is pending (it keeps its FSRS due date), and today's game misses lead the batch. In the
+    /// whole-workspace scope every miss leads; in a folder scope only that folder's misses do.
     private func nextBatch(scopeWords: [Word], workspaceWords: [Word], plan: TodayPlan, slots: DaySlots?,
+                           includesCatalog: Bool, catalogEntries: (_ limit: Int) -> [CatalogEntry],
+                           now: Date) -> (kind: DailyPlan.BatchKind, words: [Word], intros: [CatalogEntry]) {
+        let isToday = calendar.isDate(activity.day, inSameDayAs: now)
+        let credited = isToday ? (activity.gameMasteredIDs ?? []) : []
+        let pending = pendingIDs(now: now)
+        let scope = credited.isEmpty ? scopeWords : scopeWords.filter {
+            !credited.contains($0.persistentModelID) || pending.contains($0.persistentModelID)
+        }
+        let base = planBatch(scopeWords: scope, workspaceWords: workspaceWords, plan: plan, slots: slots,
+                             includesCatalog: includesCatalog, catalogEntries: catalogEntries, now: now)
+        return DailyPlan.leadingGameMisses(missed: gameMissedWords(in: scope, now: now), words: base.words,
+                                           intros: base.intros, kind: base.kind)
+    }
+
+    private func planBatch(scopeWords: [Word], workspaceWords: [Word], plan: TodayPlan, slots: DaySlots?,
                            includesCatalog: Bool, catalogEntries: (_ limit: Int) -> [CatalogEntry],
                            now: Date) -> (kind: DailyPlan.BatchKind, words: [Word], intros: [CatalogEntry]) {
         let pending = pendingIDs(now: now)
@@ -565,6 +629,7 @@ final class DailyStudyStore {
                                 wasNew: DailyPlan.isNew(word), wasDueToday: isPlanDue(word, now: now), now: now)
         let commit = try repository.prepareSave(next)
         let previous = (word.knowledgeTier, word.consecutiveSoftMisses)
+        let previousGame = (word.gameTierQuarters, word.gameTierBase)
         let previousSRS = SRSState(word: word)
         let previousUpdatedAt = word.updatedAt
         let isDue = word.dueDate <= now
@@ -586,6 +651,7 @@ final class DailyStudyStore {
             try logger.logged("word_progress.save") { try context.save() }
         } catch {
             (word.knowledgeTier, word.consecutiveSoftMisses) = previous
+            (word.gameTierQuarters, word.gameTierBase) = previousGame
             previousSRS.write(to: word)
             word.updatedAt = previousUpdatedAt
             if let entry { discard(entry, in: context) }
@@ -596,6 +662,114 @@ final class DailyStudyStore {
         logAnswer(mode, isCorrect: isCorrect)
         changeSignal?.notify()
         return assessment
+    }
+
+    // MARK: Word games
+
+    /// What one finished game round did to the words.
+    struct GameRoundEffect: Equatable {
+        /// Words whose knowledge tier changed by a full step.
+        let tierChanged: Int
+        /// Words that reached tier 3 in this round, in input order.
+        let newlyGreen: [PersistentIdentifier]
+    }
+
+    /// The single game to word/plan write for one finished round: each `steps` entry is one net quarter
+    /// (-1 or +1) through `KnowledgeProgressService.applyGameStep`; `missed` words go on today's game-miss
+    /// list (served first in the next batch); words that reach tier 3 become today's green credit (counted
+    /// toward the plan by `dayStatus`). It never grades a card, touches the FSRS schedule, writes a
+    /// `ReviewLogEntry` or changes the answered/completed/pending sets. A word whose tier or counter changed
+    /// gets `updatedAt = now` once; the change signal fires once per round. On a failed save every word is
+    /// restored and no activity is published.
+    ///
+    /// Future: game answers that count as plan answers would go through a `recordGameAnswers` sibling that
+    /// reuses `nextActivity`; not implemented.
+    @discardableResult
+    func recordGameRound(steps: [(word: Word, quarters: Int)], missed: [Word], context: ModelContext,
+                         now: Date = .now) throws -> GameRoundEffect {
+        refresh(now: now)
+        struct Snapshot {
+            let word: Word
+            let tier: Int?
+            let softMisses: Int
+            let quarters: Int
+            let base: Int?
+            let updatedAt: Date?
+        }
+        var snapshots: [Snapshot] = []
+        var newlyGreen: [PersistentIdentifier] = []
+        var tierChanged = 0
+        var changedWords = 0
+        var seen: [PersistentIdentifier] = []
+        for step in steps where step.word.isActive && !seen.contains(step.word.persistentModelID) {
+            let word = step.word
+            seen.append(word.persistentModelID)
+            let snapshot = Snapshot(word: word, tier: word.knowledgeTier, softMisses: word.consecutiveSoftMisses,
+                                    quarters: word.gameTierQuarters, base: word.gameTierBase,
+                                    updatedAt: word.updatedAt)
+            let before = KnowledgeProgressService.tier(for: word)
+            let outcome = KnowledgeProgressService.applyGameStep(step.quarters, to: word)
+            snapshots.append(snapshot)
+            if outcome.tierChanged { tierChanged += 1 }
+            if outcome.tier == KnowledgeProgressService.maximumTier, before < KnowledgeProgressService.maximumTier {
+                newlyGreen.append(word.persistentModelID)
+            }
+            if outcome.tierChanged || word.gameTierQuarters != snapshot.quarters {
+                word.updatedAt = now
+                changedWords += 1
+            }
+        }
+
+        var next = activity
+        var missedIDs = next.gameMissedIDs ?? []
+        var masteredIDs = next.gameMasteredIDs ?? []
+        for word in missed where word.isActive {
+            let id = word.persistentModelID
+            if !missedIDs.contains(id) { missedIDs.append(id) }
+        }
+        for id in newlyGreen {
+            if !masteredIDs.contains(id) { masteredIDs.append(id) }
+            missedIDs.removeAll { $0 == id }
+        }
+        next.gameMissedIDs = missedIDs.isEmpty ? nil : missedIDs
+        next.gameMasteredIDs = masteredIDs.isEmpty ? nil : masteredIDs
+        func restore() {
+            for snapshot in snapshots {
+                snapshot.word.knowledgeTier = snapshot.tier
+                snapshot.word.consecutiveSoftMisses = snapshot.softMisses
+                snapshot.word.gameTierQuarters = snapshot.quarters
+                snapshot.word.gameTierBase = snapshot.base
+                snapshot.word.updatedAt = snapshot.updatedAt
+            }
+        }
+        let commit: () -> Void
+        do {
+            commit = try repository.prepareSave(next)
+            if !snapshots.isEmpty { try logger.logged("game_progress.save") { try context.save() } }
+        } catch {
+            restore()
+            throw error
+        }
+        activity = next
+        commit()
+        if changedWords > 0 { changeSignal?.notify() }
+        return GameRoundEffect(tierChanged: tierChanged, newlyGreen: newlyGreen)
+    }
+
+    /// Puts words on today's game-miss list (no duplicates, miss order). Touches nothing else: no `Word`
+    /// write, no change signal, no log entry, no completion or plan set.
+    func recordGameMisses(_ words: [Word], now: Date = .now) throws {
+        refresh(now: now)
+        var next = activity
+        var missedIDs = next.gameMissedIDs ?? []
+        for word in words where word.isActive && !missedIDs.contains(word.persistentModelID) {
+            missedIDs.append(word.persistentModelID)
+        }
+        guard missedIDs != (next.gameMissedIDs ?? []) else { return }
+        next.gameMissedIDs = missedIDs
+        let commit = try repository.prepareSave(next)
+        activity = next
+        commit()
     }
 
     /// Reinforcement (guided session): the answer is logged and counted, nothing else changes. The
@@ -654,6 +828,7 @@ final class DailyStudyStore {
         let commit = try repository.prepareSave(next)
         let previous = SRSState(word: word)
         let previousKnowledge = (word.knowledgeTier, word.consecutiveSoftMisses)
+        let previousGame = (word.gameTierQuarters, word.gameTierBase)
         let previousUpdatedAt = word.updatedAt
         KnowledgeProgressService.setTier(from: grade, on: word)
         let transition = SRSEngine.transition(grade, from: previous, now: now)
@@ -667,6 +842,7 @@ final class DailyStudyStore {
         } catch {
             previous.write(to: word)
             (word.knowledgeTier, word.consecutiveSoftMisses) = previousKnowledge
+            (word.gameTierQuarters, word.gameTierBase) = previousGame
             word.updatedAt = previousUpdatedAt
             if let entry { discard(entry, in: context) }
             throw error
@@ -729,6 +905,9 @@ final class DailyStudyStore {
         // Keep the stored JSON as before until the plan fields are needed.
         next.introducedIDs = introducedIDs.isEmpty ? nil : introducedIDs
         next.dueTodayAnsweredIDs = dueTodayAnsweredIDs.isEmpty ? nil : dueTodayAnsweredIDs
+        // A plan-affecting answer takes the word off today's game-miss list.
+        next.gameMissedIDs?.removeAll { $0 == wordID }
+        if next.gameMissedIDs?.isEmpty == true { next.gameMissedIDs = nil }
         return next
     }
 }

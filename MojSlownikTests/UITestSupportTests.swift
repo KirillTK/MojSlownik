@@ -31,7 +31,7 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(UITestFixture.allCases.map(\.rawValue),
                        ["empty", "basicVocabulary", "dueForReview", "foldersOrdered", "freshInstall",
                         "multiWorkspace", "sameScriptWorkspace", "syncedVocabulary", "studyProgress", "dailyPlan", "catalogStart", "catalogSets", "guidedSession",
-                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue"])
+                        "guidedCatalog", "todayBatches", "folderPlanDone", "offPlanDue", "wordGames"])
         XCTAssertEqual(UITestSyncState.allCases.map(\.rawValue),
                        ["empty", "remoteVocabulary", "failsOnce", "linkedToOtherAccount", "syncedThenRemoteChanges",
                         "remoteWorkspaces"])
@@ -699,6 +699,111 @@ final class UITestSupportTests: XCTestCase {
         let german = WorkspaceID.make(term: "de", translation: "ru")
         XCTAssertEqual(remote.server.workspaces.values.first { $0.id == german }?.dailyMinutes, 20)
         XCTAssertNil(remote.server.workspaces.values.first { $0.id == WorkspaceID.legacy }?.dailyMinutes)
+    }
+
+    // MARK: Word games
+
+    func testWordGamesFixtureHasEightWordsAndOneDueReviewOneStepFromGreen() throws {
+        let resources = try AppResources.uiTest(
+            UITestLaunchConfiguration(fixture: .wordGames, prefill: nil, games: .quick), now: now)
+        let all = try resources.container.mainContext.fetch(FetchDescriptor<Word>())
+        XCTAssertEqual(all.count, 8)
+        XCTAssertEqual(Set(all.filter { $0.dueDate <= now }.map(\.term)), ["ryba"])
+        let ryba = try XCTUnwrap(all.first { $0.term == "ryba" })
+        XCTAssertEqual(ryba.knowledgeTier, 2)
+        XCTAssertEqual(ryba.gameTierQuarters, 3)
+        XCTAssertEqual(ryba.gameTierBase, 2)
+        XCTAssertEqual(all.filter { $0.term != "ryba" }.map { KnowledgeProgressService.tier(for: $0) }, Array(repeating: 2, count: 7))
+        XCTAssertEqual(resources.workspaces.active?.goalMinutes, 5)
+        XCTAssertEqual(all.sorted { $0.createdAt < $1.createdAt }.map(\.term),
+                       ["ryba", "ser", "mleko", "książka", "chleb", "woda", "dom", "kot"])
+        let status = resources.dailyStudy.dayStatus(
+            goalMinutes: resources.workspaces.active?.goalMinutes, workspaceID: resources.workspaces.activeID,
+            workspaceWords: all, includesCatalog: false, catalogEntries: { _ in [] }, now: now)
+        XCTAssertEqual(status.progress, .init(completed: 0, remaining: 1))
+        XCTAssertEqual(status.split, .init(reviews: 1, newWords: 0))
+        let pool = resources.games.pool(for: all)
+        XCTAssertEqual(pool.targets.map(\.term), ["ryba", "ser", "mleko", "książka", "chleb", "woda", "dom", "kot"])
+        XCTAssertEqual(GamesEntryStatus.make(pool: pool, lastResult: nil), .intro)
+    }
+
+    func testOneCorrectGameAnswerTurnsRybaGreenAndCreditsThePlan() throws {
+        let resources = try AppResources.uiTest(
+            UITestLaunchConfiguration(fixture: .wordGames, prefill: nil, games: .quick), now: now)
+        let context = resources.container.mainContext
+        let all = try context.fetch(FetchDescriptor<Word>())
+        let pool = resources.games.pool(for: all)
+        let config = resources.games.config(for: .trueFalse, voiceOverRunning: false)
+        var round = TrueFalseRound(pool: pool, config: config)
+        round.start(at: 0)
+        XCTAssertEqual(round.prompt?.word.term, "ryba")
+        round.answer(true, at: 0)
+        let result = round.result()
+        let outcome = resources.games.finish(
+            result, poolWords: all, workspaceID: try XCTUnwrap(resources.workspaces.activeID),
+            dayStatus: {
+                resources.dailyStudy.dayStatus(goalMinutes: 5, workspaceID: resources.workspaces.activeID,
+                                               workspaceWords: all, includesCatalog: false,
+                                               catalogEntries: { _ in [] }, now: now)
+            }, context: context, now: now)
+        XCTAssertEqual(outcome.greenWords, [GameMissedWord(term: "ryba", translation: "рыба")])
+        XCTAssertEqual(outcome.planCredit, 1)
+    }
+
+    func testParseGamesQuickStandardAndUnknown() throws {
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "quick"])?.games, .quick)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "standard"])?.games,
+                       .standard)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.games,
+                       .standard, "the default")
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "quick"])?.fixture,
+                       .empty, "the games key alone implies .empty")
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "fast"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownGames("fast"))
+            XCTAssertTrue($0.localizedDescription.contains("fast"))
+        }
+        XCTAssertEqual(UITestGames.allCases.map(\.rawValue), ["standard", "quick"])
+    }
+
+    func testQuickEnvironmentFreezesTheClockAndShortensRounds() {
+        let quick = UITestLaunchConfiguration(fixture: .wordGames, prefill: nil, games: .quick).makeEnvironment()
+        let clock = quick.makeClock()
+        XCTAssertTrue(clock is FrozenGameClock)
+        XCTAssertEqual(clock.now(), 0)
+        var tf = GameKind.trueFalse.defaultConfig
+        quick.overrides(.trueFalse, &tf)
+        XCTAssertEqual(tf.order, .stable)
+        XCTAssertEqual(tf.answerLimit, 3)
+        var pairs = GameKind.timedPairs.defaultConfig
+        quick.overrides(.timedPairs, &pairs)
+        XCTAssertEqual(pairs.answerLimit, 2)
+        var memory = GameKind.memory.defaultConfig
+        quick.overrides(.memory, &memory)
+        XCTAssertEqual(memory.memoryPairs, 2)
+        XCTAssertNil(memory.answerLimit)
+        let standard = UITestLaunchConfiguration(fixture: .empty, prefill: nil).makeEnvironment()
+        var live = GameKind.trueFalse.defaultConfig
+        standard.overrides(.trueFalse, &live)
+        XCTAssertEqual(live, GameKind.trueFalse.defaultConfig)
+        XCTAssertTrue(standard.makeClock() is SystemGameClock)
+    }
+
+    func testUITestSyncRemoteKeepsTheGameCounterOnUpsertAndReplacing() async throws {
+        let user = StaticAuthBackend.testAccount.userID
+        let remote = InMemorySyncRemote(currentUserID: user)
+        let id = UUID()
+        let workspace = WorkspaceID.legacy
+        _ = try await remote.upsertWords([RemoteWordUpsert(
+            id: id, userID: user, workspaceID: workspace, term: "kot", translation: "кот", enteredSide: "term",
+            category: WordCategory.other.stableID, createdAt: now, deletedAt: nil, easeFactor: 2.5, intervalDays: 0,
+            repetitions: 0, dueDate: now, lastReviewGrade: nil, knowledgeTier: 2, consecutiveSoftMisses: 0,
+            gameTierQuarters: 3, gameTierBase: 2)])
+        let stored = try XCTUnwrap(remote.word(id: id, userID: user))
+        XCTAssertEqual(stored.gameTierQuarters, 3)
+        XCTAssertEqual(stored.gameTierBase, 2)
+        let renamed = stored.replacing(term: "kotek")
+        XCTAssertEqual(renamed.gameTierQuarters, 3)
+        XCTAssertEqual(renamed.gameTierBase, 2)
     }
 }
 #endif

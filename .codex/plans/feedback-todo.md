@@ -126,8 +126,44 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [ ] App Intent "Scan text" + Control Center / Lock Screen control (iOS 18, `#available`), Action button
 - [ ] Placement mini-test for "I don't know my level"
 - [ ] More levels/pairs; topic picker after onboarding
+- [ ] **"Learned" vs knowledge ring mismatch (open problem, no decision yet; user 2026-12-02).**
+      Two independent measures of "knowing a word" disagree:
+      - Progress card «выучено / учу / новые» (`StudyProgress.stage`, `StudyProgress.swift:32`): learned =
+        FSRS `intervalDays >= 21` (`learnedThresholdDays`); learning = reviewed, shorter interval; new = never
+        reviewed. Also drives folder/set progress bars and hard words (`isHardWord`).
+      - Knowledge ring (`KnowledgeProgressService`, tier 0–3, `word.knowledgeTier`, synced): recent answer
+        quality. A flashcard grade sets it directly (Не помню → 0 … Легко → 3); quiz/listening move it ±1;
+        from Phase 6 games move it ±0.25 (local quarter-step counter).
+      - Achievement «Знаток» counts mastered words by ring tier 3 (`Achievements.swift:70`), the Progress
+        card by interval, so the app shows two different "learned" counts.
+      Symptoms: one «Легко» on day 1 makes the ring green while the word is still «учу»; a learned word
+      (interval ≥ 21) with a fresh miss shows a red ring.
+      Options discussed (not chosen): (a) learned = ring at max (simple, one measure; easy to inflate in
+      one evening, counts jump and drop); (b) keep both but rename/explain them; (c) learned = ring at max
+      where the top tier needs correct answers on different days (ring capped at 2 within one day), used
+      everywhere (ring, Progress card, achievements, game plan credit). Assistant leaned to (c).
+      Coupling: Phase 6 games credit today's plan with words that reach ring tier 3 in games
+      (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
+      function so the game credit follows it.
 
-## Phase 6 — Word games, Elevate-style (large) · [ ] idea, not started
+## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [~] planning
+
+- [x] Design chosen 2026-12-02: entry C (dark «Разминка» card under the camera card), result R2 (yellow
+      card + last-7 chart): [word-games/mockups.html](word-games/mockups.html)
+- [x] `/ios-feature-flow` plan: [word-games.md](word-games.md) (approved 2026-12-02, Revision 6). User 2026-12-02: games
+      move the knowledge ring ±0.25 per answer (FSRS untouched); words that turn green in games count toward
+      today's plan until it is done, beyond that as over-fulfilment; a finished game counts for the streak;
+      «Разминка» achievement in this batch; rounds are host-agnostic for a later Today-plan integration
+- [x] Migration `20261202120000_words_game_tier` applied to Supabase 2026-12-02 (history version aligned
+      with the file; columns and CHECK constraints verified); security/performance advisors: nothing new
+- [x] Implementation: Services/Games (3 engines, pool/deck, clock, records), GameStore + GameRoundSession,
+      knowledge ±0.25 (synced counter), plan credit (sticky till midnight), misses lead the next batch,
+      «Разминка» achievement, Today card + picker + games + R2 result, GamesFlowTests (5). Build clean,
+      1229 unit tests green, 32 affected E2E green locally, reviews done; screenshots approved 2026-12-02
+      after copy fixes («Изучили N слов», «На повтор: N», no picker hint, chart from the 2nd result)
+- [ ] PR → CI green → merge
+- Manual (device): haptics, swipe feel, VoiceOver walk-through, Reduce Motion, AX5 Timed pairs live,
+  background pause mid-round
 
 Short 60–90 s rounds that each train one skill, with score, personal best and rising difficulty
 (reference: Elevate). Brainstorm 2026-12-01.

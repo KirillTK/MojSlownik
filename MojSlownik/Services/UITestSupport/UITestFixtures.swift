@@ -51,6 +51,12 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// so the plan is done (1 of 1) with an off-plan due review left. The quiz pool is 3, so a guided
     /// session is cards, spelling and listening only.
     case offPlanDue
+    /// pl ← ru with a daily goal of 5 and 8 words (kot, dom, woda, chleb, książka, mleko, ser, ryba): seven
+    /// are learned and not due (+30 d, derived tier 2); ryba, the oldest, is the one due review with
+    /// `knowledgeTier` 2, `gameTierQuarters` 3 and `gameTierBase` 2, so one counted correct game answer
+    /// turns it green. Oldest first (the stable game order): ryba, ser, mleko, książka, chleb, woda, dom,
+    /// kot. The plan is 1 review slot (0 of 1, hero "Start"). Launch it with `UITEST_GAMES=quick`.
+    case wordGames
 
     static let lesson1ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F1")!
     static let lesson2ID = UUID(uuidString: "00000000-0000-0000-0000-0000000000F2")!
@@ -181,6 +187,19 @@ enum UITestFixture: String, CaseIterable, Sendable {
             late.dueDate = Calendar.autoupdatingCurrent.startOfDay(for: now).addingTimeInterval(1)
             words = [word("яблоко", "jabłko", .translation, due: true), late, // l10n:data
                      word("вода", "woda", .term)] // l10n:data
+        case .wordGames:
+            workspace.dailyMinutes = 5
+            // Created in list order: each word is older than the one before it, so ryba is the oldest.
+            words = [word("кот", "kot", .translation), word("дом", "dom", .term), // l10n:data
+                     word("вода", "woda", .term), word("хлеб", "chleb", .translation), // l10n:data
+                     word("книга", "książka", .translation), word("молоко", "mleko", .translation), // l10n:data
+                     word("сыр", "ser", .translation), // l10n:data
+                     word("рыба", "ryba", .translation, due: true)] // l10n:data
+            if let due = words.last {
+                due.knowledgeTier = 2
+                due.gameTierQuarters = 3
+                due.gameTierBase = 2
+            }
         case .catalogStart:
             workspace.dailyMinutes = 5
         case .guidedSession:

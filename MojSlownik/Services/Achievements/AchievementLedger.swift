@@ -7,6 +7,8 @@ enum PracticeMode: String, Codable {
 enum AchievementEvent: Equatable {
     case answer(mode: PracticeMode, isCorrect: Bool)
     case quizFinished(correct: Int, total: Int)
+    /// A word game round that ran to its end (an abandoned round sends nothing).
+    case gameFinished
 
     /// `scoreAfter` includes this answer. The finish event is emitted only for the last question.
     static func quizAnswer(index: Int, count: Int, scoreAfter: Int, isCorrect: Bool) -> [AchievementEvent] {
@@ -24,6 +26,7 @@ struct AchievementLedger: Codable, Equatable {
     var correctAnswers = 0
     var listeningCorrect = 0
     var perfectQuizzes = 0
+    var gamesPlayed = 0
     var currentStreakDays = 0
     var longestStreakDays = 0
     var lastStudyDay: Date?
@@ -37,6 +40,7 @@ struct AchievementLedger: Codable, Equatable {
         correctAnswers = try container.decodeIfPresent(Int.self, forKey: .correctAnswers) ?? 0
         listeningCorrect = try container.decodeIfPresent(Int.self, forKey: .listeningCorrect) ?? 0
         perfectQuizzes = try container.decodeIfPresent(Int.self, forKey: .perfectQuizzes) ?? 0
+        gamesPlayed = try container.decodeIfPresent(Int.self, forKey: .gamesPlayed) ?? 0
         currentStreakDays = try container.decodeIfPresent(Int.self, forKey: .currentStreakDays) ?? 0
         longestStreakDays = try container.decodeIfPresent(Int.self, forKey: .longestStreakDays) ?? 0
         lastStudyDay = try container.decodeIfPresent(Date.self, forKey: .lastStudyDay)
@@ -57,6 +61,9 @@ struct AchievementLedger: Codable, Equatable {
             updateStreak(now: now, calendar: calendar)
         case .quizFinished(let correct, let total):
             if Self.isPerfectQuiz(correct: correct, total: total) { perfectQuizzes += 1 }
+        case .gameFinished:
+            gamesPlayed += 1
+            updateStreak(now: now, calendar: calendar)
         }
     }
 
@@ -80,6 +87,7 @@ struct AchievementLedger: Codable, Equatable {
             .correctAnswers: correctAnswers,
             .listeningCorrect: listeningCorrect,
             .perfectQuizzes: perfectQuizzes,
+            .gamesPlayed: gamesPlayed,
             .currentStreakDays: currentStreakDays,
             .longestStreakDays: longestStreakDays
         ])

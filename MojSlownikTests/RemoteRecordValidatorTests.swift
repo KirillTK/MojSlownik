@@ -17,6 +17,7 @@ final class RemoteRecordValidatorTests: XCTestCase {
                       easeFactor: Double = 2.5, intervalDays: Double = 1, repetitions: Int = 1,
                       dueDate: Date? = nil, grade: String? = "good", tier: Int? = 2,
                       softMisses: Int = 0, lapseCount: Int? = nil,
+                      gameQuarters: Int? = nil, gameBase: Int? = nil,
                       fsrs: FSRSMemory? = nil) -> RemoteWordRecord {
         RemoteWordRecord(id: id, userID: userID ?? owner, workspaceID: workspaceID ?? workspace, term: term,
                          translation: translation, enteredSide: entered, category: category,
@@ -25,6 +26,7 @@ final class RemoteRecordValidatorTests: XCTestCase {
                          easeFactor: easeFactor, intervalDays: intervalDays, repetitions: repetitions,
                          dueDate: dueDate ?? now.addingTimeInterval(86_400), lastReviewGrade: grade,
                          knowledgeTier: tier, consecutiveSoftMisses: softMisses, lapseCount: lapseCount,
+                         gameTierQuarters: gameQuarters, gameTierBase: gameBase,
                          fsrsState: fsrs?.state, fsrsStability: fsrs?.stability,
                          fsrsDifficulty: fsrs?.difficulty, fsrsLearningStep: fsrs.map(\.learningStep),
                          fsrsLastReview: fsrs?.lastReviewedAt)
@@ -492,5 +494,45 @@ final class RemoteRecordValidatorTests: XCTestCase {
             record.dailyMinutes = minutes
             assertRejects(record, .invalidPlan)
         }
+    }
+
+    // MARK: Word-game counter
+
+    func testValidGameTierKeepsInRangePairsAndDefaultsEverythingElse() {
+        func check(_ quarters: Int?, _ base: Int?, _ expected: (Int, Int?),
+                   file: StaticString = #filePath, line: UInt = #line) {
+            let result = RemoteRecordValidator.validGameTier(quarters: quarters, base: base)
+            XCTAssertEqual(result.0, expected.0, file: file, line: line)
+            XCTAssertEqual(result.1, expected.1, file: file, line: line)
+        }
+        check(3, 2, (3, 2))
+        check(-3, 0, (-3, 0))
+        check(0, nil, (0, nil))
+        check(0, 3, (0, 3))
+        check(4, 2, (0, nil))
+        check(-4, 2, (0, nil))
+        check(1, nil, (0, nil))
+        check(0, 4, (0, nil))
+        check(0, -1, (0, nil))
+        check(nil, nil, (0, nil))
+        check(nil, 2, (0, nil))
+    }
+
+    func testARowWithAnInvalidGameCounterIsStillAcceptedWithItsTierAndScheduleIntact() throws {
+        let result = try validate(word(intervalDays: 3, repetitions: 4, tier: 2, gameQuarters: 9, gameBase: 7))
+        XCTAssertEqual(result.gameTierQuarters, 0)
+        XCTAssertNil(result.gameTierBase)
+        XCTAssertEqual(result.knowledgeTier, 2)
+        XCTAssertEqual(result.intervalDays, 3)
+        XCTAssertEqual(result.repetitions, 4)
+    }
+
+    func testAValidGameCounterPassesThroughAndMissingColumnsAreDefaults() throws {
+        let kept = try validate(word(gameQuarters: 2, gameBase: 1))
+        XCTAssertEqual(kept.gameTierQuarters, 2)
+        XCTAssertEqual(kept.gameTierBase, 1)
+        let old = try validate(word())
+        XCTAssertEqual(old.gameTierQuarters, 0)
+        XCTAssertNil(old.gameTierBase)
     }
 }
