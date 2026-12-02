@@ -113,12 +113,17 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 - [x] Migration `20261130120000_catalog_topics_more` on Supabase (checked 2026-12-01); advisors: nothing new
 - [x] PR → CI green → merged (PR #25)
 - [x] A1 review merged (PR #30)
-- [~] Polish/English/German A2 (branch `feature/catalog-a2-content`): 381 concepts, all pairs (pl/de/en × ru/uk/en),
+- [x] Polish/English/German A2 (branch `feature/catalog-a2-content`, merged PR #31): 381 concepts, all pairs (pl/de/en × ru/uk/en),
       small-task path. One set per topic: A2 words join the topic's `a1.<topic>` set after the A1 words
       (user 2026-12-01); the level stays in the JSON for a later split. No same-term concepts inside a pair
       (term match would mark the other one met); old A1 ones left: de `sie`, `gut`, `groß`, `morgen`.
       Level step (D7) stays a separate design task
-- [ ] User reviews the A2 ru/uk glosses (`/catalog-translation-review`)
+- [~] A2 translation review (`/catalog-translation-review`, branch `fix/catalog-a2-review`, 2026-12-01):
+      381 concepts × 5 files read (en is the pivot); 0 high, 6 medium + 1 low applied (ru aspect pairs
+      `случаться, случиться`, `пользоваться, воспользоваться`, `изменять, изменить`; uk `користуватися,
+      скористатися`, `хочеться пити` + example, `одружений, заміжня`). Open: uk `відбуватися, статися`
+      (pair unverified), ru/uk gloss clashes `с`/`з` (since/with), `что`/`що` (that/what). Native-speaker
+      pass by the user is still the final gate
 - Sources: see roadmap › Content sources.
 
 ## Phase 5 — Later
