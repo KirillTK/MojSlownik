@@ -19,6 +19,31 @@ that changes a task's state (tick boxes, add branch/PR/plan links, note new deci
 
 Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 
+## MVP / release (next, user 2026-12-02) · in this order
+
+Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks/chats; size in brackets.
+
+1. [ ] **App Store blockers** (small–medium): in-app account deletion (guideline 5.1.1(v): Apple/Google
+       sign-in creates an account; also delete the user's Supabase rows + auth user), `PrivacyInfo.xcprivacy`
+       + App Privacy labels (entered/scanned text goes to external translation services; signed-in users send
+       content-free diagnostics), privacy policy and support URLs. Needed for App Store, not for TestFlight
+2. [ ] **Feedback form** (small): Account › «Обратная связь» — text + category, sent to a Supabase table with
+       RLS (like `app_logs`) or mailto; no user text in logs
+3. [ ] **Monthly streak calendar** (medium, design first): Account shows a month calendar of days when the
+       daily plan was done. Today only streak counters exist (`AchievementLedger`: current/longest/last day)
+       and today's `DailyActivity`; there is no per-day history → add a per-day record (plan done, counts),
+       synced so a reinstall keeps it; past study days can be partly rebuilt from review logs
+4. [ ] **Closed beta via TestFlight** (setup): paid Apple Developer Program, App Store Connect record, release
+       build points at the production Supabase project, Apple/Google sign-in configured for the bundle id,
+       `ITSAppUsesNonExemptEncryption = NO`; external group with a public link; collect feedback (TestFlight
+       screenshots + item 2). Before it: native-speaker pass on A1/A2 glosses (Content track) and the manual
+       device checks of the games (Phase 6)
+5. [ ] **Paywall** (medium): StoreKit 2 (subscription or one-time), switched on after the beta. Ads: open
+       decision — assistant recommends none for MVP (retention, ATT/consent/SDK privacy work); if ads come,
+       the subscription removes them
+6. [ ] **Store launch** (content): App Store screenshots (6.9" required; can be automated like the game
+       screenshots), 15–30 s preview video, en/ru texts and keywords, then submit for review
+
 ## Phase 0 — Camera access (small) · branch `feature/camera-access` · [x] merged
 
 - [x] Scan button: `camera.viewfinder` icon + visible "Scan" / «Сканировать» label (44 pt, VoiceOver)
@@ -126,31 +151,6 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       pass by the user is still the final gate
 - Sources: see roadmap › Content sources.
 
-## Phase 5 — Later
-
-- [ ] App Intent "Scan text" + Control Center / Lock Screen control (iOS 18, `#available`), Action button
-- [ ] Placement mini-test for "I don't know my level"
-- [ ] More levels/pairs; topic picker after onboarding
-- [ ] **"Learned" vs knowledge ring mismatch (open problem, no decision yet; user 2026-12-02).**
-      Two independent measures of "knowing a word" disagree:
-      - Progress card «выучено / учу / новые» (`StudyProgress.stage`, `StudyProgress.swift:32`): learned =
-        FSRS `intervalDays >= 21` (`learnedThresholdDays`); learning = reviewed, shorter interval; new = never
-        reviewed. Also drives folder/set progress bars and hard words (`isHardWord`).
-      - Knowledge ring (`KnowledgeProgressService`, tier 0–3, `word.knowledgeTier`, synced): recent answer
-        quality. A flashcard grade sets it directly (Не помню → 0 … Легко → 3); quiz/listening move it ±1;
-        from Phase 6 games move it ±0.25 (local quarter-step counter).
-      - Achievement «Знаток» counts mastered words by ring tier 3 (`Achievements.swift:70`), the Progress
-        card by interval, so the app shows two different "learned" counts.
-      Symptoms: one «Легко» on day 1 makes the ring green while the word is still «учу»; a learned word
-      (interval ≥ 21) with a fresh miss shows a red ring.
-      Options discussed (not chosen): (a) learned = ring at max (simple, one measure; easy to inflate in
-      one evening, counts jump and drop); (b) keep both but rename/explain them; (c) learned = ring at max
-      where the top tier needs correct answers on different days (ring capped at 2 within one day), used
-      everywhere (ring, Progress card, achievements, game plan credit). Assistant leaned to (c).
-      Coupling: Phase 6 games credit today's plan with words that reach ring tier 3 in games
-      (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
-      function so the game credit follows it.
-
 ## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged (PR #33)
 
 - [x] Design chosen 2026-12-02: entry C (dark «Разминка» card under the camera card), result R2 (yellow
@@ -183,16 +183,45 @@ Short 60–90 s rounds that each train one skill, with score, personal best and 
       penalty for a mistake
 - [x] "Memory": flip cards, find word ↔ translation pairs; calm, no timer
 
-Next steps: `/mobile-ios-design` mockups (entry card «Игры» on Today, the three games, result
-screen with score and personal best) → approval → `/ios-feature-flow`. Timed games need an injectable
-clock so E2E stays deterministic.
-
 **Games and FSRS (decided 2026-12-01: hybrid, option 3).** (1) a game result grades the card (risk: speed answers and 50 %
 guessing make noisy grades); (2) reinforcement only, schedule untouched (score, achievements, "over
 plan"); (3) hybrid, recommended: no "Good" from games, but a missed word becomes pending and comes
 back in the next Today batch.
 
-**Backlog (other ideas from the brainstorm):**
+## Post-MVP — tasks and ideas
+
+Not needed for the MVP; pick up after the release.
+
+**Tasks**
+
+
+- [ ] App Intent "Scan text" + Control Center / Lock Screen control (iOS 18, `#available`), Action button
+- [ ] Placement mini-test for "I don't know my level"
+- [ ] More levels/pairs; topic picker after onboarding
+- [ ] Level step in the wizard + Account row (D7; A2 content exists, needs design)
+- [ ] Games in the Today plan: a game stage in the guided session / daily workout (extension points in
+      word-games.md › Future: Today plan integration)
+- [ ] **"Learned" vs knowledge ring mismatch (open problem, no decision yet; user 2026-12-02).**
+      Two independent measures of "knowing a word" disagree:
+      - Progress card «выучено / учу / новые» (`StudyProgress.stage`, `StudyProgress.swift:32`): learned =
+        FSRS `intervalDays >= 21` (`learnedThresholdDays`); learning = reviewed, shorter interval; new = never
+        reviewed. Also drives folder/set progress bars and hard words (`isHardWord`).
+      - Knowledge ring (`KnowledgeProgressService`, tier 0–3, `word.knowledgeTier`, synced): recent answer
+        quality. A flashcard grade sets it directly (Не помню → 0 … Легко → 3); quiz/listening move it ±1;
+        from Phase 6 games move it ±0.25 (local quarter-step counter).
+      - Achievement «Знаток» counts mastered words by ring tier 3 (`Achievements.swift:70`), the Progress
+        card by interval, so the app shows two different "learned" counts.
+      Symptoms: one «Легко» on day 1 makes the ring green while the word is still «учу»; a learned word
+      (interval ≥ 21) with a fresh miss shows a red ring.
+      Options discussed (not chosen): (a) learned = ring at max (simple, one measure; easy to inflate in
+      one evening, counts jump and drop); (b) keep both but rename/explain them; (c) learned = ring at max
+      where the top tier needs correct answers on different days (ring capped at 2 within one day), used
+      everywhere (ring, Progress card, achievements, game plan credit). Assistant leaned to (c).
+      Coupling: Phase 6 games credit today's plan with words that reach ring tier 3 in games
+      (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
+      function so the game credit follows it.
+
+**Ideas: more word games** (brainstorm 2026-12-01)
 
 - Spelling: "Diacritics" (`zolw` → `żółw`, `ż/ź/rz`; Polish-specific); "Build the word" from
   shuffled letters with diacritic decoys
@@ -206,6 +235,9 @@ back in the next Today batch.
   hook into Achievements
 
 ## Decision log
+
+- 2026-12-02: MVP scope: App Store blockers, feedback form, monthly streak calendar, TestFlight beta,
+  paywall (after the beta), store launch. Everything else is post-MVP (tasks and ideas). Ads: open.
 
 - 2026-12-01: A2 sets: one set per topic with A1 and A2 mixed (A1 first); levels split in the UI later.
 - 2026-12-01: Content track next: A1 review first, then A2 (~400 concepts, all pairs, small-task path).
