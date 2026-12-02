@@ -151,7 +151,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
       (word-games.md, D4/OD-13); whatever is decided here should go through one shared "is learned"
       function so the game credit follows it.
 
-## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged
+## Phase 6 — Word games, Elevate-style (large) · branch `feature/word-games` · [x] merged (PR #33)
 
 - [x] Design chosen 2026-12-02: entry C (dark «Разминка» card under the camera card), result R2 (yellow
       card + last-7 chart): [word-games/mockups.html](word-games/mockups.html)
@@ -177,11 +177,11 @@ Short 60–90 s rounds that each train one skill, with score, personal best and 
 
 **First batch (chosen 2026-12-01, language-agnostic: any pl/en/de × ru/uk/en pair, current data is enough):**
 
-- [ ] "True / false": a "word — translation" pair, swipe right/left; tempo rises, streak multiplier;
+- [x] "True / false": a "word — translation" pair, swipe right/left; tempo rises, streak multiplier;
       wrong pairs come from other words' translations
-- [ ] "Timed pairs": two columns of 5, a matched pair is replaced by a new one; score for speed,
+- [x] "Timed pairs": two columns of 5, a matched pair is replaced by a new one; score for speed,
       penalty for a mistake
-- [ ] "Memory": flip cards, find word ↔ translation pairs; calm, no timer
+- [x] "Memory": flip cards, find word ↔ translation pairs; calm, no timer
 
 Next steps: `/mobile-ios-design` mockups (entry card «Игры» on Today, the three games, result
 screen with score and personal best) → approval → `/ios-feature-flow`. Timed games need an injectable
