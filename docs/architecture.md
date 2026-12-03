@@ -558,6 +558,21 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
 
 ## Non-obvious Constraints
 
+- Only Services/Practice/FSRSScheduler.swift imports FSRS (in tests only
+  MojSlownikTests/FSRSSchedulerTests.swift); scheduling goes through SRSEngine.
+- Games never touch FSRS (no SRSEngine grade, no due/interval change); they write only the
+  knowledge tier and its synced quarter counter, through `DailyStudyStore.recordGameRound`.
+- Catalog data (`MojSlownik/Resources/Catalog`): run `scripts/check-catalog.sh` after changes
+  (CI also runs its self-test `scripts/test-check-catalog.sh`).
+- E2E fixtures live in Services/UITestSupport/UITestFixtures.swift; new fixtures get unit tests.
+
+- Achievements: catalog/evaluator in Services/Achievements/Achievements.swift, state in
+  Stores/AchievementStore.swift (see docs/architecture.md).
+- Stores/FolderLibraryStore.swift is injected once at the app root via environment;
+  views keep only local selection/presentation state.
+- Apple translation sessions exist only through a view's translationTask.
+- Filter due words in memory with words.filter(\.isDue), not SwiftData #Predicate.
+
 - Language detection checks Unicode `U+0400…U+04FF`: any Cyrillic means Russian;
   everything else means Polish. This is an alphabet heuristic, not full detection.
 - The Today plan slots are pinned only by `DailyStudyStore.ensureDayPlan`, called from events (appear, scene active, workspace/goal/word-count change, guided session appear), never from a view `body`; `dayStatus` and `batchKind` are pure reads.
