@@ -275,6 +275,31 @@ final class SourceHygieneTests: XCTestCase {
         XCTAssertEqual(try importers(in: "MojSlownikUITests"), [])
     }
 
+    /// Every required-reason API the app calls is declared in PrivacyInfo.xcprivacy
+    /// (App Store Connect rejects uploads with undeclared ones, ITMS-91053).
+    func testPrivacyManifestDeclaresUsedRequiredReasonAPIs() throws {
+        let manifestURL = Self.repoRoot.appendingPathComponent("MojSlownik/PrivacyInfo.xcprivacy")
+        let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: manifestURL), format: nil)
+        let entries = (plist as? [String: Any])?["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []
+        let declared = Set(entries.compactMap { $0["NSPrivacyAccessedAPIType"] as? String })
+
+        // Source marker → manifest category. Extend when a new required-reason API appears.
+        let categories = [
+            "UserDefaults": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "@AppStorage": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "systemUptime": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "mach_absolute_time": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "creationDate": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "modificationDate": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "volumeAvailableCapacity": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "activeInputModes": "NSPrivacyAccessedAPICategoryActiveKeyboards",
+        ]
+        let source = try swiftFiles(in: "MojSlownik").flatMap(\.lines).joined(separator: "\n")
+        let missing = categories.filter { source.contains($0.key) && !declared.contains($0.value) }.map(\.key).sorted()
+        XCTAssertEqual(missing, [], "Required-reason API used but not declared in PrivacyInfo.xcprivacy")
+        XCTAssertEqual((plist as? [String: Any])?["NSPrivacyTracking"] as? Bool, false)
+    }
+
     func testMarkerRulesOnSamples() {
         let ok = SourceFile(path: "ok", spans: Lexer.spans(of: "// l10n:data-begin\nlet a = \"кот\"\n// l10n:data-end\n"),
                             lines: ["// l10n:data-begin", "let a = \"кот\"", "// l10n:data-end", ""])
