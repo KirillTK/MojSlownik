@@ -1,6 +1,7 @@
-# Mój Słownik
+# Remember (code name Mój Słownik)
 
-Personal iPhone dictionary and practice app for Russian speakers learning Polish.
+The app is called **Remember** (home screen and App Store); code, targets, schemes and the bundle id
+keep the `MojSlownik` code name. Personal iPhone dictionary and practice app for Russian speakers learning Polish.
 SwiftUI, SwiftData, Swift 5.9, iOS 17+. Optional Supabase account (Apple/Google via the SDK's
 OAuth); words and folders sync with the account (offline-first, see docs/architecture.md › Sync). Local vocabulary stays the source of truth; web translation sends entered/scanned
 text to external services; signed-in users upload content-free diagnostics (app_logs).
