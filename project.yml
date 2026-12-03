@@ -38,7 +38,7 @@ targets:
     info:
       path: MojSlownik/Info.plist
       properties:
-        CFBundleDisplayName: Mój Słownik
+        CFBundleDisplayName: Remember
         CFBundleShortVersionString: "1.0"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

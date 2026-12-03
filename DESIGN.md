@@ -2,7 +2,7 @@
 
 ## 1. Purpose and how to use it
 
-This file holds the global visual rules of Mój Słownik: warm paper,
+This file holds the global visual rules of Remember: warm paper,
 ink type, highlighter yellow used only as a fill. Read it before any UI or visual work.
 It contains tokens, global rules and shared primitives only. Screen and feature specs live in
 the plan (`.codex/plans/`) and in code; do not add them here.
