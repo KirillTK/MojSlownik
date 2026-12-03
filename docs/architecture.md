@@ -688,6 +688,15 @@ Remaining gaps:
 - **H.** RLS and category encoding done; the pair is unique per user on the server (`workspaces`); words
   and folders stay unique only by id, mitigated by duplicate adoption on pull (scoped to the workspace).
 
+## Privacy
+
+`MojSlownik/PrivacyInfo.xcprivacy` is the privacy manifest: no tracking; required-reason APIs
+UserDefaults (`CA92.1`) and system boot time (`35F9.1`, `GameClock` uses `systemUptime`); collected
+data: email and user id (account), other user content (synced words; text sent to web translation),
+product interaction and other diagnostics (`app_logs`), all linked, none for tracking. The App
+Privacy answers in App Store Connect must match it. `SourceHygieneTests` fails when the app calls a
+required-reason API the manifest does not declare.
+
 ## Tests and CI
 
 `MojSlownikTests/` contains XCTest coverage for Word lowercase storage, category
