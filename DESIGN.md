@@ -2,7 +2,7 @@
 
 ## 1. Purpose and how to use it
 
-This file is the single source of truth for the visual design of Mój Słownik: warm paper,
+This file is the single source of truth for the visual design of Remember: warm paper,
 ink type, highlighter yellow used only as a fill. Read it before any UI or visual work.
 Plan files in `.codex/plans/` are history; this file is current. Values here equal
 `MojSlownik/Theme/Theme.swift` exactly (`ThemeTests` enforces the colour table).

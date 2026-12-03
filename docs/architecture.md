@@ -1,4 +1,4 @@
-# Mój Słownik Architecture
+# Remember Architecture
 
 Personal ru ↔ pl dictionary for iPhone, using SwiftUI and SwiftData on iOS 17+.
 Optional Supabase account (Apple/Google); words and folders sync with the account
