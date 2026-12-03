@@ -29,6 +29,7 @@ final class AccountFlowTests: E2ETestCase {
         let google = element("signIn.google")
         waitForHittable(google)
         XCTAssertFalse(element("accountCard").exists)
+        XCTAssertFalse(element("deleteAccountButton").exists, "no delete row when signed out")
         google.tap()
         waitForSheetToClose()
 
@@ -96,5 +97,57 @@ final class AccountFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["кот"].waitForExistence(timeout: 10), "Words survive sign-out")
         XCTAssertEqual(app.cells.count, wordCountBefore)
         XCTAssertGreaterThan(wordCountBefore, 0)
+    }
+
+    /// Opens the delete dialog from the signed-in Account sheet and confirms it.
+    @MainActor
+    private func deleteAccountConfirmingDialog() {
+        let delete = element("deleteAccountButton")
+        scrollTo(delete)
+        delete.tap()
+        XCTAssertTrue(app.staticTexts["Удалить аккаунт?"].wait(for: \.exists, toEqual: true,
+                                                              timeout: E2ETestCase.defaultTimeout),
+                      "Delete dialog title did not appear")
+        let confirm = app.buttons["Удалить навсегда"]
+        waitForHittable(confirm)
+        confirm.tap()
+    }
+
+    /// Deleting the account signs out in place with a calm notice and keeps the local words.
+    @MainActor
+    func testDeleteAccountSignsOutAndKeepsWords() {
+        launch(.basicVocabulary, auth: .signedIn)
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["кот"].wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
+                      "Seeded word missing")
+        openAccount()
+        deleteAccountConfirmingDialog()
+
+        let notice = element("accountDeletedNotice")
+        XCTAssertTrue(notice.wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
+                      "accountDeletedNotice did not appear")
+        waitForHittable(element("signIn.apple"))
+        XCTAssertTrue(element("accountCard").waitForNonExistence(timeout: E2ETestCase.defaultTimeout),
+                      "accountCard is still shown")
+
+        app.navigationBars["Аккаунт"].buttons["Готово"].tap()
+        waitForDictionary()
+        XCTAssertTrue(app.staticTexts["кот"].wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
+                      "Words survive the account deletion")
+    }
+
+    /// A failed deletion keeps the account and leaves the row enabled for a retry.
+    @MainActor
+    func testFailedAccountDeletionKeepsAccount() {
+        launch(.empty, auth: .deleteFailing)
+        openAccount()
+        deleteAccountConfirmingDialog()
+
+        let error = element("accountError")
+        XCTAssertTrue(error.wait(for: \.exists, toEqual: true, timeout: E2ETestCase.defaultTimeout),
+                      "accountError did not appear")
+        XCTAssertTrue(error.label.contains("Не удалось удалить аккаунт"), error.label)
+        XCTAssertTrue(element("accountCard").exists, "the account must stay signed in")
+        waitForEnabled(element("deleteAccountButton"))
     }
 }

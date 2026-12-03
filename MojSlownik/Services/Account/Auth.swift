@@ -27,8 +27,17 @@ protocol AuthBackend: AnyObject {
     func accountUpdates() -> AsyncStream<AuthUpdate>
     func signIn(with provider: AuthProvider) async throws
     func signOut() async throws
+    /// Deletes the signed-in account on the server (and its synced data). Does not sign out locally.
+    func deleteAccount() async throws
     /// True when the user closed the sign-in sheet; not an error worth showing.
     func isCancellation(_ error: Error) -> Bool
+}
+
+/// A failed account deletion: the HTTP status of a non-2xx answer, 0 for a relay error.
+/// Logged as domain/code only.
+struct AccountDeletionFailure: Error, CustomNSError {
+    static var errorDomain: String { "AccountDeletion" }
+    let errorCode: Int
 }
 
 /// In-memory backend without network: previews and DEBUG UI tests.
@@ -41,11 +50,13 @@ final class StaticAuthBackend: AuthBackend {
 
     private var account: AuthAccount?
     private let failsSignIn: Bool
+    private let failsDeleteAccount: Bool
     private var continuations: [UUID: AsyncStream<AuthUpdate>.Continuation] = [:]
 
-    init(account: AuthAccount? = nil, failsSignIn: Bool = false) {
+    init(account: AuthAccount? = nil, failsSignIn: Bool = false, failsDeleteAccount: Bool = false) {
         self.account = account
         self.failsSignIn = failsSignIn
+        self.failsDeleteAccount = failsDeleteAccount
     }
 
     func accountUpdates() -> AsyncStream<AuthUpdate> {
@@ -66,6 +77,11 @@ final class StaticAuthBackend: AuthBackend {
 
     func signOut() async throws {
         publish(nil)
+    }
+
+    /// Succeeds without publishing: the store's following `signOut()` publishes nil.
+    func deleteAccount() async throws {
+        if failsDeleteAccount { throw AccountDeletionFailure(errorCode: 503) }
     }
 
     func isCancellation(_ error: Error) -> Bool { false }

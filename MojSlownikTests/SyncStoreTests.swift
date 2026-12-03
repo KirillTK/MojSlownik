@@ -275,6 +275,83 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertFalse(spy.events.contains(.syncFailed))
     }
 
+    // MARK: Account deletion
+
+    func testSuspendForAccountDeletionStopsCycles() async throws {
+        let store = makeStore()
+        remote.onCall = { name in
+            if name == "fetchWorkspaces" { store.suspendForAccountDeletion() }
+        }
+        store.accountDidChange(account)
+        await waitUntil("suspended") { self.remote.callCount > 0 }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNotEqual(store.status, .syncing, "the cancelled cycle leaves the syncing status")
+        let calls = remote.callCount
+
+        store.localDataChanged()
+        store.syncNow()
+        store.sceneDidBecomeActive()
+        await store.syncBeforeLeaving()
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(remote.callCount, calls, "nothing starts while the deletion request runs")
+        XCTAssertFalse(store.canSyncNow)
+        XCTAssertFalse(spy.events.contains(.syncFailed))
+    }
+
+    func testFinishedDeletionResetsSyncStateAndNextSignInLinksAutomatically() async throws {
+        try Kit.insertWord(container, polish: "kot")
+        let store = makeStore()
+        store.accountDidChange(account)
+        await waitForSynced(store)
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+        XCTAssertNotNil(state.load().lastSyncedAt)
+
+        store.suspendForAccountDeletion()
+        store.finishAccountDeletion(deleted: true)
+        // The server deleted everything of the account.
+        remote.server = InMemorySyncRemote.Server()
+        XCTAssertEqual(state.load(), SyncState())
+        XCTAssertEqual(store.status, .signedOut)
+        XCTAssertFalse(store.workspacePullFinished)
+        XCTAssertEqual(try Kit.words(container).count, 1, "local words are untouched")
+
+        let other = UUID()
+        remote.currentUserID = other
+        store.accountDidChange(AuthAccount(userID: other, email: nil, provider: .apple))
+        XCTAssertNotEqual(store.status, .accountMismatch)
+        await waitForSynced(store)
+        XCTAssertEqual(state.load().linkedAccountID, other)
+        XCTAssertEqual(remote.server.words.count, 1, "the local words are uploaded to the new account")
+        XCTAssertEqual(remote.server.words.values.first?.userID, other)
+        XCTAssertEqual(try Kit.words(container).count, 1)
+        XCTAssertEqual(spy.events.filter { $0 == .syncLinked }.count, 2)
+        XCTAssertFalse(spy.events.contains(.syncAccountMismatch))
+    }
+
+    func testFailedDeletionResumesSyncForTheAccount() async throws {
+        try Kit.insertWord(container, polish: "kot")
+        let store = makeStore()
+        store.accountDidChange(account)
+        await waitForSynced(store)
+        let linked = state.load()
+        let calls = remote.callCount
+
+        store.suspendForAccountDeletion()
+        store.finishAccountDeletion(deleted: false)
+        XCTAssertEqual(state.load(), linked, "the sync state is unchanged")
+        await waitUntil("a cycle runs again") { self.remote.callCount > calls }
+        await waitForSynced(store)
+        XCTAssertTrue(store.canSyncNow)
+        XCTAssertEqual(state.load().linkedAccountID, owner)
+    }
+
+    func testFinishedDeletionWithoutEngineStaysUnavailable() {
+        let store = makeStore(engine: false)
+        store.suspendForAccountDeletion()
+        store.finishAccountDeletion(deleted: true)
+        XCTAssertEqual(store.status, .unavailable)
+    }
+
     // MARK: Failures, refresh, logs
 
     func testRepeatedIdenticalFailuresAreLoggedOnceAndRecoveryWorks() async throws {
