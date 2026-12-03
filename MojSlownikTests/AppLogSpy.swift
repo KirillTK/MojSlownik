@@ -12,6 +12,7 @@ final class AppLogSpy: AppLogging {
 
     private(set) var entries: [Entry] = []
     private(set) var flushCount = 0
+    private(set) var discardedAccounts: [UUID] = []
 
     func log(_ event: LogEvent, level: LogLevel, properties: [LogKey: LogValue]) {
         entries.append(Entry(event: event, level: level, properties: properties))
@@ -19,6 +20,10 @@ final class AppLogSpy: AppLogging {
 
     func flush() async {
         flushCount += 1
+    }
+
+    func discardPending(accountID: UUID) {
+        discardedAccounts.append(accountID)
     }
 
     var events: [LogEvent] { entries.map(\.event) }

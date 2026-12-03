@@ -1,5 +1,5 @@
 -- CI-only seed: legacy-shaped rows (before 20261121090000_language_workspaces) so that
--- supabase/tests/workspaces_backfill.sql and workspaces_backup.sql can check the backfill.
+-- supabase/tests/workspaces_backfill.sql can check the backfill.
 -- Applied by scripts/test-db.sh right before that migration; never apply this to Supabase.
 --
 -- User C: words pl>ru (one Russian-entered, one tombstone) and de>ru, folders (one live, one deleted);

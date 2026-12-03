@@ -24,7 +24,10 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks/chats; size in brackets.
 
 1. [ ] **App Store blockers** (small–medium): in-app account deletion (guideline 5.1.1(v): Apple/Google
-       sign-in creates an account; also delete the user's Supabase rows + auth user), `PrivacyInfo.xcprivacy`
+       sign-in creates an account; also delete the user's Supabase rows + auth user) — implemented on
+       `feature/account-deletion` (tick when merged and the Edge Function is deployed);
+       **release blocker: Sign in with Apple token revocation on deletion** (needs the Apple `.p8` key, REST
+       `/auth/revoke`; App Review may reject account deletion for Apple accounts without it), `PrivacyInfo.xcprivacy`
        + App Privacy labels (entered/scanned text goes to external translation services; signed-in users send
        content-free diagnostics), privacy policy and support URLs. Needed for App Store, not for TestFlight
 2. [ ] **Feedback form** (small): Account › «Обратная связь» — text + category, sent to a Supabase table with

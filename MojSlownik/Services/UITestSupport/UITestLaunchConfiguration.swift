@@ -166,6 +166,8 @@ enum UITestAuthState: String, CaseIterable, Sendable {
     case signedOut, signedIn
     /// Signed out, and every sign-in attempt fails (error message path).
     case failing
+    /// Signed in as `testAccount`, and deleting the account fails (error and retry path).
+    case deleteFailing
 
     @MainActor
     func makeBackend() -> StaticAuthBackend {
@@ -173,6 +175,7 @@ enum UITestAuthState: String, CaseIterable, Sendable {
         case .signedOut: StaticAuthBackend()
         case .signedIn: StaticAuthBackend(account: StaticAuthBackend.testAccount)
         case .failing: StaticAuthBackend(failsSignIn: true)
+        case .deleteFailing: StaticAuthBackend(account: StaticAuthBackend.testAccount, failsDeleteAccount: true)
         }
     }
 }

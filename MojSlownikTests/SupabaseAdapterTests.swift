@@ -56,6 +56,17 @@ final class SupabaseAdapterTests: XCTestCase {
         XCTAssertFalse(backend.isCancellation(URLError(.notConnectedToInternet)))
     }
 
+    func testDeletionErrorMapping() {
+        let http = SupabaseAuthBackend.deletionError(FunctionsError.httpError(code: 500, data: Data())) as NSError
+        XCTAssertEqual(http.domain, "AccountDeletion")
+        XCTAssertEqual(http.code, 500)
+        let relay = SupabaseAuthBackend.deletionError(FunctionsError.relayError) as NSError
+        XCTAssertEqual(relay.domain, "AccountDeletion")
+        XCTAssertEqual(relay.code, 0)
+        let offline = SupabaseAuthBackend.deletionError(URLError(.notConnectedToInternet))
+        XCTAssertEqual((offline as? URLError)?.code, .notConnectedToInternet, "other errors pass through")
+    }
+
     func testConstructingSupabaseBackendDoesNotCreateClient() {
         let provider = SupabaseClientProvider()
         _ = AuthStore(backend: SupabaseAuthBackend(provider: provider))

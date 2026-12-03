@@ -209,6 +209,15 @@ final class AppLogQueue: AppLogging {
         return true
     }
 
+    /// Rows of a deleted account can never upload; they must not sit in the queue.
+    func discardPending(accountID: UUID) {
+        let before = pending.count
+        pending.removeAll { $0.accountID == accountID }
+        guard pending.count != before else { return }
+        isDirty = true
+        persistNow()
+    }
+
     private func remove(_ entries: [Entry]) {
         let ids = Set(entries.map(\.id))
         pending.removeAll { ids.contains($0.id) }

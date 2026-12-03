@@ -46,6 +46,8 @@ final class SyncStore {
     @ObservationIgnored private var needsFollowUp = false
     @ObservationIgnored private var lastStart: Date?
     @ObservationIgnored private var lastFailure: String?
+    /// Set while an account deletion request runs: no cycle starts, a running one is cancelled.
+    @ObservationIgnored private var isSuspendedForAccountDeletion = false
     /// Called after each successful cycle. Only UI-test wiring sets it (scripted server changes).
     @ObservationIgnored var onCycleSucceeded: (() -> Void)?
 
@@ -120,6 +122,33 @@ final class SyncStore {
         }
     }
 
+    /// Account deletion starts: cancel the running cycle and start none until `finishAccountDeletion`.
+    func suspendForAccountDeletion() {
+        isSuspendedForAccountDeletion = true
+        let wasSyncing = status == .syncing
+        cancelRunning()
+        // The cancelled cycle no longer updates the status (its generation changed).
+        if wasSyncing { status = restingStatus() }
+    }
+
+    /// Account deletion ended. Deleted: forget the link and every cursor, so the next sign-in (any
+    /// account) links like a first sign-in and uploads the local words. Not deleted: resume for the
+    /// account. Local words, folders and memberships are never touched.
+    func finishAccountDeletion(deleted: Bool) {
+        isSuspendedForAccountDeletion = false
+        if deleted {
+            cancelRunning()
+            // Encoding an empty state cannot fail.
+            try? state.save(SyncState())
+            account = nil
+            workspacePullFinished = false
+            lastFailure = nil
+            status = engine == nil ? .unavailable : .signedOut
+        } else if let account {
+            accountDidChange(account)
+        }
+    }
+
     /// From the mismatch block, after the user confirmed: links this iPhone's data to the
     /// current account (clean rows follow the account's version) and syncs.
     func confirmLinkToCurrentAccount() {
@@ -181,7 +210,7 @@ final class SyncStore {
     // MARK: Cycles
 
     private var canRun: Bool {
-        guard engine != nil, let account else { return false }
+        guard !isSuspendedForAccountDeletion, engine != nil, let account else { return false }
         switch status {
         case .unavailable, .signedOut, .accountMismatch: return false
         default: break

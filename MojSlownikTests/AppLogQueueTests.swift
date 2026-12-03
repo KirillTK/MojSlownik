@@ -499,6 +499,25 @@ final class AppLogQueueTests: XCTestCase {
         XCTAssertEqual(makeQueue().pending.first?.accountID, userA)
     }
 
+    func testDiscardPendingRemovesOnlyThatAccountsRows() {
+        let queue = makeQueue(account: userA)
+        queue.log(.folderCreated)
+        queue.currentAccountID = { self.userB }
+        queue.log(.folderRenamed)
+        queue.currentAccountID = { nil }
+        queue.log(.appLaunched)
+        queue.persistNow()
+
+        queue.discardPending(accountID: userA)
+
+        XCTAssertEqual(queue.pending.map(\.row.event), [.folderRenamed, .appLaunched])
+        XCTAssertEqual(makeQueue().pending.map(\.row.event), [.folderRenamed, .appLaunched],
+                       "the persisted file reflects it at once")
+        let writesBefore = writes
+        queue.discardPending(accountID: userA)
+        XCTAssertEqual(writes, writesBefore, "nothing to discard, nothing written")
+    }
+
     // MARK: Versions
 
     func testVersionsAreSanitizedToServerShape() {
