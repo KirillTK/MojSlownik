@@ -26,6 +26,7 @@ enum LogEvent: String, CaseIterable, Codable, Sendable {
     case authSignedOut = "auth.signed_out"
     case authSignInCancelled = "auth.sign_in_cancelled"
     case authFailed = "auth.failed"
+    case authAccountDeleted = "auth.account_deleted"
     case storageFailed = "storage.failed"
     case translationFailed = "translation.failed"
     case syncCompleted = "sync.completed"
@@ -133,10 +134,13 @@ protocol AppLogging: AnyObject {
     func log(_ event: LogEvent, level: LogLevel, properties: [LogKey: LogValue])
     /// Sends what is pending, if the destination can; never throws.
     func flush() async
+    /// Drops queued rows attributed to an account that no longer exists on the server.
+    func discardPending(accountID: UUID)
 }
 
 extension AppLogging {
     func flush() async {}
+    func discardPending(accountID: UUID) {}
 
     func log(_ event: LogEvent, _ properties: [LogKey: LogValue] = [:]) {
         log(event, level: .info, properties: properties)

@@ -8,6 +8,7 @@ struct AccountView: View {
     @Environment(WorkspaceStore.self) private var workspaces
     @Environment(CatalogStore.self) private var catalog
     @State private var confirmingMerge = false
+    @State private var confirmingDeletion = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -33,6 +34,11 @@ struct AccountView: View {
                 .padding(.vertical, AppSpacing.m)
             }
             .onChange(of: sync.status) { _, status in announceIfManual(status) }
+            .onChange(of: auth.showsAccountDeletedNotice) { _, shown in
+                if shown { AccessibilityNotification.Announcement(String(localized: "Account deleted.")).post() }
+            }
+            // The request cannot be interrupted: keep the sheet until it ends.
+            .interactiveDismissDisabled(auth.isDeletingAccount)
             .background(Color.appBackground.ignoresSafeArea())
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
@@ -45,6 +51,7 @@ struct AccountView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                         .tint(Color.appAccentText)
+                        .disabled(auth.isDeletingAccount)
                 }
             }
         }
@@ -69,6 +76,11 @@ struct AccountView: View {
             SignInButtons()
 
             AuthErrorLine()
+
+            if auth.showsAccountDeletedNotice {
+                calmNote(String(localized: "Account deleted."))
+                    .accessibilityIdentifier("accountDeletedNotice")
+            }
 
             studyPlanSection
                 .padding(.top, AppSpacing.l)
@@ -113,6 +125,27 @@ struct AccountView: View {
             .frame(minHeight: 44)
             .disabled(auth.isBusy)
             .accessibilityIdentifier("signOutButton")
+
+            Button {
+                confirmingDeletion = true
+            } label: {
+                if auth.isDeletingAccount {
+                    ProgressView()
+                        .accessibilityLabel(String(localized: "Deleting account"))
+                } else {
+                    Text("Delete account").font(.body.weight(.semibold))
+                }
+            }
+            .foregroundStyle(Color.appError)
+            .frame(minHeight: 44)
+            .disabled(auth.isBusy)
+            .accessibilityIdentifier("deleteAccountButton")
+            .confirmationDialog("Delete account?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
+                Button("Delete permanently", role: .destructive) { Task { await auth.deleteAccount() } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your account and all data synced to it will be permanently deleted from the server. Your words stay on this iPhone, and the app keeps working without an account.")
+            }
 
             AuthErrorLine()
         }
@@ -304,6 +337,7 @@ extension AccountView {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .tint(Color.appAccentText)
+            .disabled(auth.isDeletingAccount)
             .accessibilityIdentifier("syncMergeButton")
             .confirmationDialog("Merge dictionaries?",
                                 isPresented: $confirmingMerge, titleVisibility: .visible) {

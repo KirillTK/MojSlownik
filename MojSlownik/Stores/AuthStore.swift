@@ -23,6 +23,10 @@ final class AuthStore {
     /// The provider whose sign-in sheet is in progress, if any.
     private(set) var pendingProvider: AuthProvider?
     private(set) var isSigningOut = false
+    private(set) var isDeletingAccount = false
+    /// The account was just deleted on the server: the sheet shows a calm confirmation.
+    /// Cleared by `dismissError()` and by any new sign-in/sign-out attempt or state change.
+    private(set) var showsAccountDeletedNotice = false
     /// Calm Russian message for the account screen; never contains server/error text.
     private(set) var errorMessage: String?
 
@@ -37,6 +41,10 @@ final class AuthStore {
     @ObservationIgnored var onAccountChange: ((AuthAccount?) -> Void)?
     /// Runs while the session still exists, next to the log flush, within the same time bound.
     @ObservationIgnored var beforeSignOut: (@MainActor () async -> Void)?
+    /// Account deletion: runs before the request (suspend sync) ...
+    @ObservationIgnored var beforeAccountDeletion: (@MainActor () -> Void)?
+    /// ... and after it with whether the account was deleted (reset sync state, or resume sync).
+    @ObservationIgnored var afterAccountDeletion: (@MainActor (_ deleted: Bool) -> Void)?
 
     init(backend: any AuthBackend, logger: (any AppLogging)? = nil,
          signOutFlushTimeout: Duration = .seconds(3), restoreTimeout: Duration = .seconds(10)) {
@@ -52,7 +60,7 @@ final class AuthStore {
     }
 
     var isSignedIn: Bool { account != nil }
-    var isBusy: Bool { pendingProvider != nil || isSigningOut }
+    var isBusy: Bool { pendingProvider != nil || isSigningOut || isDeletingAccount }
 
     /// Starts following the backend's session. Idempotent.
     func start() {
@@ -77,6 +85,7 @@ final class AuthStore {
                 // Token refreshes repeat the same account: no write, so no view invalidation.
                 guard newState != self.state else { continue }
                 self.errorMessage = nil
+                self.showsAccountDeletedNotice = false
                 self.state = newState
                 self.onAccountChange?(account)
                 if self.isSignedIn, !wasSignedIn {
@@ -101,6 +110,7 @@ final class AuthStore {
     func signIn(with provider: AuthProvider) async {
         guard !isBusy else { return }
         errorMessage = nil
+        showsAccountDeletedNotice = false
         pendingProvider = provider
         defer { pendingProvider = nil }
         do {
@@ -117,6 +127,7 @@ final class AuthStore {
     func signOut() async {
         guard !isBusy else { return }
         errorMessage = nil
+        showsAccountDeletedNotice = false
         isSigningOut = true
         defer { isSigningOut = false }
         // Logged while the account is still current, so it is attributed to it, and uploaded
@@ -131,6 +142,41 @@ final class AuthStore {
             // signed out here; only the server-side revocation failed. Nothing to retry.
             logger.log(.authFailed, error: error, [.operation: .name("sign_out")])
         }
+    }
+
+    /// Deletes the account on the server (and its synced data); the words stay on this device and
+    /// the app continues signed out. Failure keeps the account (retry = call again). No final sync
+    /// and no log flush run for the deleted account.
+    func deleteAccount() async {
+        guard !isBusy, let account else { return }
+        errorMessage = nil
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
+        beforeAccountDeletion?()
+        do {
+            try await backend.deleteAccount()
+        } catch {
+            afterAccountDeletion?(false)
+            errorMessage = String(localized: "Couldn’t delete the account. Check the connection and try again. If it keeps failing, sign out and sign in again.")
+            logger.log(.authFailed, error: error, [.operation: .name("delete_account")])
+            return
+        }
+        // Resets the sync state while sync is still suspended.
+        afterAccountDeletion?(true)
+        do {
+            try await backend.signOut()
+        } catch {
+            // Expected: the server session is gone; the SDK cleared it locally.
+        }
+        if state != .signedOut {
+            state = .signedOut
+            onAccountChange?(nil)
+        }
+        // After the state is signed out: rows logged during sign-out would stay attributed to the
+        // deleted account otherwise. The success event is unattributed.
+        logger.discardPending(accountID: account.userID)
+        showsAccountDeletedNotice = true
+        logger.log(.authAccountDeleted)
     }
 
     /// Waits until the log flush and `beforeSignOut` (the final sync) both finish, or the
@@ -166,5 +212,6 @@ final class AuthStore {
     /// Clears a shown error (e.g. when the account sheet closes) so it never resurfaces later.
     func dismissError() {
         errorMessage = nil
+        showsAccountDeletedNotice = false
     }
 }

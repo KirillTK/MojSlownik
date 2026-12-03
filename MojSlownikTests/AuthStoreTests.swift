@@ -9,8 +9,11 @@ private final class ScriptedAuthBackend: AuthBackend {
 
     var signInError: Error?
     var signOutError: Error?
+    var deleteAccountError: Error?
     private(set) var signInCalls: [AuthProvider] = []
     private(set) var signOutCalls = 0
+    private(set) var deleteAccountCalls = 0
+    var onDeleteAccount: (() -> Void)?
     var signInGate: CheckedContinuation<Void, Never>?
     var onSignOut: (() -> Void)?
     var holdSignIn = false
@@ -42,6 +45,12 @@ private final class ScriptedAuthBackend: AuthBackend {
         onSignOut?()
         if let signOutError { throw signOutError }
         continuation?.yield(.account(nil))
+    }
+
+    func deleteAccount() async throws {
+        deleteAccountCalls += 1
+        onDeleteAccount?()
+        if let deleteAccountError { throw deleteAccountError }
     }
 
     func isCancellation(_ error: Error) -> Bool { error is Cancelled }
@@ -363,10 +372,172 @@ final class AuthStoreTests: XCTestCase {
     func testUITestAuthStateParsing() throws {
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "signedIn"])?.auth, .signedIn)
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "signedIn"])?.fixture, .empty)
+        XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "deleteFailing"])?.auth, .deleteFailing)
         XCTAssertEqual(try UITestLaunchConfiguration.parse(["UITEST_FIXTURE": "empty"])?.auth, .signedOut)
         XCTAssertThrowsError(try UITestLaunchConfiguration.parse(["UITEST_AUTH": "admin"])) { error in
             XCTAssertEqual(error as? UITestLaunchConfiguration.ParseError, .unknownAuthState("admin"))
         }
+    }
+
+    // MARK: Account deletion
+
+    func testDeleteAccountSignsOutAndShowsNotice() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        let spy = AppLogSpy()
+        let store = AuthStore(backend: backend, logger: spy, signOutFlushTimeout: .seconds(5))
+        var order: [String] = []
+        var changes: [AuthAccount?] = []
+        store.onAccountChange = { changes.append($0) }
+        store.beforeSignOut = { order.append("beforeSignOut") }
+        store.beforeAccountDeletion = { order.append("before") }
+        backend.onDeleteAccount = { order.append("backend.delete") }
+        store.afterAccountDeletion = { deleted in order.append("after(\(deleted))") }
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        let flushesAtStart = spy.flushCount
+        await waitUntil("restored change") { changes.count == 1 }
+
+        await store.deleteAccount()
+        await waitUntil("stream nil") { changes.count >= 2 }
+        try? await Task.sleep(for: .milliseconds(50))
+
+        XCTAssertEqual(order, ["before", "backend.delete", "after(true)"])
+        XCTAssertEqual(backend.signOutCalls, 1)
+        XCTAssertEqual(store.state, .signedOut)
+        XCTAssertTrue(store.showsAccountDeletedNotice)
+        XCTAssertNil(store.errorMessage)
+        XCTAssertFalse(store.isDeletingAccount)
+        XCTAssertEqual(changes.count, 2, "onAccountChange(nil) fires exactly once for the deletion")
+        XCTAssertNil(changes[1])
+        XCTAssertEqual(spy.flushCount, flushesAtStart, "no log flush for the deleted account")
+        XCTAssertEqual(spy.discardedAccounts, [account.userID])
+        XCTAssertEqual(spy.events, [.authAccountDeleted])
+    }
+
+    func testDeleteAccountFailureKeepsAccountAndLogsCodeOnly() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        backend.deleteAccountError = AccountDeletionFailure(errorCode: 500)
+        let spy = AppLogSpy()
+        let store = AuthStore(backend: backend, logger: spy)
+        var afterResults: [Bool] = []
+        store.afterAccountDeletion = { afterResults.append($0) }
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+
+        XCTAssertEqual(store.state, .signedIn(account))
+        XCTAssertEqual(store.errorMessage,
+                       "Couldn’t delete the account. Check the connection and try again. If it keeps failing, sign out and sign in again.")
+        XCTAssertFalse(store.showsAccountDeletedNotice)
+        XCTAssertFalse(store.isDeletingAccount)
+        XCTAssertEqual(afterResults, [false])
+        XCTAssertEqual(backend.signOutCalls, 0)
+        XCTAssertEqual(spy.events, [.authFailed])
+        XCTAssertEqual(spy.entries[0].properties[.operation], .name("delete_account"))
+        XCTAssertEqual(spy.entries[0].properties[.errorDomain], .name("AccountDeletion"))
+        XCTAssertEqual(spy.entries[0].properties[.errorCode], .int(500))
+        XCTAssertTrue(spy.discardedAccounts.isEmpty)
+
+        backend.deleteAccountError = nil
+        await store.deleteAccount()
+        XCTAssertEqual(store.state, .signedOut, "the retry succeeds")
+        XCTAssertNil(store.errorMessage)
+    }
+
+    func testDeleteAccountSucceedsEvenIfServerSignOutFails() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        backend.signOutError = ScriptedAuthBackend.Failed()
+        let store = AuthStore(backend: backend, logger: AppLogSpy())
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+        XCTAssertEqual(store.state, .signedOut)
+        XCTAssertTrue(store.showsAccountDeletedNotice)
+        XCTAssertNil(store.errorMessage)
+    }
+
+    func testDeleteAccountIgnoredWhenSignedOutOrBusy() async {
+        let signedOutBackend = ScriptedAuthBackend()
+        let signedOut = AuthStore(backend: signedOutBackend)
+        signedOut.start()
+        await waitUntil("session") { signedOut.state != .unknown }
+        await signedOut.deleteAccount()
+        XCTAssertEqual(signedOutBackend.deleteAccountCalls, 0)
+
+        let backend = ScriptedAuthBackend(initial: account)
+        backend.holdSignIn = true
+        let busy = AuthStore(backend: backend)
+        busy.start()
+        await waitUntil("session") { busy.isSignedIn }
+        let pending = Task { await busy.signIn(with: .apple) }
+        await waitUntil("sign-in pending") { busy.pendingProvider != nil }
+        await busy.deleteAccount()
+        XCTAssertEqual(backend.deleteAccountCalls, 0)
+        backend.signInGate?.resume()
+        await pending.value
+    }
+
+    func testDeleteAccountMarksBusyWhileTheRequestRuns() async {
+        let backend = ScriptedAuthBackend(initial: account)
+        let store = AuthStore(backend: backend)
+        var busyDuringRequest: Bool?
+        backend.onDeleteAccount = { busyDuringRequest = store.isBusy && store.isDeletingAccount }
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+        XCTAssertEqual(busyDuringRequest, true)
+        XCTAssertFalse(store.isBusy)
+    }
+
+    func testDeletedNoticeClearedOnDismissAndByNewAttempts() async {
+        func deletedStore() async -> (AuthStore, ScriptedAuthBackend) {
+            let backend = ScriptedAuthBackend(initial: account)
+            let store = AuthStore(backend: backend)
+            store.start()
+            await waitUntil("session") { store.isSignedIn }
+            await store.deleteAccount()
+            XCTAssertTrue(store.showsAccountDeletedNotice)
+            return (store, backend)
+        }
+
+        var (store, _) = await deletedStore()
+        store.dismissError()
+        XCTAssertFalse(store.showsAccountDeletedNotice)
+
+        // A cancelled sign-in after the deletion must not keep the notice.
+        var backend: ScriptedAuthBackend
+        (store, backend) = await deletedStore()
+        backend.signInError = ScriptedAuthBackend.Cancelled()
+        await store.signIn(with: .google)
+        XCTAssertFalse(store.showsAccountDeletedNotice)
+
+        // A session arriving later (signed-out state change) clears it too.
+        (store, backend) = await deletedStore()
+        backend.emit(account)
+        await waitUntil("signed in") { store.isSignedIn }
+        XCTAssertFalse(store.showsAccountDeletedNotice)
+    }
+
+    func testSignOutClearsTheDeletedNotice() async {
+        // signOut() is only reachable signed in, where the notice is already cleared by the state change.
+        let backend = ScriptedAuthBackend(initial: account)
+        let store = AuthStore(backend: backend)
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+        backend.emit(account)
+        await waitUntil("signed in") { store.isSignedIn }
+        await store.signOut()
+        XCTAssertFalse(store.showsAccountDeletedNotice)
+    }
+
+    func testStaticBackendDeleteFailureIsReported() async {
+        let store = AuthStore(backend: UITestAuthState.deleteFailing.makeBackend())
+        store.start()
+        await waitUntil("session") { store.isSignedIn }
+        await store.deleteAccount()
+        XCTAssertTrue(store.isSignedIn)
+        XCTAssertNotNil(store.errorMessage)
     }
 
     func testUITestBackendsMatchStates() async {

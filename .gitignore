@@ -33,3 +33,7 @@ xcuserdata/
 
 # Supabase CLI cache
 supabase/.temp/
+
+# Local Edge Function secrets (supabase functions serve --env-file)
+supabase/.env*
+supabase/functions/.env*

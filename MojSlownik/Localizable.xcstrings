@@ -1071,6 +1071,22 @@
         }
       }
     },
+    "Account deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт удалён."
+          }
+        }
+      }
+    },
     "Accuracy" : {
       "localizations" : {
         "en" : {
@@ -2157,6 +2173,22 @@
         }
       }
     },
+    "Couldn’t delete the account. Check the connection and try again. If it keeps failing, sign out and sign in again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t delete the account. Check the connection and try again. If it keeps failing, sign out and sign in again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить аккаунт. Проверьте подключение и попробуйте ещё раз. Если не получается, выйдите и войдите снова."
+          }
+        }
+      }
+    },
     "Couldn’t delete the folder" : {
       "localizations" : {
         "en" : {
@@ -2494,6 +2526,38 @@
         }
       }
     },
+    "Delete account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить аккаунт"
+          }
+        }
+      }
+    },
+    "Delete account?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить аккаунт?"
+          }
+        }
+      }
+    },
     "Delete folder" : {
       "localizations" : {
         "en" : {
@@ -2560,6 +2624,22 @@
         }
       }
     },
+    "Delete permanently" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить навсегда"
+          }
+        }
+      }
+    },
     "Delete “%@”?" : {
       "localizations" : {
         "en" : {
@@ -2576,6 +2656,22 @@
         }
       },
       "comment" : "Confirmation title for deleting a language workspace: its name"
+    },
+    "Deleting account" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting account"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаляем аккаунт"
+          }
+        }
+      }
     },
     "Dictate %@" : {
       "localizations" : {
@@ -7650,6 +7746,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нельзя удалить единственный язык"
+          }
+        }
+      }
+    },
+    "Your account and all data synced to it will be permanently deleted from the server. Your words stay on this iPhone, and the app keeps working without an account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account and all data synced to it will be permanently deleted from the server. Your words stay on this iPhone, and the app keeps working without an account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт и все синхронизированные данные будут навсегда удалены с сервера. Слова останутся на этом iPhone, а приложение продолжит работать без аккаунта."
           }
         }
       }

@@ -37,8 +37,27 @@ final class SupabaseAuthBackend: AuthBackend {
         try await provider.client.auth.signOut(scope: .local)
     }
 
+    /// Calls the `delete-account` Edge Function; the client adds the session's bearer token (after
+    /// refreshing it). The function deletes the auth user, every synced row goes by cascade.
+    func deleteAccount() async throws {
+        do {
+            try await provider.client.functions.invoke("delete-account")
+        } catch {
+            throw Self.deletionError(error)
+        }
+    }
+
     func isCancellation(_ error: Error) -> Bool {
         (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+    }
+
+    /// Maps the Functions errors to `AccountDeletionFailure` (status / 0); anything else is unchanged.
+    nonisolated static func deletionError(_ error: Error) -> Error {
+        guard let functionsError = error as? FunctionsError else { return error }
+        switch functionsError {
+        case .httpError(let code, _): return AccountDeletionFailure(errorCode: code)
+        case .relayError: return AccountDeletionFailure(errorCode: 0)
+        }
     }
 
     nonisolated static func sdkProvider(_ provider: AuthProvider) -> Provider {
