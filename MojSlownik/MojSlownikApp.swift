@@ -162,6 +162,8 @@ struct AppResources {
         changeSignal.handler = { [weak sync] in sync?.localDataChanged() }
         auth.onAccountChange = { [weak sync] account in sync?.accountDidChange(account) }
         auth.beforeSignOut = { [weak sync] in await sync?.syncBeforeLeaving() }
+        auth.beforeAccountDeletion = { [weak sync] in sync?.suspendForAccountDeletion() }
+        auth.afterAccountDeletion = { [weak sync] deleted in sync?.finishAccountDeletion(deleted: deleted) }
         self.logger = logger
         self.supabase = supabase
     }

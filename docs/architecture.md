@@ -1,4 +1,4 @@
-# Mój Słownik Architecture
+# Remember Architecture
 
 Personal ru ↔ pl dictionary for iPhone, using SwiftUI and SwiftData on iOS 17+.
 Optional Supabase account (Apple/Google); words and folders sync with the account
@@ -42,7 +42,7 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 | Achievements | `Services/Achievements/Achievements.swift`: metrics, definitions, catalog and pure evaluator; `Services/Achievements/AchievementLedger.swift`: lifetime practice counters and events; `Stores/AchievementStore.swift`: unlocks, banner queue (`recordNextUnlocksSilently` skips banners for unlocks caused by just-pulled vocabulary); `Views/Practice/AchievementsView.swift` plus `Views/Components/Achievement*.swift`. |
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
-| Account and logs | `Stores/AuthStore.swift` over `Services/Account/Auth.swift` (`AuthBackend`; `StaticAuthBackend` for previews/UI tests); `Views/Account/AccountView.swift` from the Словарь toolbar. `Services/Logging/AppLog.swift` (typed events) and `Services/Logging/AppLogQueue.swift` (on-disk queue, uploads while signed in, flush on threshold/sign-in/sign-out/background). Stores take an `AppLogging`; static services use `AppLog.shared`. `Stores/SyncStore.swift` owns sync triggers, status and linking (see Sync). |
+| Account and logs | `Stores/AuthStore.swift` over `Services/Account/Auth.swift` (`AuthBackend`; `StaticAuthBackend` for previews/UI tests); `Views/Account/AccountView.swift` from the Словарь toolbar. `Services/Logging/AppLog.swift` (typed events) and `Services/Logging/AppLogQueue.swift` (on-disk queue, uploads while signed in, flush on threshold/sign-in/sign-out/background). Stores take an `AppLogging`; static services use `AppLog.shared`. `Stores/SyncStore.swift` owns sync triggers, status and linking (see Sync). **Account deletion:** `AuthStore.deleteAccount()` calls `AuthBackend.deleteAccount()` (the `delete-account` Edge Function via supabase-swift `functions.invoke`; failures map to `AccountDeletionFailure` domain/code). Hooks set in `AppResources`: `beforeAccountDeletion` → `SyncStore.suspendForAccountDeletion()` (no cycle runs during the request), `afterAccountDeletion(deleted)` → `finishAccountDeletion` (deleted: resets `sync.v1` to `SyncState()`; failed: resumes sync). On success the store signs out locally without the final sync or log flush, drops the deleted account's queued log rows (`AppLogging.discardPending`), shows the calm notice and logs `auth.account_deleted`. Local words are never touched. |
 | Build | Root `project.yml`: XcodeGen, application, `MojSlownikTests` and `MojSlownikUITests`, iOS 17.0, Swift 5.9. Schemes: `MojSlownik` (app), `MojSlownikUnitTests` and `MojSlownikE2E` (UI tests, parallel classes). CI: `.github/workflows/ci.yml`. Swift package `supabase-swift` (product `Supabase`, exact 2.55.7; needs Xcode 16.3+). |
 
 ## Data Flows
@@ -441,7 +441,8 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
 - **Linking.** The first signed-in account is linked automatically. Linking resets per-row state
   (clean synced rows get the sentinel, others nil). A different account pauses sync
   (`accountMismatch`); «Объединить» in the account sheet re-links after confirmation. Sign-out keeps
-  local data and the link.
+  local data and the link. Account deletion clears the link (`SyncState()`): the next sign-in, with any
+  account, links like a first sign-in and uploads the local words (no merge prompt).
 - **After a pull.** Changed workspaces reload `WorkspaceStore`, changed folders or memberships refresh
   `FolderLibraryStore.options`; `SyncStore.workspacePullFinished` is set after the workspace pull; changed vocabulary makes
   `AchievementStore.recordNextUnlocksSilently` skip banners for the next unlock (10 s, one-shot).
@@ -557,6 +558,21 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
 
 ## Non-obvious Constraints
 
+- Only Services/Practice/FSRSScheduler.swift imports FSRS (in tests only
+  MojSlownikTests/FSRSSchedulerTests.swift); scheduling goes through SRSEngine.
+- Games never touch FSRS (no SRSEngine grade, no due/interval change); they write only the
+  knowledge tier and its synced quarter counter, through `DailyStudyStore.recordGameRound`.
+- Catalog data (`MojSlownik/Resources/Catalog`): run `scripts/check-catalog.sh` after changes
+  (CI also runs its self-test `scripts/test-check-catalog.sh`).
+- E2E fixtures live in Services/UITestSupport/UITestFixtures.swift; new fixtures get unit tests.
+
+- Achievements: catalog/evaluator in Services/Achievements/Achievements.swift, state in
+  Stores/AchievementStore.swift (see docs/architecture.md).
+- Stores/FolderLibraryStore.swift is injected once at the app root via environment;
+  views keep only local selection/presentation state.
+- Apple translation sessions exist only through a view's translationTask.
+- Filter due words in memory with words.filter(\.isDue), not SwiftData #Predicate.
+
 - Language detection checks Unicode `U+0400…U+04FF`: any Cyrillic means Russian;
   everything else means Polish. This is an alphabet heuristic, not full detection.
 - The Today plan slots are pinned only by `DailyStudyStore.ensureDayPlan`, called from events (appear, scene active, workspace/goal/word-count change, guided session appear), never from a view `body`; `dayStatus` and `batchKind` are pure reads.
@@ -668,10 +684,12 @@ Remote schema (`supabase/migrations`, normalized by `20261121090000_language_wor
 keep word and folder in one workspace and one owner) and write-only `app_logs`. All RLS-scoped to
 `user_id`; `anon` has no grants; no hard deletes. The migration dropped `term_language`,
 `translation_language`, `entered_language` and `folder_ids`; their data is in
-`private.words_backup_20261121` / `private.folders_backup_20261121` until a later migration drops them.
+`private.words_backup_20261121` / `private.folders_backup_20261121`; `20261203120000_drop_workspace_backups` dropped them (they had no foreign key to `auth.users` and would have outlived a deleted account).
 Pre-migration app builds cannot sync afterwards. The local `Word` keeps the ru/pl storage names
 (`polish` → `term`, `russian` → `translation`).
 `RemoteRecordValidator` runs on every pulled row (and on outgoing rows); `RemoteMergePolicy` decides.
+
+Account deletion: Edge Function `supabase/functions/delete-account` (Deno, POST only). It validates the bearer token with `auth.getUser`, then `auth.admin.deleteUser` hard-deletes the `auth.users` row; every table's `user_id ... on delete cascade` removes the user's rows (`supabase/tests/account_deletion.sql`). An already-deleted user answers 200 (idempotent retry). The service-role key is read only from the function's environment (injected by Supabase, never committed; local `supabase/.env*` files are git-ignored). Deploy with `verify_jwt: true`; `getUser` stays the authoritative check. Deploy/verify steps are in `.codex/plans/account-deletion.md`. Open gap: Sign in with Apple token revocation on deletion (needs the Apple `.p8` key; release blocker, see the tracker).
 
 Remaining gaps:
 
@@ -684,6 +702,15 @@ Remaining gaps:
 - **G.** Device-local by design: achievements are not synced; unlocks caused by pulled vocabulary are recorded silently.
 - **H.** RLS and category encoding done; the pair is unique per user on the server (`workspaces`); words
   and folders stay unique only by id, mitigated by duplicate adoption on pull (scoped to the workspace).
+
+## Privacy
+
+`MojSlownik/PrivacyInfo.xcprivacy` is the privacy manifest: no tracking; required-reason APIs
+UserDefaults (`CA92.1`) and system boot time (`35F9.1`, `GameClock` uses `systemUptime`); collected
+data: email and user id (account), other user content (synced words; text sent to web translation),
+product interaction and other diagnostics (`app_logs`), all linked, none for tracking. The App
+Privacy answers in App Store Connect must match it. `SourceHygieneTests` fails when the app calls a
+required-reason API the manifest does not declare.
 
 ## Tests and CI
 

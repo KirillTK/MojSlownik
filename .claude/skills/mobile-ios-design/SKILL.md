@@ -16,9 +16,10 @@ English + Russian UI copy (String Catalogs), iOS 17+, SwiftUI only, no third-par
    with a light/dark toggle. Use real copy and data shapes from the source, not lorem ipsum.
    Save under `.codex/plans/<slug>/mockups.html` next to the plan and show it inline.
 2. **One decision per question.** Ask the user to pick a direction; recommended first.
-3. **Spec in the plan.** Turn the chosen direction into a `## Design spec` and update `DESIGN.md`
-   (tokens, type scale, spacing, radii, colour rules, components) together with `Theme.swift`.
-   The user approves the text plan.
+3. **Spec in the plan.** Turn the chosen direction into a `## Design spec` in the plan file;
+   screen and feature specs live there and in code, not in `DESIGN.md`. Touch `DESIGN.md` only
+   for a new or changed token, global rule or shared `Views/Components` primitive (with
+   `Theme.swift`/`ThemeTests`). The user approves the text plan.
 4. **Pilot, then gate.** Implement tokens plus 2 representative screens. Capture simulator
    screenshots (light, dark, accessibility text size) and get the user's approval before rollout:
    ```sh
