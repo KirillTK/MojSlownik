@@ -1,6 +1,6 @@
 ---
 name: feature-flow
-description: Plan, implement, verify, and review features in Mój Słownik with Codex subagents. Use when requested as $feature-flow or feature-flow; accepts free-form task context only. Includes fixture-based XCUITest E2E for changed user-facing flows; no browser/Playwright.
+description: Plan, implement, verify, and review features in Remember with Codex subagents. Use when requested as $feature-flow or feature-flow; accepts free-form task context only. Includes fixture-based XCUITest E2E for changed user-facing flows; no browser/Playwright.
 ---
 
 # Feature flow for Codex
@@ -62,10 +62,10 @@ Models inherit the parent; do not use Claude model names or tools.
    support and existing SwiftData records. Resolve contradictions with real code
    before continuing rather than blindly implementing an invalid plan.
 11. For changed user-facing flows, add or update XCUITest E2E scenarios following
-   `.claude/skills/xcuitest-e2e/SKILL.md` in MojSlownikUITests built on named UITEST_FIXTURE fixtures (reuse or add fixtures
+   `.claude/skills/xcuitest-e2e/SKILL.md` in RememberUITests built on named UITEST_FIXTURE fixtures (reuse or add fixtures
    with unit tests; never seed data through UI steps). Never create Playwright/browser
-   tests. Preserve existing MojSlownikUITests and its target. Add committed XCTest unit tests for new or changed nontrivial logic and
-   regression tests for bug fixes. Run them using the isolated MojSlownikUnitTests
+   tests. Preserve existing RememberUITests and its target. Add committed XCTest unit tests for new or changed nontrivial logic and
+   regression tests for bug fixes. Run them using the isolated RememberUnitTests
    scheme; do not substitute temporary assertions or build-only checks.
 
 ## Verification and review
@@ -74,8 +74,8 @@ Models inherit the parent; do not use Claude model names or tools.
    Choose an installed iPhone simulator with xcrun simctl list devices available;
    run xcodebuild build using the project and scheme in AGENTS.md.
    Use DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer if needed.
-   Run xcodebuild test with scheme MojSlownikUnitTests, and with scheme
-   MojSlownikE2E for changed user-facing flows; never run the application
+   Run xcodebuild test with scheme RememberUnitTests, and with scheme
+   RememberE2E for changed user-facing flows; never run the application
    scheme's tests, which include UI tests.
 13. Run `feature-quality-reviewer` always; `feature-ui-reviewer` for SwiftUI;
    `feature-data-reviewer` for Word, SRS, persistence or translation data flows.

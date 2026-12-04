@@ -46,7 +46,7 @@ jobs:
           .github/scripts/test-check-e2e-shards.sh
 
       - name: Check E2E shard coverage
-        run: .github/scripts/check-e2e-shards.sh .github/workflows/ci.yml MojSlownikUITests
+        run: .github/scripts/check-e2e-shards.sh .github/workflows/ci.yml RememberUITests
 
       - name: Decide whether E2E runs
         id: scope
@@ -113,8 +113,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project MojSlownik.xcodeproj \
-            -scheme MojSlownik \
+            -project Remember.xcodeproj \
+            -scheme Remember \
             -destination '${{ steps.sim.outputs.destination }}' \
             -derivedDataPath DerivedData \
             -onlyUsePackageVersionsFromResolvedFile \
@@ -128,8 +128,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project MojSlownik.xcodeproj \
-            -scheme MojSlownikUnitTests \
+            -project Remember.xcodeproj \
+            -scheme RememberUnitTests \
             -destination '${{ steps.sim.outputs.destination }}' \
             -derivedDataPath DerivedData \
             -onlyUsePackageVersionsFromResolvedFile \
@@ -187,7 +187,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project MojSlownik.xcodeproj -scheme MojSlownikE2E \
+            -project Remember.xcodeproj -scheme RememberE2E \
             -destination '${{ steps.sim.outputs.destination }}' \
             -derivedDataPath DerivedData \
             -onlyUsePackageVersionsFromResolvedFile \
@@ -200,8 +200,8 @@ jobs:
         run: |
           set -euo pipefail
           cd DerivedData/Build/Products
-          set -- MojSlownikE2E_*.xctestrun
-          [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "::error::Expected one MojSlownikE2E xctestrun, got: $*"; exit 1; }
+          set -- RememberE2E_*.xctestrun
+          [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "::error::Expected one RememberE2E xctestrun, got: $*"; exit 1; }
           tar -czf "$GITHUB_WORKSPACE/e2e-products.tgz" .
           ls -lh "$GITHUB_WORKSPACE/e2e-products.tgz"
 
@@ -234,33 +234,33 @@ jobs:
         shard:
           - name: practice
             selector: >-
-              -only-testing:MojSlownikUITests/FlashcardsFlowTests
-              -only-testing:MojSlownikUITests/QuizFlowTests
-              -only-testing:MojSlownikUITests/TodayFlowTests
-              -only-testing:MojSlownikUITests/GuidedSessionFlowTests
+              -only-testing:RememberUITests/FlashcardsFlowTests
+              -only-testing:RememberUITests/QuizFlowTests
+              -only-testing:RememberUITests/TodayFlowTests
+              -only-testing:RememberUITests/GuidedSessionFlowTests
           - name: workspace
             selector: >-
-              -only-testing:MojSlownikUITests/WorkspaceFlowTests
-              -only-testing:MojSlownikUITests/AccountFlowTests
-              -only-testing:MojSlownikUITests/ScanAccessFlowTests
+              -only-testing:RememberUITests/WorkspaceFlowTests
+              -only-testing:RememberUITests/AccountFlowTests
+              -only-testing:RememberUITests/ScanAccessFlowTests
           - name: study
             selector: >-
-              -only-testing:MojSlownikUITests/StudyProgressFlowTests
-              -only-testing:MojSlownikUITests/StudyPlanFlowTests
-              -only-testing:MojSlownikUITests/CatalogFlowTests
+              -only-testing:RememberUITests/StudyProgressFlowTests
+              -only-testing:RememberUITests/StudyPlanFlowTests
+              -only-testing:RememberUITests/CatalogFlowTests
           - name: dictionary
             selector: >-
-              -only-testing:MojSlownikUITests
-              -skip-testing:MojSlownikUITests/FlashcardsFlowTests
-              -skip-testing:MojSlownikUITests/QuizFlowTests
-              -skip-testing:MojSlownikUITests/TodayFlowTests
-              -skip-testing:MojSlownikUITests/GuidedSessionFlowTests
-              -skip-testing:MojSlownikUITests/WorkspaceFlowTests
-              -skip-testing:MojSlownikUITests/AccountFlowTests
-              -skip-testing:MojSlownikUITests/ScanAccessFlowTests
-              -skip-testing:MojSlownikUITests/StudyProgressFlowTests
-              -skip-testing:MojSlownikUITests/CatalogFlowTests
-              -skip-testing:MojSlownikUITests/StudyPlanFlowTests
+              -only-testing:RememberUITests
+              -skip-testing:RememberUITests/FlashcardsFlowTests
+              -skip-testing:RememberUITests/QuizFlowTests
+              -skip-testing:RememberUITests/TodayFlowTests
+              -skip-testing:RememberUITests/GuidedSessionFlowTests
+              -skip-testing:RememberUITests/WorkspaceFlowTests
+              -skip-testing:RememberUITests/AccountFlowTests
+              -skip-testing:RememberUITests/ScanAccessFlowTests
+              -skip-testing:RememberUITests/StudyProgressFlowTests
+              -skip-testing:RememberUITests/CatalogFlowTests
+              -skip-testing:RememberUITests/StudyPlanFlowTests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -311,7 +311,7 @@ jobs:
           echo "unpack start $(date -u +%T)"
           mkdir -p DerivedData/Build/Products
           tar -xzf e2e-products.tgz -C DerivedData/Build/Products
-          set -- "$PWD"/DerivedData/Build/Products/MojSlownikE2E_*.xctestrun
+          set -- "$PWD"/DerivedData/Build/Products/RememberE2E_*.xctestrun
           [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "::error::xctestrun missing after unpack"; exit 1; }
           echo "xctestrun=$1" >> "$GITHUB_OUTPUT"
           echo "unpack end $(date -u +%T)"
@@ -335,7 +335,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "warm-up start $(date -u +%T)"
-          APP=DerivedData/Build/Products/Debug-iphonesimulator/MojSlownik.app
+          APP=DerivedData/Build/Products/Debug-iphonesimulator/Remember.app
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" "$BUNDLE_ID"

@@ -1,6 +1,6 @@
 ---
 name: feature-plan-critic
-description: Adversarial read-only critique of a Mój Słownik plan before ordinary plan review. Used by /ios-feature-flow.
+description: Adversarial read-only critique of a Remember plan before ordinary plan review. Used by /ios-feature-flow.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

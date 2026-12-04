@@ -1,9 +1,9 @@
 ---
 name: mobile-ios-design
-description: iOS/SwiftUI visual and UX design rules for Mój Słownik — palette roles, typography, layout, components, motion, haptics, accessibility, and how to present and approve a design (HTML mockups, then simulator screenshots). Use when designing, restyling, planning or reviewing any screen or component.
+description: iOS/SwiftUI visual and UX design rules for Remember — palette roles, typography, layout, components, motion, haptics, accessibility, and how to present and approve a design (HTML mockups, then simulator screenshots). Use when designing, restyling, planning or reviewing any screen or component.
 ---
 
-# Mobile iOS design (Mój Słownik)
+# Mobile iOS design (Remember)
 
 Use this skill for design exploration, design specs inside `/ios-feature-flow` plans,
 and UI review. It sets the process and review bar; `DESIGN.md` and `Theme/Theme.swift` hold the values.

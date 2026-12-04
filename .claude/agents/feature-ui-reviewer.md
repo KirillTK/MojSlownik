@@ -1,6 +1,6 @@
 ---
 name: feature-ui-reviewer
-description: Read-only SwiftUI review of the Mój Słownik task diff. Used by /ios-feature-flow when views change.
+description: Read-only SwiftUI review of the Remember task diff. Used by /ios-feature-flow when views change.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

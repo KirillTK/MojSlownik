@@ -1,16 +1,16 @@
 ---
 name: xcuitest-e2e
-description: Rules for writing, changing, debugging and reviewing XCUITest E2E scenarios in Mój Słownik (MojSlownikUITests on E2ETestCase and UITEST_FIXTURE fixtures) — element queries, waits with one shared timeout, fast and non-flaky steps, shards, local runs. Use whenever E2E tests are added, changed, fixed or reviewed.
+description: Rules for writing, changing, debugging and reviewing XCUITest E2E scenarios in Remember (RememberUITests on E2ETestCase and UITEST_FIXTURE fixtures) — element queries, waits with one shared timeout, fast and non-flaky steps, shards, local runs. Use whenever E2E tests are added, changed, fixed or reviewed.
 ---
 
-# XCUITest E2E (Mój Słownik)
+# XCUITest E2E (Remember)
 
 Project rules first (AGENTS.md › Verification, docs/architecture.md › E2E); this skill adds
 how to write the tests. Sources it distills are listed at the end.
 
 ## Before writing
 
-- Read `MojSlownikUITests/E2ETestCase.swift` and one neighbouring `*FlowTests.swift`. Reuse
+- Read `RememberUITests/E2ETestCase.swift` and one neighbouring `*FlowTests.swift`. Reuse
   the base class helpers; extend them instead of copying wait code into tests.
 - Seed state only through a named fixture (`launch(.fixture, auth:, sync:, prefill:, language:)`,
   app side Services/UITestSupport). Need new data → add a fixture plus its unit test. Never
@@ -62,7 +62,7 @@ animation tweaks remove only ~15 %. So the number of UI steps is the test's cost
 - Repeat a step only as often as the assertion needs (two cards prove "next card", six do not).
 - Assert what the scenario is about; do not re-check what other tests already cover.
 - Aim for < 30 s per test locally; a longer test needs a reason in its doc comment.
-- Logic that does not need the UI belongs in unit tests (MojSlownikTests), not E2E.
+- Logic that does not need the UI belongs in unit tests (RememberTests), not E2E.
 
 ## Shards and CI
 
@@ -77,8 +77,8 @@ animation tweaks remove only ~15 %. So the number of UI steps is the test's cost
 ## Running locally
 
 - One simulator, `-parallel-testing-enabled NO`, never two xcodebuild runs at once, only the
-  affected classes: `-only-testing:MojSlownikUITests/<Class>[/<testMethod>]` with the
-  `MojSlownikE2E` scheme (never the `MojSlownik` app scheme). The full suite runs in CI on the PR.
+  affected classes: `-only-testing:RememberUITests/<Class>[/<testMethod>]` with the
+  `RememberE2E` scheme (never the `Remember` app scheme). The full suite runs in CI on the PR.
 - A slow or flaky test: open the xcresult activity timeline
   (`xcrun xcresulttool get test-results activities --path <.xcresult> --test-id '<Class>/<test>()'`)
   and look at which steps take the time before changing waits.
