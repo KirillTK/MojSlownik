@@ -1,0 +1,225 @@
+#if DEBUG
+import Foundation
+
+/// DEBUG-only UI-test mode, activated by launch environment variables.
+/// Production (Release) builds contain none of this code.
+struct UITestLaunchConfiguration: Equatable, Sendable {
+    static let fixtureKey = "UITEST_FIXTURE"
+    static let prefillKey = "UITEST_PREFILL"
+    static let authKey = "UITEST_AUTH"
+    static let syncKey = "UITEST_SYNC"
+    /// Simulates a launch from a Home Screen quick action (`QuickAction` raw value).
+    static let quickActionKey = "UITEST_QUICK_ACTION"
+    /// The bundled catalog source: `none` (default) or `sample` (see `UITestCatalog`).
+    static let catalogKey = "UITEST_CATALOG"
+    /// Length of the "I already know this" undo window in seconds (1...600).
+    static let undoSecondsKey = "UITEST_UNDO_SECONDS"
+    /// Word-game rounds: `standard` (default) or `quick` (frozen clock, stable order, short rounds).
+    static let gamesKey = "UITEST_GAMES"
+    static let defaultsSuite = "Remember.UITest"
+
+    let fixture: UITestFixture
+    let prefill: String?
+    var auth: UITestAuthState = .signedOut
+    var sync: UITestSyncState = .empty
+    var quickAction: QuickAction?
+    var catalog: UITestCatalog = .none
+    var undoSeconds: Int?
+    var games: UITestGames = .standard
+
+    enum ParseError: LocalizedError, Equatable {
+        case unknownFixture(String)
+        case unknownAuthState(String)
+        case unknownSyncState(String)
+        case unknownQuickAction(String)
+        case unknownCatalog(String)
+        case invalidUndoSeconds(String)
+        case unknownGames(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .unknownAuthState(let name):
+                let known = UITestAuthState.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_AUTH '\(name)'. Known: \(known)"
+            case .unknownSyncState(let name):
+                let known = UITestSyncState.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_SYNC '\(name)'. Known: \(known)"
+            case .unknownQuickAction(let name):
+                let known = QuickAction.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_QUICK_ACTION '\(name)'. Known: \(known)"
+            case .unknownCatalog(let name):
+                let known = UITestCatalog.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_CATALOG '\(name)'. Known: \(known)"
+            case .invalidUndoSeconds(let value):
+                return "Invalid UITEST_UNDO_SECONDS '\(value)'. Use a whole number from 1 to 600"
+            case .unknownGames(let name):
+                let known = UITestGames.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_GAMES '\(name)'. Known: \(known)"
+            case .unknownFixture(let name):
+                let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
+            }
+        }
+    }
+
+    /// nil when no key is set (empty strings count as unset).
+    /// Prefill, auth, sync or a quick action without a fixture implies fixture `.empty`. Unknown names throw.
+    static func parse(_ environment: [String: String]) throws -> UITestLaunchConfiguration? {
+        let fixtureName = environment[fixtureKey].flatMap { $0.isEmpty ? nil : $0 }
+        let prefill = environment[prefillKey].flatMap { $0.isEmpty ? nil : $0 }
+        let authName = environment[authKey].flatMap { $0.isEmpty ? nil : $0 }
+        let syncName = environment[syncKey].flatMap { $0.isEmpty ? nil : $0 }
+        let quickActionName = environment[quickActionKey].flatMap { $0.isEmpty ? nil : $0 }
+        let catalogName = environment[catalogKey].flatMap { $0.isEmpty ? nil : $0 }
+        let undoSecondsText = environment[undoSecondsKey].flatMap { $0.isEmpty ? nil : $0 }
+        let gamesName = environment[gamesKey].flatMap { $0.isEmpty ? nil : $0 }
+        guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
+                || quickActionName != nil || catalogName != nil || undoSecondsText != nil
+                || gamesName != nil else { return nil }
+        var games = UITestGames.standard
+        if let gamesName {
+            guard let known = UITestGames(rawValue: gamesName) else { throw ParseError.unknownGames(gamesName) }
+            games = known
+        }
+        var catalog = UITestCatalog.none
+        if let catalogName {
+            guard let known = UITestCatalog(rawValue: catalogName) else { throw ParseError.unknownCatalog(catalogName) }
+            catalog = known
+        }
+        var undoSeconds: Int?
+        if let undoSecondsText {
+            guard let seconds = Int(undoSecondsText), (1...600).contains(seconds) else {
+                throw ParseError.invalidUndoSeconds(undoSecondsText)
+            }
+            undoSeconds = seconds
+        }
+        var auth = UITestAuthState.signedOut
+        if let authName {
+            guard let known = UITestAuthState(rawValue: authName) else {
+                throw ParseError.unknownAuthState(authName)
+            }
+            auth = known
+        }
+        var sync = UITestSyncState.empty
+        if let syncName {
+            guard let known = UITestSyncState(rawValue: syncName) else {
+                throw ParseError.unknownSyncState(syncName)
+            }
+            sync = known
+        }
+        var quickAction: QuickAction?
+        if let quickActionName {
+            guard let known = QuickAction(rawValue: quickActionName) else {
+                throw ParseError.unknownQuickAction(quickActionName)
+            }
+            quickAction = known
+        }
+        let fixture: UITestFixture
+        if let fixtureName {
+            guard let known = UITestFixture(rawValue: fixtureName) else {
+                throw ParseError.unknownFixture(fixtureName)
+            }
+            fixture = known
+        } else {
+            fixture = .empty
+        }
+        return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
+                                         quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
+                                         games: games)
+    }
+
+    /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
+    /// shortens rounds (True/false 3 answers, Timed pairs 2 matches, Memory 2 pairs).
+    func makeEnvironment() -> GameRoundEnvironment {
+        switch games {
+        case .standard:
+            return .live
+        case .quick:
+            return GameRoundEnvironment(
+                makeClock: { FrozenGameClock() },
+                overrides: { kind, config in
+                    config.order = .stable
+                    config.memoryPairs = 2
+                    switch kind {
+                    case .trueFalse: config.answerLimit = 3
+                    case .timedPairs: config.answerLimit = 2
+                    case .memory: break
+                    }
+                },
+                seed: { 0 })
+        }
+    }
+
+    /// Cached for non-throwing call sites (Translator, WordListView). App launch calls
+    /// parse(ProcessInfo.processInfo.environment) itself so errors surface.
+    static let current: UITestLaunchConfiguration? =
+        try? parse(ProcessInfo.processInfo.environment)
+}
+
+/// Word-game mode for UI tests.
+enum UITestGames: String, CaseIterable, Sendable {
+    case standard, quick
+}
+
+/// Account state for UI tests; always a network-free StaticAuthBackend.
+enum UITestAuthState: String, CaseIterable, Sendable {
+    case signedOut, signedIn
+    /// Signed out, and every sign-in attempt fails (error message path).
+    case failing
+    /// Signed in as `testAccount`, and deleting the account fails (error and retry path).
+    case deleteFailing
+
+    @MainActor
+    func makeBackend() -> StaticAuthBackend {
+        switch self {
+        case .signedOut: StaticAuthBackend()
+        case .signedIn: StaticAuthBackend(account: StaticAuthBackend.testAccount)
+        case .failing: StaticAuthBackend(failsSignIn: true)
+        case .deleteFailing: StaticAuthBackend(account: StaticAuthBackend.testAccount, failsDeleteAccount: true)
+        }
+    }
+}
+
+/// Deterministic, network-free translation used in UI-test mode.
+enum UITestTranslationStub {
+    private static let toPolish: [String: String] = [
+        "привет": "cześć", "мир": "świat", "привет мир": "cześć świecie", // l10n:data
+        "собака": "pies", "кот": "kot", "дом": "dom", "house": "dom", // l10n:data
+    ]
+    private static let toGerman: [String: String] = ["дом": "das Haus", "учить": "lernen"] // l10n:data
+    private static let toEnglish: [String: String] = ["dom": "house"]
+    private static let toRussian: [String: String] = [
+        "dom": "дом", "kot": "кот", "woda": "вода", "dziękuję": "спасибо", // l10n:data
+        "bardzo": "очень", "dziękuję bardzo": "спасибо большое", // l10n:data
+    ]
+
+    private static func key(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    static func translate(_ text: String, from source: Language, to target: Language) -> String {
+        let key = key(text)
+        switch target.code {
+        case "pl": return toPolish[key] ?? "słowo"
+        case "ru": return toRussian[key] ?? "слово" // l10n:data
+        case "de": return toGerman[key] ?? "Wort"
+        case "en": return toEnglish[key] ?? "word"
+        default: return "word"
+        }
+    }
+
+    /// Raw groups `[google, myMemory]` so the real merge/validation still runs.
+    static func alternatives(_ text: String, pair: TranslationPair) -> [[TranslationAlternative]] {
+        switch key(text) {
+        case "dom":
+            return [[TranslationAlternative(text: "дом", partOfSpeech: "существительное"), // l10n:data
+                     TranslationAlternative(text: "жилище", partOfSpeech: nil)], []] // l10n:data
+        case "собака": // l10n:data
+            return [[TranslationAlternative(text: "pies", partOfSpeech: "rzeczownik"),
+                     TranslationAlternative(text: "psina", partOfSpeech: nil)], []]
+        default:
+            return [[], []]
+        }
+    }
+}
+#endif

@@ -1,25 +1,25 @@
 #!/bin/bash
 # Verifies the E2E shard selectors in the CI workflow:
-#  - exactly one catch-all "-only-testing:MojSlownikUITests" (no class suffix);
+#  - exactly one catch-all "-only-testing:RememberUITests" (no class suffix);
 #  - the classes in named shards' -only-testing lists are unique and equal the set of
 #    -skip-testing classes (the catch-all's skip list);
 #  - every listed class exists as "class <Name>: E2ETestCase" in the tests directory.
-# Usage: check-e2e-shards.sh [workflow=.github/workflows/ci.yml] [tests_dir=MojSlownikUITests]
+# Usage: check-e2e-shards.sh [workflow=.github/workflows/ci.yml] [tests_dir=RememberUITests]
 # Prints the shard plan on success; exits 1 with ::error:: lines otherwise.
 set -euo pipefail
 WF=${1:-.github/workflows/ci.yml}
-DIR=${2:-MojSlownikUITests}
+DIR=${2:-RememberUITests}
 fail=0
 err() { echo "::error::$*"; fail=1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 # Every grep below ends in "|| true": no match is reported by the explicit checks, not by
 # pipefail killing the script silently.
-catchall=$(grep -cE -- '-only-testing:MojSlownikUITests([[:space:]]|$)' "$WF" || true)
-[ "$catchall" -eq 1 ] || err "expected exactly 1 catch-all -only-testing:MojSlownikUITests, found $catchall"
+catchall=$(grep -cE -- '-only-testing:RememberUITests([[:space:]]|$)' "$WF" || true)
+[ "$catchall" -eq 1 ] || err "expected exactly 1 catch-all -only-testing:RememberUITests, found $catchall"
 
-{ grep -oE -- '-only-testing:MojSlownikUITests/[A-Za-z0-9_]+' "$WF" || true; } | sed 's#.*/##' | sort > "$tmp/only"
-{ grep -oE -- '-skip-testing:MojSlownikUITests/[A-Za-z0-9_]+' "$WF" || true; } | sed 's#.*/##' | sort > "$tmp/skip"
+{ grep -oE -- '-only-testing:RememberUITests/[A-Za-z0-9_]+' "$WF" || true; } | sed 's#.*/##' | sort > "$tmp/only"
+{ grep -oE -- '-skip-testing:RememberUITests/[A-Za-z0-9_]+' "$WF" || true; } | sed 's#.*/##' | sort > "$tmp/skip"
 { grep -hoE '^[[:space:]]*(final[[:space:]]+)?class[[:space:]]+[A-Za-z0-9_]+[[:space:]]*:[[:space:]]*E2ETestCase' \
   "$DIR"/*.swift 2>/dev/null || true; } | sed -E 's/.*class[[:space:]]+([A-Za-z0-9_]+).*/\1/' | sort -u > "$tmp/classes"
 

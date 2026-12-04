@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compares the string keys the compiler extracted from the app target (*.stringsdata, emitted
-# because SWIFT_EMIT_LOC_STRINGS=YES) with MojSlownik/Localizable.xcstrings.
+# because SWIFT_EMIT_LOC_STRINGS=YES) with Remember/Localizable.xcstrings.
 #   missing: key used in code, absent from the catalog   -> failure
 #   dead:    key in the catalog that code never uses     -> failure
 # Keys that contain Cyrillic are not-yet-converted Russian literals: they are excluded from
@@ -14,7 +14,7 @@ if [ $# -ne 1 ]; then
 fi
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-exec python3 -I - "$1" "$repo/MojSlownik/Localizable.xcstrings" <<'PY'
+exec python3 -I - "$1" "$repo/Remember/Localizable.xcstrings" <<'PY'
 import glob
 import json
 import re
@@ -22,13 +22,13 @@ import sys
 
 derived, catalog_path = sys.argv[1], sys.argv[2]
 
-# <DerivedData>/Build/Intermediates.noindex/MojSlownik.build/<config>/MojSlownik.build/Objects-normal/<arch>/*.stringsdata
-# (the inner MojSlownik.build is the app target; test targets and packages live elsewhere).
-pattern = f"{derived}/Build/Intermediates.noindex/MojSlownik.build/*/MojSlownik.build/Objects-normal/*/*.stringsdata"
+# <DerivedData>/Build/Intermediates.noindex/Remember.build/<config>/Remember.build/Objects-normal/<arch>/*.stringsdata
+# (the inner Remember.build is the app target; test targets and packages live elsewhere).
+pattern = f"{derived}/Build/Intermediates.noindex/Remember.build/*/Remember.build/Objects-normal/*/*.stringsdata"
 files = sorted(glob.glob(pattern))
 if not files:
     print(f"error: no .stringsdata files match {pattern}", file=sys.stderr)
-    print("       build the MojSlownik scheme first, or adapt the path (fallback: xcodebuild -exportLocalizations)",
+    print("       build the Remember scheme first, or adapt the path (fallback: xcodebuild -exportLocalizations)",
           file=sys.stderr)
     sys.exit(1)
 
