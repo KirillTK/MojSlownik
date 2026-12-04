@@ -5,6 +5,9 @@
 // - The service-role key is injected by Supabase into hosted functions and read only from the
 //   environment here; nothing is committed or set by hand.
 // - Logs carry status codes only: no user id, email or token.
+// - Feedback attachments (private Storage bucket `feedback`, folder <user id>/<feedback id>/) are not removed by the
+//   cascade, so they are deleted first. Any Storage error answers 500 and the user is NOT deleted; a retry is safe
+//   (an empty folder is a no-op). Only counts are logged.
 // - Idempotent: a token of an already-deleted user answers 200, so a retry after a lost response works.
 import { createClient } from "jsr:@supabase/supabase-js@2.120.0";
 
@@ -13,6 +16,38 @@ function json(status: number, body: Record<string, unknown>): Response {
     status,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+const FEEDBACK_BUCKET = "feedback";
+const PAGE_SIZE = 100;
+
+type Storage = ReturnType<typeof createClient>["storage"];
+
+// Names directly under `prefix`, following pagination until a short page.
+async function listAll(storage: Storage, prefix: string): Promise<string[]> {
+  const names: string[] = [];
+  for (let offset = 0;; offset += PAGE_SIZE) {
+    const { data, error } = await storage.from(FEEDBACK_BUCKET).list(prefix, { limit: PAGE_SIZE, offset });
+    if (error) throw error;
+    const page = data ?? [];
+    for (const entry of page) names.push(entry.name);
+    if (page.length < PAGE_SIZE) return names;
+  }
+}
+
+// Removes every object under `<userId>/` in the feedback bucket; returns the removed count.
+async function removeFeedbackFiles(storage: Storage, userId: string): Promise<number> {
+  const paths: string[] = [];
+  for (const feedbackId of await listAll(storage, userId)) {
+    for (const file of await listAll(storage, `${userId}/${feedbackId}`)) {
+      paths.push(`${userId}/${feedbackId}/${file}`);
+    }
+  }
+  for (let start = 0; start < paths.length; start += PAGE_SIZE) {
+    const { error } = await storage.from(FEEDBACK_BUCKET).remove(paths.slice(start, start + PAGE_SIZE));
+    if (error) throw error;
+  }
+  return paths.length;
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -35,6 +70,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return error?.code === "user_not_found"
       ? json(200, { deleted: true })
       : json(401, { error: "unauthorized" });
+  }
+
+  try {
+    const removed = await removeFeedbackFiles(admin.storage, data.user.id);
+    console.log("feedback_files_removed", removed);
+  } catch (_error) {
+    console.error("feedback_cleanup_failed");
+    return json(500, { error: "delete_failed" });
   }
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(data.user.id);

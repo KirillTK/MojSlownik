@@ -173,6 +173,23 @@
       },
       "comment" : "A bare number"
     },
+    "%lld / %lld" : {
+      "comment" : "Feedback message length counter: used of maximum",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
+        }
+      }
+    },
     "%lld folders" : {
       "comment" : "Folder count",
       "localizations" : {
@@ -1152,6 +1169,23 @@
         }
       }
     },
+    "Add" : {
+      "comment" : "Tile that opens the photo picker",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        }
+      }
+    },
     "Add a word manually" : {
       "localizations" : {
         "en" : {
@@ -1459,6 +1493,22 @@
         }
       }
     },
+    "Attachment limit reached" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachment limit reached"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достигнут лимит вложений"
+          }
+        }
+      }
+    },
     "Auto-translation unavailable — enter the translation manually" : {
       "localizations" : {
         "en" : {
@@ -1607,6 +1657,39 @@
         }
       },
       "comment" : "VoiceOver value of a game card; the argument is the score text"
+    },
+    "Bug" : {
+      "comment" : "Feedback topic chip",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bug"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка"
+          }
+        }
+      }
+    },
+    "Bug, idea or wrong translation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bug, idea or wrong translation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка, идея или неточный перевод"
+          }
+        }
+      }
     },
     "Cancel" : {
       "localizations" : {
@@ -2044,6 +2127,38 @@
         }
       },
       "comment" : "Number of correct answers"
+    },
+    "Could not add this item" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not add this item"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось добавить файл"
+          }
+        }
+      }
+    },
+    "Couldn't send. Check your connection — your text and files are kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send. Check your connection — your text and files are kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось отправить. Проверьте интернет — текст и файлы сохранены."
+          }
+        }
+      }
     },
     "Couldn’t add the language" : {
       "localizations" : {
@@ -2914,6 +3029,22 @@
         }
       }
     },
+    "Feedback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обратная связь"
+          }
+        }
+      }
+    },
     "Fifty" : {
       "localizations" : {
         "en" : {
@@ -3695,6 +3826,23 @@
         }
       }
     },
+    "Idea" : {
+      "comment" : "Feedback topic chip",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идея"
+          }
+        }
+      }
+    },
     "In the dictionary · tap to delete" : {
       "localizations" : {
         "en" : {
@@ -4079,6 +4227,23 @@
         }
       }
     },
+    "Limit reached" : {
+      "comment" : "VoiceOver value of the feedback counter at the cap",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit reached"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достигнут лимит"
+          }
+        }
+      }
+    },
     "Listen and choose the Polish word" : {
       "localizations" : {
         "en" : {
@@ -4333,6 +4498,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Объединить словари?"
+          }
+        }
+      }
+    },
+    "Message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщение"
           }
         }
       }
@@ -4886,6 +5067,22 @@
       },
       "comment" : "VoiceOver hint of a set row or tile"
     },
+    "Opens in Safari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens in Safari"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется в Safari"
+          }
+        }
+      }
+    },
     "Opens the list of games" : {
       "localizations" : {
         "en" : {
@@ -5323,6 +5520,22 @@
       },
       "comment" : "Result screen; the argument is the score text"
     },
+    "Privacy policy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        }
+      }
+    },
     "Progress" : {
       "localizations" : {
         "en" : {
@@ -5502,6 +5715,22 @@
         }
       },
       "comment" : "Today day card status: items left"
+    },
+    "Remove attachment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove attachment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить вложение"
+          }
+        }
+      }
     },
     "Remove from all folders" : {
       "localizations" : {
@@ -5925,6 +6154,56 @@
         }
       }
     },
+    "Screenshot %lld" : {
+      "comment" : "VoiceOver label of a screenshot tile",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скриншот %lld"
+          }
+        }
+      }
+    },
+    "Screenshots and video" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots and video"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скриншоты и видео"
+          }
+        }
+      }
+    },
+    "Screenshots: %lld of %lld. You can add %lld video" : {
+      "comment" : "Feedback hint when screenshots are full; arguments: used, maximum, videos still allowed (fixed limits)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots: %lld of %lld. You can add %lld video"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скриншоты: %lld из %lld. Можно добавить %lld видео"
+          }
+        }
+      }
+    },
     "Secret achievement" : {
       "localizations" : {
         "en" : {
@@ -5990,6 +6269,38 @@
         }
       },
       "comment" : "Number of selected text blocks in the scanner"
+    },
+    "Send" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляем…"
+          }
+        }
+      }
     },
     "Sentence translation is unavailable" : {
       "localizations" : {
@@ -6138,6 +6449,22 @@
         }
       }
     },
+    "Sign in to send feedback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to send feedback"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите, чтобы отправить отзыв"
+          }
+        }
+      }
+    },
     "Sign in to sync your dictionary" : {
       "localizations" : {
         "en" : {
@@ -6218,6 +6545,23 @@
         }
       },
       "comment" : "Today camera card subtitle"
+    },
+    "Some items were not added: limit is %lld screenshots and %lld video" : {
+      "comment" : "Feedback notice when picked items exceed the limits; arguments: max screenshots, max videos (fixed limits)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some items were not added: limit is %lld screenshots and %lld video"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть файлов не добавлена: лимит — %lld скриншотов и %lld видео"
+          }
+        }
+      }
     },
     "Speak %@…" : {
       "localizations" : {
@@ -6489,6 +6833,22 @@
       },
       "comment" : "VoiceOver label of the Account study-plan header"
     },
+    "Support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поддержка"
+          }
+        }
+      }
+    },
     "Swipe ← no · → yes" : {
       "localizations" : {
         "en" : {
@@ -6678,6 +7038,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте скорость на своих словах"
+          }
+        }
+      }
+    },
+    "Thank you!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спасибо!"
           }
         }
       }
@@ -6907,6 +7283,22 @@
         }
       }
     },
+    "This message can't be sent. Shorten or change it and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can't be sent. Shorten or change it and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сообщение нельзя отправить. Сократите или измените его и попробуйте снова."
+          }
+        }
+      }
+    },
     "Three days in a row" : {
       "localizations" : {
         "en" : {
@@ -7052,6 +7444,22 @@
         }
       },
       "comment" : "Accessibility value of the review forecast"
+    },
+    "Topic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topic"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема"
+          }
+        }
+      }
     },
     "Topic: %@" : {
       "localizations" : {
@@ -7362,6 +7770,40 @@
       },
       "comment" : "Achievement unlock date, already formatted"
     },
+    "Up to %lld screenshots and %lld video up to %lld MB" : {
+      "comment" : "Feedback attachment hint; arguments: max screenshots, max videos, max video size in MB (fixed limits, not variable)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld screenshots and %lld video up to %lld MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %lld скриншотов и %lld видео до %lld МБ"
+          }
+        }
+      }
+    },
+    "Uploaded %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded %lld of %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружено %lld из %lld"
+          }
+        }
+      },
+      "comment" : "Feedback sending progress; arguments: files uploaded, files total"
+    },
     "Usually your native language. The app interface follows your iPhone’s language." : {
       "localizations" : {
         "en" : {
@@ -7374,6 +7816,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обычно это ваш родной язык. Язык интерфейса берётся из настроек iPhone."
+          }
+        }
+      }
+    },
+    "Video is larger than %lld MB — pick a shorter clip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video is larger than %lld MB — pick a shorter clip"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видео больше %lld МБ — выберите ролик короче"
+          }
+        }
+      },
+      "comment" : "Feedback warning for a too-large video; the argument is the size limit in MB"
+    },
+    "Video, %@" : {
+      "comment" : "VoiceOver label of a video tile; the argument is its duration",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video, %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видео, %@"
           }
         }
       }
@@ -7443,6 +7919,75 @@
       },
       "comment" : "Games card VoiceOver label; the argument is the game titles as a localized list"
     },
+    "We received your message and %lld files." : {
+      "comment" : "Feedback thank-you; the argument is the number of attached files",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We received your message and %lld file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We received your message and %lld files."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Мы получили сообщение и %lld файл."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Мы получили сообщение и %lld файла."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Мы получили сообщение и %lld файлов."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Мы получили сообщение и %lld файла."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "We received your message." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We received your message."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мы получили сообщение."
+          }
+        }
+      }
+    },
     "We’ll start new words with them. The rest come after." : {
       "localizations" : {
         "en" : {
@@ -7455,6 +8000,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С них начнём новые слова. Потом пойдут остальные."
+          }
+        }
+      }
+    },
+    "What happened or what could be better?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened or what could be better?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что случилось или что улучшить?"
           }
         }
       }
@@ -7782,6 +8343,22 @@
         }
       },
       "comment" : "Listening feedback: what the user typed"
+    },
+    "Your words stay on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your words stay on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слова останутся на устройстве."
+          }
+        }
+      }
     },
     "Your words will be here" : {
       "localizations" : {

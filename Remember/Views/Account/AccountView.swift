@@ -9,10 +9,12 @@ struct AccountView: View {
     @Environment(CatalogStore.self) private var catalog
     @State private var confirmingMerge = false
     @State private var confirmingDeletion = false
+    @State private var showingFeedback = false
     /// Set by the manual button; the next terminal status is announced to VoiceOver.
     @State private var announceNextResult = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .largeTitle) private var tileSize: CGFloat = 64
 
     var body: some View {
@@ -40,10 +42,13 @@ struct AccountView: View {
             // The request cannot be interrupted: keep the sheet until it ends.
             .interactiveDismissDisabled(auth.isDeletingAccount)
             .background(Color.appBackground.ignoresSafeArea())
+            // Outside the signed-in/out switch so it survives the auth state change.
+            .sheet(isPresented: $showingFeedback) { FeedbackView() }
             .onDisappear { auth.dismissError() }
             // A successful sign-in closes the sheet; opening it while signed in shows the account.
             .onChange(of: auth.state) { previous, state in
-                if state.completesSignIn(from: previous) { dismiss() }
+                // Signing in from the Feedback sheet keeps both sheets open: the form replaces the sign-in state.
+                if state.completesSignIn(from: previous), !showingFeedback { dismiss() }
             }
             .navigationTitle("Account")
             .navigationBarTitleDisplayMode(.inline)
@@ -84,6 +89,9 @@ struct AccountView: View {
 
             studyPlanSection
                 .padding(.top, AppSpacing.l)
+
+            supportSection
+                .padding(.top, studyPlanSectionVisible ? 0 : AppSpacing.l)
         }
     }
 
@@ -111,6 +119,8 @@ struct AccountView: View {
             studyPlanSection
 
             syncCard
+
+            supportSection
 
             Button {
                 Task { await auth.signOut() }
@@ -193,6 +203,76 @@ extension AccountView {
                 .foregroundStyle(Color.subtleText)
             }
         }
+    }
+
+    private var studyPlanSectionVisible: Bool { workspaces.active != nil }
+
+    /// "Support": Feedback (opens the form sheet) and Privacy policy (opens the hosted page in the browser).
+    @ViewBuilder fileprivate var supportSection: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text("Support")
+                .font(.footnote.weight(.bold))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .foregroundStyle(Color.subtleText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                supportRow(icon: "bubble.left.and.text.bubble.right", title: "Feedback",
+                           subtitle: Text("Bug, idea or wrong translation"), subtitleHiddenFromVoiceOver: false, trailing: "chevron.right",
+                           isLink: false, identifier: "supportFeedbackRow") {
+                    showingFeedback = true
+                }
+                Rectangle()
+                    .fill(Color.appBorder)
+                    .frame(height: 1)
+                    .padding(.leading, AppSpacing.m)
+                    .accessibilityHidden(true)
+                supportRow(icon: "hand.raised", title: "Privacy policy", subtitle: Text(verbatim: "kirilltk.github.io/Remember"), subtitleHiddenFromVoiceOver: true,
+                           trailing: "arrow.up.right", isLink: true, identifier: "supportPrivacyRow") {
+                    openURL(SupportLinks.privacyPolicy(preferredLocalization: Bundle.main.preferredLocalizations.first))
+                }
+            }
+            .cardStyle()
+        }
+    }
+
+    fileprivate func supportRow(icon: String, title: LocalizedStringKey, subtitle: Text, subtitleHiddenFromVoiceOver: Bool,
+                                trailing: String, isLink: Bool, identifier: String,
+                                action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: AppSpacing.s) {
+                Image(systemName: icon)
+                    .font(.body)
+                    .foregroundStyle(Color.appInk)
+                    .frame(width: 36, height: 36)
+                    .background(Color.appAccentSoft, in: RoundedRectangle(cornerRadius: AppRadius.control, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                    Text(title)
+                        .font(.body)
+                        .foregroundStyle(Color.appInk)
+                    subtitle
+                        .accessibilityHidden(subtitleHiddenFromVoiceOver)
+                        .font(.footnote)
+                        .foregroundStyle(Color.subtleText)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: AppSpacing.xs)
+                Image(systemName: trailing)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.subtleText)
+                    .accessibilityHidden(true)
+            }
+            .padding(AppSpacing.m)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isLink ? .isLink : .isButton)
+        .accessibilityHint(isLink ? Text("Opens in Safari") : Text(verbatim: ""))
+        .accessibilityIdentifier(identifier)
     }
 
     /// One row of the Study plan card: title, value and a chevron.
@@ -295,22 +375,8 @@ extension AccountView {
         }
     }
 
-    /// The calm `info.circle` footnote; the icon stacks above the text at accessibility sizes.
-    @ViewBuilder private func calmNote(_ text: String) -> some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Image(systemName: "info.circle")
-                    Text(text)
-                }
-            } else {
-                Label(text, systemImage: "info.circle")
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(Color.subtleText)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+    private func calmNote(_ text: String) -> some View {
+        CalmNote(text: text)
     }
 
     private func announceIfManual(_ status: SyncStore.Status) {

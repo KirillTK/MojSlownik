@@ -1,5 +1,7 @@
 #if DEBUG
 import Foundation
+import ImageIO
+import UniformTypeIdentifiers
 
 /// DEBUG-only UI-test mode, activated by launch environment variables.
 /// Production (Release) builds contain none of this code.
@@ -16,6 +18,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     static let undoSecondsKey = "UITEST_UNDO_SECONDS"
     /// Word-game rounds: `standard` (default) or `quick` (frozen clock, stable order, short rounds).
     static let gamesKey = "UITEST_GAMES"
+    /// The feedback form: `normal` (default), `fullImages` (draft pre-filled with 5 screenshots) or
+    /// `failsOnce` (the first row insert fails).
+    static let feedbackKey = "UITEST_FEEDBACK"
     static let defaultsSuite = "Remember.UITest"
 
     let fixture: UITestFixture
@@ -26,6 +31,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
     var catalog: UITestCatalog = .none
     var undoSeconds: Int?
     var games: UITestGames = .standard
+    var feedback: UITestFeedbackState = .normal
 
     enum ParseError: LocalizedError, Equatable {
         case unknownFixture(String)
@@ -35,6 +41,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         case unknownCatalog(String)
         case invalidUndoSeconds(String)
         case unknownGames(String)
+        case unknownFeedback(String)
 
         var errorDescription: String? {
             switch self {
@@ -55,6 +62,9 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
             case .unknownGames(let name):
                 let known = UITestGames.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_GAMES '\(name)'. Known: \(known)"
+            case .unknownFeedback(let name):
+                let known = UITestFeedbackState.allCases.map(\.rawValue).joined(separator: ", ")
+                return "Unknown UITEST_FEEDBACK '\(name)'. Known: \(known)"
             case .unknownFixture(let name):
                 let known = UITestFixture.allCases.map(\.rawValue).joined(separator: ", ")
                 return "Unknown UITEST_FIXTURE '\(name)'. Known: \(known)"
@@ -73,9 +83,17 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         let catalogName = environment[catalogKey].flatMap { $0.isEmpty ? nil : $0 }
         let undoSecondsText = environment[undoSecondsKey].flatMap { $0.isEmpty ? nil : $0 }
         let gamesName = environment[gamesKey].flatMap { $0.isEmpty ? nil : $0 }
+        let feedbackName = environment[feedbackKey].flatMap { $0.isEmpty ? nil : $0 }
         guard fixtureName != nil || prefill != nil || authName != nil || syncName != nil
                 || quickActionName != nil || catalogName != nil || undoSecondsText != nil
-                || gamesName != nil else { return nil }
+                || gamesName != nil || feedbackName != nil else { return nil }
+        var feedback = UITestFeedbackState.normal
+        if let feedbackName {
+            guard let known = UITestFeedbackState(rawValue: feedbackName) else {
+                throw ParseError.unknownFeedback(feedbackName)
+            }
+            feedback = known
+        }
         var games = UITestGames.standard
         if let gamesName {
             guard let known = UITestGames(rawValue: gamesName) else { throw ParseError.unknownGames(gamesName) }
@@ -125,7 +143,7 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
         }
         return UITestLaunchConfiguration(fixture: fixture, prefill: prefill, auth: auth, sync: sync,
                                          quickAction: quickAction, catalog: catalog, undoSeconds: undoSeconds,
-                                         games: games)
+                                         games: games, feedback: feedback)
     }
 
     /// The round environment of the app in this mode: `quick` freezes the clock, keeps the pool order and
@@ -159,6 +177,39 @@ struct UITestLaunchConfiguration: Equatable, Sendable {
 /// Word-game mode for UI tests.
 enum UITestGames: String, CaseIterable, Sendable {
     case standard, quick
+}
+
+/// Feedback form state for UI tests; always a network-free `StaticFeedbackBackend`.
+enum UITestFeedbackState: String, CaseIterable, Sendable {
+    case normal, fullImages, failsOnce
+
+    @MainActor
+    func makeBackend() -> StaticFeedbackBackend {
+        StaticFeedbackBackend(failsOnceAt: self == .failsOnce ? .create : nil)
+    }
+
+    /// Five generated screenshots for `fullImages`; none otherwise.
+    func makeAttachments() -> [FeedbackAttachment] {
+        guard self == .fullImages else { return [] }
+        return (0..<FeedbackLimits.maxImages).compactMap { index in
+            Self.solidImage(shade: CGFloat(index) / 5)
+                .flatMap { try? FeedbackMediaProcessor.prepareImage($0) }
+        }
+    }
+
+    private static func solidImage(shade: CGFloat) -> Data? {
+        guard let context = CGContext(data: nil, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.setFillColor(CGColor(red: shade, green: 0.5, blue: 0.7, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        guard let image = context.makeImage() else { return nil }
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, UTType.png.identifier as CFString, 1, nil)
+        else { return nil }
+        CGImageDestinationAddImage(destination, image, nil)
+        return CGImageDestinationFinalize(destination) ? output as Data : nil
+    }
 }
 
 /// Account state for UI tests; always a network-free StaticAuthBackend.

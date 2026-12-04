@@ -750,6 +750,40 @@ final class UITestSupportTests: XCTestCase {
         XCTAssertEqual(outcome.planCredit, 1)
     }
 
+    func testParseFeedbackStatesAndUnknown() throws {
+        for state in UITestFeedbackState.allCases {
+            XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.feedbackKey: state.rawValue])?
+                .feedback, state)
+        }
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.fixtureKey: "empty"])?.feedback,
+                       .normal, "the default")
+        XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.feedbackKey: "failsOnce"])?.fixture,
+                       .empty, "the feedback key alone implies .empty")
+        XCTAssertThrowsError(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.feedbackKey: "broken"])) {
+            XCTAssertEqual($0 as? UITestLaunchConfiguration.ParseError, .unknownFeedback("broken"))
+            XCTAssertTrue($0.localizedDescription.contains("broken"))
+        }
+        XCTAssertEqual(UITestFeedbackState.allCases.map(\.rawValue), ["normal", "fullImages", "failsOnce"])
+    }
+
+    func testFeedbackFixturesPrefillAndFailOnce() async throws {
+        XCTAssertEqual(UITestFeedbackState.normal.makeAttachments().count, 0)
+        let full = UITestFeedbackState.fullImages.makeAttachments()
+        XCTAssertEqual(full.count, FeedbackLimits.maxImages)
+        let resources = try AppResources.uiTest(
+            UITestLaunchConfiguration(fixture: .empty, prefill: nil, auth: .signedIn, feedback: .fullImages), now: now)
+        XCTAssertEqual(resources.feedback.draft.imageCount, FeedbackLimits.maxImages)
+
+        let backend = UITestFeedbackState.failsOnce.makeBackend()
+        let row = FeedbackRow(id: UUID(), category: "bug", message: "x", context: FeedbackFixtures.context,
+                              attachmentCount: 0)
+        do {
+            try await backend.createFeedback(row)
+            XCTFail("the first create fails")
+        } catch {}
+        try await backend.createFeedback(row)
+    }
+
     func testParseGamesQuickStandardAndUnknown() throws {
         XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "quick"])?.games, .quick)
         XCTAssertEqual(try UITestLaunchConfiguration.parse([UITestLaunchConfiguration.gamesKey: "standard"])?.games,
