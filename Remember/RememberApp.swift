@@ -14,6 +14,7 @@ struct RememberApp: App {
     @State private var games: GameStore
     @State private var auth: AuthStore
     @State private var sync: SyncStore
+    @State private var feedback: FeedbackStore
     @State private var quickActions: QuickActionStore
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
@@ -47,6 +48,7 @@ struct RememberApp: App {
             _games = State(initialValue: resources.games)
             _auth = State(initialValue: resources.auth)
             _sync = State(initialValue: resources.sync)
+            _feedback = State(initialValue: resources.feedback)
             logger = resources.logger
             _quickActions = State(initialValue: quickActions)
             QuickActionSceneDelegate.store = quickActions
@@ -70,6 +72,7 @@ struct RememberApp: App {
                 .environment(games)
                 .environment(auth)
                 .environment(sync)
+                .environment(feedback)
                 .environment(quickActions)
                 .task { auth.start() }
         }
@@ -101,6 +104,7 @@ struct AppResources {
     let games: GameStore
     let auth: AuthStore
     let sync: SyncStore
+    let feedback: FeedbackStore
     let logger: any AppLogging
     /// Not placed in the environment; creates its client lazily (first auth/log use).
     let supabase: SupabaseClientProvider
@@ -110,6 +114,7 @@ struct AppResources {
          supabase: SupabaseClientProvider? = nil, logger: (any AppLogging)? = nil,
          authBackend: (any AuthBackend)? = nil, syncRemote: (any SyncRemote)? = nil,
          catalogSource: (any CatalogSource)? = nil, undoWindow: Duration = .seconds(4),
+         feedbackBackend: (any FeedbackSubmitting)? = nil,
          gameRepository: (any GameRecordRepository)? = nil,
          gameEnvironment: GameRoundEnvironment = .live) throws {
         let supabase = supabase ?? SupabaseClientProvider()
@@ -160,7 +165,16 @@ struct AppResources {
                              achievements: achievements, logger: logger)
         self.sync = sync
         changeSignal.handler = { [weak sync] in sync?.localDataChanged() }
-        auth.onAccountChange = { [weak sync] account in sync?.accountDidChange(account) }
+        let feedback = FeedbackStore(backend: feedbackBackend ?? StaticFeedbackBackend(), logger: logger,
+                                     contextProvider: { [weak workspaces] in
+                                         FeedbackContext.current(pair: workspaces?.active?.pair)
+                                     })
+        self.feedback = feedback
+        // Sign-out or a different account drops the feedback draft (it belongs to the account that wrote it).
+        auth.onAccountChange = { [weak sync, weak feedback] account in
+            sync?.accountDidChange(account)
+            feedback?.accountChanged(account?.userID)
+        }
         auth.beforeSignOut = { [weak sync] in await sync?.syncBeforeLeaving() }
         auth.beforeAccountDeletion = { [weak sync] in sync?.suspendForAccountDeletion() }
         auth.afterAccountDeletion = { [weak sync] deleted in sync?.finishAccountDeletion(deleted: deleted) }
@@ -174,7 +188,8 @@ struct AppResources {
         let queue = AppLogQueue(fileURL: AppLogQueue.defaultFileURL())
         queue.uploader = SupabaseLogUploader(provider: supabase)
         let resources = try AppResources(supabase: supabase, logger: queue,
-                                         syncRemote: SupabaseSyncRemote(provider: supabase))
+                                         syncRemote: SupabaseSyncRemote(provider: supabase),
+                                         feedbackBackend: SupabaseFeedbackBackend(provider: supabase))
         queue.currentAccountID = { [weak auth = resources.auth] in auth?.account?.userID }
         return resources
     }
@@ -203,8 +218,10 @@ struct AppResources {
                                          authBackend: configuration.auth.makeBackend(), syncRemote: remote,
                                          catalogSource: configuration.catalog.makeSource(),
                                          undoWindow: .seconds(configuration.undoSeconds ?? 4),
+                                         feedbackBackend: configuration.feedback.makeBackend(),
                                          gameEnvironment: configuration.makeEnvironment())
         resources.sync.onCycleSucceeded = { remote.armScriptedChanges() }
+        resources.feedback.prefill(configuration.feedback.makeAttachments())
         try configuration.fixture.seed(into: resources.container.mainContext, now: now)
         try configuration.fixture.seedActivity(dailyStudy: resources.dailyStudy,
                                                context: resources.container.mainContext, now: now)

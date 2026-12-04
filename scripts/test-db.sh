@@ -13,6 +13,7 @@ export PGTZ=UTC
 psql_cmd=(psql "$url" -X -q -v ON_ERROR_STOP=1)
 
 "${psql_cmd[@]}" -f "$root/supabase/ci/auth_stub.sql"
+"${psql_cmd[@]}" -f "$root/supabase/ci/storage_stub.sql"
 for migration in "$root"/supabase/migrations/*.sql; do
     # CI-only legacy-shaped rows applied right before the migration they exercise (never on Supabase).
     seed="$root/supabase/ci/seeds/$(basename "$migration")"

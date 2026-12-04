@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback form mockups</title>
+<style>
+:root{--bg:#FAF8F2;--card:#FFFFFF;--ink:#1C1B17;--sub:#6B675C;--border:#E7E2D5;--sec:#F0ECE1;--acc:#FFD43B;--onacc:#1C1B17;--acctext:#8A6A00;--strong:#1C1B17;--soft:#FFF3BF;--inv:#1C1B17;--oninv:#F4F1E8;--err:#B3261E;--errs:#FCE8E6;--ok:#25704C;--oks:#E3F1E8}
+:root[data-theme="dark"]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--border:#2E2C26;--sec:#2A2823;--acctext:#FFD43B;--strong:#FFD43B;--soft:#3A3318;--err:#FF8A80;--errs:#3B1D1A;--ok:#8BD3A8;--oks:#1C3125}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d4c7;font:15px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#1C1B17;padding:16px}
+header{max-width:1200px;margin:0 auto 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+h2{max-width:1200px;margin:28px auto 4px;font-size:18px}
+p.note{max-width:1200px;margin:0 auto 12px;color:#4a463c}
+button.t{padding:8px 14px;border-radius:10px;border:1px solid #1C1B17;background:#fff;font-weight:600}
+.row{max-width:1200px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap}
+.ph{width:300px;min-height:610px;background:var(--bg);color:var(--ink);border-radius:36px;border:8px solid #1C1B17;overflow:hidden;display:flex;flex-direction:column}
+.cap{width:300px;font-size:13px;color:#4a463c;margin-top:6px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;white-space:nowrap;padding:14px 16px 8px;font-weight:600}
+.nav .l{color:var(--acctext);font-weight:400}
+.nav .r{color:var(--acctext);text-align:right}
+.nav .r.dis{color:var(--sub)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--border);margin:8px auto 0}
+.body{padding:4px 16px 16px;flex:1;display:flex;flex-direction:column;gap:14px}
+.kick{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--sub);margin:0 0 6px 4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:9px 12px;border-radius:999px;background:var(--sec);font-size:13px;font-weight:600}
+.chip.on{background:var(--acc);color:var(--onacc);font-weight:800}
+.ta{padding:12px;min-height:120px;font-size:15px;line-height:1.35}
+.ta .ph2{color:var(--sub)}
+.cnt{text-align:right;font-size:12px;color:var(--sub);padding:0 12px 10px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+.th{aspect-ratio:1;border-radius:12px;position:relative;background:linear-gradient(135deg,#cfc6ad,#9c937b)}
+.th.v{background:linear-gradient(135deg,#7d8aa0,#4c566b)}
+.th .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(28,27,23,.75);color:#F4F1E8;font-size:12px;display:grid;place-items:center}
+.th .d{position:absolute;left:5px;bottom:5px;font-size:11px;color:#F4F1E8;background:rgba(28,27,23,.7);padding:1px 5px;border-radius:6px}
+.add{aspect-ratio:1;border-radius:12px;background:var(--sec);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--ink)}
+.add b{font-size:22px;font-weight:500}
+.hint{font-size:12px;color:var(--sub);padding:0 12px 10px;display:flex;gap:6px}
+.btn{background:var(--acc);color:var(--onacc);text-align:center;font-weight:700;padding:15px;border-radius:16px}
+.btn.ink{background:var(--inv);color:var(--oninv)}
+.btn.dis{opacity:.45}
+.sec{color:var(--acctext);text-align:center;padding:10px}
+.strip{display:flex;gap:8px;overflow:hidden;padding:10px}
+.strip .th,.strip .add{width:64px;flex:none}
+.tile{width:64px;height:64px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:28px;margin:0 auto}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.center h3{margin:6px 0 0;font-size:20px}
+.center p{margin:0;color:var(--sub)}
+.err{display:flex;gap:6px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--errs);color:var(--err)}
+.info{display:flex;gap:6px;font-size:13px;color:var(--sub)}
+.bar{height:8px;border-radius:4px;background:var(--sec);overflow:hidden}
+.bar i{display:block;height:100%;width:60%;background:var(--strong)}
+.menu{display:flex;justify-content:space-between;padding:12px;align-items:center}
+.menu span{color:var(--sub)}
+.list .it{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--border)}
+.list .it:last-child{border:0}
+.it .ic{width:32px;height:32px;border-radius:9px;background:var(--soft);display:grid;place-items:center}
+.it .tx{flex:1}
+.it small{display:block;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Обратная связь — мокапы</h1>
+  <button class="t" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная</button>
+</header>
+
+<h2>Точка входа</h2>
+<p class="note">Account: новая строка в секции поддержки (tile row, `bubble.left.and.text.bubble.right`). По тапу — sheet.</p>
+<div class="row">
+  <div><div class="ph">
+    <div class="nav"><span></span><span>Аккаунт</span><span class="r">Готово</span></div>
+    <div class="body">
+      <div><div class="kick">Поддержка</div>
+      <div class="card list">
+        <div class="it"><div class="ic">💬</div><div class="tx">Обратная связь<small>Ошибка, идея или неточный перевод</small></div>›</div>
+        <div class="it"><div class="ic">✋</div><div class="tx">Политика конфиденциальности<small>kirilltk.github.io/Remember</small></div>↗</div>
+      </div></div>
+    </div>
+  </div><div class="cap">Account › Поддержка</div></div>
+</div>
+
+<h2>Вариант A — форма из карточек (рекомендую)</h2>
+<p class="note">Категория чипами, текст, сетка вложений 3×2 с плиткой «+», одна жёлтая кнопка «Отправить» внизу. Лимиты видны под сеткой.</p>
+<div class="row">
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Отмена</span><span>Обратная связь</span><span></span></div>
+    <div class="body">
+      <div><div class="kick">Тема</div>
+        <div class="chips"><span class="chip on">Ошибка</span><span class="chip">Идея</span><span class="chip">Перевод</span><span class="chip">Другое</span></div></div>
+      <div><div class="kick">Сообщение</div>
+        <div class="card"><div class="ta">После сканирования карточка слова закрывается, и выбранные слова пропадают.</div><div class="cnt">94 / 2000</div></div></div>
+      <div><div class="kick">Скриншоты и видео</div>
+        <div class="card"><div class="grid"><div class="th"><span class="x">✕</span></div><div class="th"><span class="x">✕</span></div><div class="th v"><span class="x">✕</span><span class="d">▶ 0:12</span></div><div class="add"><b>+</b>Добавить</div></div>
+        <div class="hint">ⓘ До 5 скриншотов и 1 видео до 5 МБ</div></div></div>
+      <div style="flex:1"></div>
+      <div class="btn">Отправить</div>
+    </div>
+  </div><div class="cap">A1 · заполнено</div></div>
+
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Отмена</span><span>Обратная связь</span><span></span></div>
+    <div class="body">
+      <div><div class="kick">Тема</div>
+        <div class="chips"><span class="chip">Ошибка</span><span class="chip on">Идея</span><span class="chip">Перевод</span><span class="chip">Другое</span></div></div>
+      <div><div class="kick">Сообщение</div>
+        <div class="card"><div class="ta"><span class="ph2">Что случилось или что улучшить?</span></div><div class="cnt">0 / 2000</div></div></div>
+      <div><div class="kick">Скриншоты и видео</div>
+        <div class="card"><div class="grid"><div class="add"><b>+</b>Добавить</div></div>
+        <div class="hint">ⓘ До 5 скриншотов и 1 видео до 5 МБ</div></div></div>
+      <div style="flex:1"></div>
+      <div class="btn dis">Отправить</div>
+    </div>
+  </div><div class="cap">A2 · пусто, кнопка неактивна до текста</div></div>
+
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Отмена</span><span>Обратная связь</span><span></span></div>
+    <div class="body">
+      <div><div class="kick">Скриншоты и видео</div>
+        <div class="card"><div class="grid"><div class="th"><span class="x">✕</span></div><div class="th"><span class="x">✕</span></div><div class="th"><span class="x">✕</span></div><div class="th"><span class="x">✕</span></div><div class="th"><span class="x">✕</span></div><div class="add"><b>+</b>Видео</div></div>
+        <div class="hint">ⓘ Скриншоты: 5 из 5. Можно добавить 1 видео</div></div></div>
+      <div class="err">⚠︎ Видео больше 5 МБ — выберите ролик короче</div>
+      <div style="flex:1"></div>
+      <div class="btn">Отправить</div>
+    </div>
+  </div><div class="cap">A3 · лимиты и слишком большое видео</div></div>
+</div>
+
+<h2>Вариант B — одно поле с лентой вложений</h2>
+<p class="note">Тема — меню-строкой, текст и вложения в одной карточке, кнопка «Отправить» в навбаре. Компактнее, но вложения меньше и лимиты менее заметны.</p>
+<div class="row">
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Отмена</span><span>Обратная связь</span><span class="r">Отправить</span></div>
+    <div class="body">
+      <div class="card menu"><b>Тема</b><span>Ошибка ⌄</span></div>
+      <div class="card"><div class="ta" style="min-height:220px">После сканирования карточка слова закрывается, и выбранные слова пропадают.</div>
+        <div class="strip"><div class="th"><span class="x">✕</span></div><div class="th v"><span class="x">✕</span><span class="d">▶</span></div><div class="add"><b>+</b></div></div>
+        <div class="cnt">2 из 5 · 94 / 2000</div></div>
+    </div>
+  </div><div class="cap">B1</div></div>
+</div>
+
+<h2>Общие состояния (для обоих вариантов)</h2>
+<div class="row">
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Закрыть</span><span>Обратная связь</span><span></span></div>
+    <div class="body"><div class="center">
+      <div class="tile">💬</div><h3>Войдите, чтобы отправить отзыв</h3>
+      <p>Слова останутся на устройстве.</p>
+    </div>
+    <div class="btn ink"> Войти с Apple</div><div class="btn ink" style="background:var(--card);color:var(--ink);border:1px solid var(--border)">G Войти с Google</div></div>
+  </div><div class="cap">Без входа (решение: вход обязателен)</div></div>
+
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l" style="color:var(--sub)">Отмена</span><span>Обратная связь</span><span></span></div>
+    <div class="body"><div class="center">
+      <h3>Отправляем…</h3><p>Загружено 3 из 5</p><div class="bar"><i></i></div>
+    </div></div>
+  </div><div class="cap">Отправка: прогресс по файлам, свайп закрытия заблокирован</div></div>
+
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span class="l">Отмена</span><span>Обратная связь</span><span></span></div>
+    <div class="body">
+      <div class="kick">Сообщение</div><div class="card"><div class="ta" style="min-height:80px">После сканирования карточка…</div></div>
+      <div class="err">⚠︎ Не удалось отправить. Проверьте интернет — текст и файлы сохранены.</div>
+      <div style="flex:1"></div>
+      <div class="btn">Повторить</div>
+    </div>
+  </div><div class="cap">Ошибка: черновик сохранён, «Повторить» досылает только недостающие файлы</div></div>
+
+  <div><div class="ph">
+    <div class="grab"></div>
+    <div class="nav"><span></span><span>Обратная связь</span><span></span></div>
+    <div class="body"><div class="center">
+      <div class="tile" style="background:var(--oks);color:var(--ok)">✓</div><h3>Спасибо!</h3><p>Мы получили сообщение и 3 файла.</p>
+    </div><div class="btn">Готово</div></div>
+  </div><div class="cap">Успех</div></div>
+</div>
+</body>
+</html>

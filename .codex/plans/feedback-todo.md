@@ -37,8 +37,10 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
        `/auth/revoke`; App Review may reject account deletion for Apple accounts without it), `PrivacyInfo.xcprivacy`
        + App Privacy labels (entered/scanned text goes to external translation services; signed-in users send
        content-free diagnostics), privacy policy and support URLs. Needed for App Store, not for TestFlight
-2. [ ] **Feedback form** (small): Account › «Обратная связь» — text + category, sent to a Supabase table with
-       RLS (like `app_logs`) or mailto; no user text in logs
+2. [x] **Feedback form** (small) · branch `feature/feedback-form` · plan [feedback-form.md](feedback-form.md) · PR pending: Account › «Обратная связь» — text + category, sent to a Supabase table with
+       RLS (like `app_logs`) or mailto; no user text in logs. Migration `20261204120000_feedback` applied
+       2026-12-04 (history version aligned; advisors: nothing new). `delete-account` v2 (feedback-file cleanup)
+       deployed 2026-12-04 (verify_jwt; no-token smoke test → 401)
 3. [ ] **Monthly streak calendar** (medium, design first): Account shows a month calendar of days when the
        daily plan was done. Today only streak counters exist (`AchievementLedger`: current/longest/last day)
        and today's `DailyActivity`; there is no per-day history → add a per-day record (plan done, counts),

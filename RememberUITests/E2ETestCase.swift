@@ -29,6 +29,11 @@ class E2ETestCase: XCTestCase {
         case quick
     }
 
+    /// Mirrors the app-side `UITestFeedbackState` (a network-free feedback backend).
+    enum FeedbackState: String {
+        case normal, fullImages, failsOnce
+    }
+
     /// Text size a test launches with (`-UIPreferredContentSizeCategoryName`).
     enum ContentSize: String {
         /// AX5, the largest accessibility size.
@@ -80,7 +85,8 @@ class E2ETestCase: XCTestCase {
     func launch(_ fixture: Fixture, prefill: String? = nil, auth: AuthState? = nil,
                 sync: SyncState? = nil, quickAction: String? = nil,
                 language: UILanguage = .russian, catalog: CatalogState? = nil, undoSeconds: Int? = nil,
-                contentSize: ContentSize? = nil, games: GamesMode? = nil) -> XCUIApplication {
+                contentSize: ContentSize? = nil, games: GamesMode? = nil,
+                feedback: FeedbackState? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", language.appleLanguages, "-AppleLocale", language.appleLocale]
         if let contentSize {
@@ -104,6 +110,9 @@ class E2ETestCase: XCTestCase {
         }
         if let games {
             app.launchEnvironment["UITEST_GAMES"] = games.rawValue
+        }
+        if let feedback {
+            app.launchEnvironment["UITEST_FEEDBACK"] = feedback.rawValue
         }
         if let undoSeconds {
             app.launchEnvironment["UITEST_UNDO_SECONDS"] = String(undoSeconds)
