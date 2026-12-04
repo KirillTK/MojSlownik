@@ -14,11 +14,11 @@ check() {
 }
 
 check false 'README.md\ndocs/architecture.md\n.codex/plans/x.md\n.codex/plans/sub/y.txt\n'
-check true  'docs/a.md\nMojSlownik/Views/X.swift\n'
+check true  'docs/a.md\nRemember/Views/X.swift\n'
 check true  '.github/workflows/ci.yml\n'
 check true  ''
 check false 'AGENTS.md'
-check true  'MojSlownik/Views/A.swift\nMojSlownik/Views/A.md\n'
+check true  'Remember/Views/A.swift\nRemember/Views/A.md\n'
 check false '.claude/skills/x/SKILL.md\n'
 check true  '.claude/hooks/guard.sh\n'
 check false 'docs/images/shot.png\n'

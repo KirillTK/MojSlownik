@@ -1,11 +1,11 @@
 ---
 name: ios-feature-flow
-description: Plan, critique, implement, verify and review a Mój Słownik feature with project subagents. Run as /ios-feature-flow [--lite] <free-form task context>, or /ios-feature-flow <path-to-plan.md> to resume an approved plan. Includes fixture-based XCUITest E2E for changed user-facing flows; no browser/Playwright.
+description: Plan, critique, implement, verify and review a Remember feature with project subagents. Run as /ios-feature-flow [--lite] <free-form task context>, or /ios-feature-flow <path-to-plan.md> to resume an approved plan. Includes fixture-based XCUITest E2E for changed user-facing flows; no browser/Playwright.
 argument-hint: "[--lite] <task / extra context> | <plan.md>"
 disable-model-invocation: true
 ---
 
-# Mój Słownik feature flow (Claude Code)
+# Remember feature flow (Claude Code)
 
 Claude port of `.agents/skills/feature-flow/SKILL.md` (Codex). Keep the two in sync
 when the process changes. Named `ios-feature-flow` because the personal
@@ -99,11 +99,11 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9A-Za-z ]+ \(' | sed 's/ ($//')
 # after adding files or editing project.yml:
 xcodegen generate
-xcodebuild -project MojSlownik.xcodeproj -scheme MojSlownik \
+xcodebuild -project Remember.xcodeproj -scheme Remember \
   -destination "platform=iOS Simulator,name=$SIM" build 2>&1 | grep -E 'error:|warning:|BUILD (SUCCEEDED|FAILED)'
-xcodebuild -project MojSlownik.xcodeproj -scheme MojSlownikUnitTests -parallel-testing-enabled NO \
+xcodebuild -project Remember.xcodeproj -scheme RememberUnitTests -parallel-testing-enabled NO \
   -destination "platform=iOS Simulator,name=$SIM" test 2>&1 | grep -E 'error:|failed|Executed|TEST (SUCCEEDED|FAILED)'
-xcodebuild -project MojSlownik.xcodeproj -scheme MojSlownikE2E -parallel-testing-enabled NO \
+xcodebuild -project Remember.xcodeproj -scheme RememberE2E -parallel-testing-enabled NO \
   -destination "platform=iOS Simulator,name=$SIM" test 2>&1 | grep -E 'error:|failed|Executed|TEST (SUCCEEDED|FAILED)'
 ```
 
@@ -112,7 +112,7 @@ only the affected test classes (`-only-testing:`); the full E2E suite runs in CI
 it with `gh pr checks --watch` and fix failures there. Judge unit results by
 the xcresult summary (`xcrun xcresulttool get test-results summary --path <latest .xcresult>`):
 `grep Executed` shows partial per-bundle totals. Build must have zero warnings in touched files. Never run tests through the
-`MojSlownik` app scheme; use `MojSlownikUnitTests` and `MojSlownikE2E` (the hook enforces this). If `xcodegen` is missing,
+`Remember` app scheme; use `RememberUnitTests` and `RememberE2E` (the hook enforces this). If `xcodegen` is missing,
 report it instead of editing the generated project by hand.
 
 ## 7. Review and fix
@@ -128,7 +128,7 @@ report it instead of editing the generated project by hand.
 ## 8. Report
 
 - What changed (files), verification commands and real results, unresolved issues.
-- E2E results (scenarios added/updated and the MojSlownikE2E run).
+- E2E results (scenarios added/updated and the RememberE2E run).
 - Manual checklist only for what E2E does not cover: OCR/camera on a physical iPhone
   (line translation, word/chip selection, scan result kept after dismissing
   AddWordView) and visual polish.

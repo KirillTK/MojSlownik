@@ -11,7 +11,7 @@ import os
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
-DEFAULT_DIR = os.path.join(ROOT, "MojSlownik/Resources/Catalog")
+DEFAULT_DIR = os.path.join(ROOT, "Remember/Resources/Catalog")
 
 
 def main():

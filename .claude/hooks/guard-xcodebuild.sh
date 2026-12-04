@@ -1,8 +1,8 @@
 #!/bin/bash
 # PreToolUse(Bash): guard test runs. A command that runs an xcodebuild test action
 # (test / test-without-building) is allowed only when every -scheme value is
-# MojSlownikUnitTests (without MojSlownikUITests references) or MojSlownikE2E.
-# The MojSlownik app scheme's tests, and tests without an explicit scheme, are blocked.
+# RememberUnitTests (without RememberUITests references) or RememberE2E.
+# The Remember app scheme's tests, and tests without an explicit scheme, are blocked.
 # Chained commands are evaluated as a whole (conservative).
 cmd=$(jq -r '.tool_input.command // empty')
 case "$cmd" in *xcodebuild*) ;; *) exit 0 ;; esac
@@ -18,14 +18,14 @@ echo "$cmd" | grep -qE 'xcodebuild([^|;&]*[[:space:]])(test|test-without-buildin
 schemes=$(echo "$cmd" | grep -oE -- '-scheme[[:space:]=]+["'"'"']?[A-Za-z0-9_]+' \
           | sed -E 's/^-scheme[[:space:]=]+["'"'"']?//')
 block() {
-  echo "Blocked: test only with -scheme MojSlownikUnitTests or -scheme MojSlownikE2E; the MojSlownik app scheme's tests are not allowed (AGENTS.md)." >&2
+  echo "Blocked: test only with -scheme RememberUnitTests or -scheme RememberE2E; the Remember app scheme's tests are not allowed (AGENTS.md)." >&2
   exit 2
 }
 [ -z "$schemes" ] && block
 for s in $schemes; do
   case "$s" in
-    MojSlownikE2E) ;;
-    MojSlownikUnitTests) echo "$cmd" | grep -q 'MojSlownikUITests' && block ;;
+    RememberE2E) ;;
+    RememberUnitTests) echo "$cmd" | grep -q 'RememberUITests' && block ;;
     *) block ;;
   esac
 done

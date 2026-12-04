@@ -1,6 +1,6 @@
 ---
 name: feature-data-reviewer
-description: Read-only review of Word/SRS/persistence/translation data flows in the Mój Słownik task diff. Used by /ios-feature-flow.
+description: Read-only review of Word/SRS/persistence/translation data flows in the Remember task diff. Used by /ios-feature-flow.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

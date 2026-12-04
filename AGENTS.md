@@ -1,7 +1,6 @@
-# Remember (code name Mój Słownik)
+# Remember
 
-App name **Remember** (home screen and App Store); code, targets, schemes and the bundle id keep the
-`MojSlownik` code name. iPhone dictionary and practice app for Russian speakers learning Polish. SwiftUI, SwiftData,
+Remember (`com.kirilltk.remember`): iPhone dictionary and practice app for Russian speakers learning Polish. SwiftUI, SwiftData,
 Swift 5.9, iOS 17+. Optional Supabase account (Apple/Google); words and folders sync offline-first,
 local vocabulary is the source of truth. UI copy: English source + Russian in String Catalogs.
 Code, comments, file names and instructions are English. Details per area:
@@ -34,18 +33,18 @@ Filter output with `| grep -E 'error:|warning:|SUCCEEDED|FAILED|Executed'`.
 ```sh
 xcodegen generate   # after adding files or changing project.yml
 # Build — zero warnings (CI adds -onlyUsePackageVersionsFromResolvedFile)
-xcodebuild -project MojSlownik.xcodeproj -scheme MojSlownik \
+xcodebuild -project Remember.xcodeproj -scheme Remember \
   -destination 'platform=iOS Simulator,name=<device>' build
 scripts/check-localization.sh <DerivedData>
-# Unit tests; E2E: -scheme MojSlownikE2E, locally only affected -only-testing:MojSlownikUITests/<Class>
-xcodebuild -project MojSlownik.xcodeproj -scheme MojSlownikUnitTests -parallel-testing-enabled NO \
+# Unit tests; E2E: -scheme RememberE2E, locally only affected -only-testing:RememberUITests/<Class>
+xcodebuild -project Remember.xcodeproj -scheme RememberUnitTests -parallel-testing-enabled NO \
   -destination 'platform=iOS Simulator,name=<device>' test
 scripts/test-db.sh <empty Postgres URL>   # after DB changes
 ```
 
 - Nontrivial logic and every bug fix need committed unit tests.
 - Changed user-facing flows need XCUITest scenarios on named `UITEST_FIXTURE` fixtures; never
-  seed data through UI steps. Never run tests through the MojSlownik app scheme.
+  seed data through UI steps. Never run tests through the Remember app scheme.
 - Documentation-only changes need no build.
 - Done = clean build + green unit tests + green E2E for changed flows + list of manual checks.
 

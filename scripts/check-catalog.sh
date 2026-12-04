@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validates the bundled word catalog (MojSlownik/Resources/Catalog): the same strict rules as
+# Validates the bundled word catalog (Remember/Resources/Catalog): the same strict rules as
 # Services/Catalog/CatalogLoader.swift, so a content mistake fails CI instead of the app at launch.
 # Prints one line per error and the joined entry count per language pair on success.
 # Never change a concept id once it has shipped: words are linked to it.
@@ -15,7 +15,7 @@ TERM_LANGUAGES="pl de en"
 GLOSS_LANGUAGES="ru uk en"
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-dir="${1:-$repo/MojSlownik/Resources/Catalog}"
+dir="${1:-$repo/Remember/Resources/Catalog}"
 export LEVELS TOPICS POS TERM_LANGUAGES GLOSS_LANGUAGES
 exec python3 -I - "$dir" <<'PY'
 import json

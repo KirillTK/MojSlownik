@@ -1,4 +1,4 @@
-name: MojSlownik
+name: Remember
 options:
   developmentLanguage: en
   bundleIdPrefix: com.kirill.personal
@@ -25,18 +25,18 @@ packages:
     url: https://github.com/open-spaced-repetition/swift-fsrs
     exactVersion: 6.0.0
 targets:
-  MojSlownik:
+  Remember:
     type: application
     platform: iOS
     sources:
-      - MojSlownik
+      - Remember
     dependencies:
       - package: Supabase
         product: Supabase
       - package: FSRS
         product: FSRS
     info:
-      path: MojSlownik/Info.plist
+      path: Remember/Info.plist
       properties:
         CFBundleDisplayName: Remember
         CFBundleShortVersionString: "1.0"
@@ -53,65 +53,65 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kirill.personal.mojslownik
+        PRODUCT_BUNDLE_IDENTIFIER: com.kirilltk.remember
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         # Assets.xcassets holds images only (no app icon yet).
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
-  MojSlownikTests:
+  RememberTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - MojSlownikTests
+      - RememberTests
     dependencies:
-      - target: MojSlownik
+      - target: Remember
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kirill.personal.mojslownik.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.kirilltk.remember.tests
         GENERATE_INFOPLIST_FILE: YES
-  MojSlownikUITests:
+  RememberUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - MojSlownikUITests
+      - RememberUITests
     dependencies:
-      - target: MojSlownik
+      - target: Remember
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.kirill.personal.mojslownik.uitests
-        TEST_TARGET_NAME: MojSlownik
+        PRODUCT_BUNDLE_IDENTIFIER: com.kirilltk.remember.uitests
+        TEST_TARGET_NAME: Remember
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  MojSlownik:
+  Remember:
     build:
       targets:
-        MojSlownik: all
-        MojSlownikUITests: [test]
+        Remember: all
+        RememberUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - MojSlownikUITests
-  MojSlownikUnitTests:
+        - RememberUITests
+  RememberUnitTests:
     build:
       targets:
-        MojSlownik: all
-        MojSlownikTests: [test]
+        Remember: all
+        RememberTests: [test]
     test:
       config: Debug
       # Unit tests run in English; Russian is checked through explicit ru bundle lookups.
       language: en
       region: US
       targets:
-        - MojSlownikTests
-  MojSlownikE2E:
+        - RememberTests
+  RememberE2E:
     build:
       targets:
-        MojSlownik: all
-        MojSlownikUITests: [test]
+        Remember: all
+        RememberUITests: [test]
     test:
       config: Debug
       targets:
-        - name: MojSlownikUITests
+        - name: RememberUITests
           parallelizable: true

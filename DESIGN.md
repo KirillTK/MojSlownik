@@ -7,7 +7,7 @@ ink type, highlighter yellow used only as a fill. Read it before any UI or visua
 It contains tokens, global rules and shared primitives only. Screen and feature specs live in
 the plan (`.codex/plans/`) and in code; do not add them here.
 Plan files in `.codex/plans/` are history; this file is current. Values here equal
-`MojSlownik/Theme/Theme.swift` exactly (`ThemeTests` enforces the colour table).
+`Remember/Theme/Theme.swift` exactly (`ThemeTests` enforces the colour table).
 Views use semantic tokens only: no hex, `Color.yellow`, `.white` or `.black` (the only exceptions are
 camera-overlay colours in ScannerView and shadow colours of floating elements).
 

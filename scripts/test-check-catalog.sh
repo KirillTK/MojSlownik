@@ -9,7 +9,7 @@ trap 'rm -rf "$work"' EXIT
 
 fresh() {
   rm -rf "$work/c"
-  cp -R "$repo/MojSlownik/Resources/Catalog" "$work/c"
+  cp -R "$repo/Remember/Resources/Catalog" "$work/c"
 }
 
 fresh

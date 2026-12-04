@@ -1,4 +1,4 @@
-# Remember (code name Mój Słownik) 🇵🇱
+# Remember 🇵🇱
 
 Личное iOS-приложение для изучения польского языка с русского: добавляете слово —
 перевод подставляется автоматически, учите через флешкарточки с интервальным
@@ -28,14 +28,14 @@
 
 1. **Xcode → Аккаунт.** Откройте Xcode → меню Xcode → Settings → Accounts →
    «+» → войдите со своим Apple ID.
-2. **Сгенерируйте проект** (если файла `MojSlownik.xcodeproj` ещё нет):
+2. **Сгенерируйте проект** (если файла `Remember.xcodeproj` ещё нет):
    ```sh
    brew install xcodegen   # один раз
    cd my-dictionary
    xcodegen generate
    ```
-3. **Откройте `MojSlownik.xcodeproj`** в Xcode. В настройках таргета
-   `MojSlownik` → вкладка **Signing & Capabilities** → в поле **Team**
+3. **Откройте `Remember.xcodeproj`** в Xcode. В настройках таргета
+   `Remember` → вкладка **Signing & Capabilities** → в поле **Team**
    выберите свой Apple ID (Personal Team).
 4. **Подключите iPhone кабелем.** На iPhone нажмите «Доверять этому
    компьютеру».
@@ -79,7 +79,7 @@
 почты и текстов ошибок. Один раз настройте проект в Supabase Dashboard:
 
 1. **Authentication → URL Configuration → Redirect URLs:** добавьте
-   `com.kirill.personal.mojslownik://auth-callback`.
+   `com.kirilltk.remember://auth-callback`.
 2. **Authentication → Providers → Google:** включите, укажите Client ID и Client Secret
    OAuth-клиента типа «Web application» из Google Cloud Console; в нём в
    «Authorized redirect URIs» — `https://bjwptrfbtcmxlhjaxiip.supabase.co/auth/v1/callback`.

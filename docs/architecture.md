@@ -8,11 +8,11 @@ translation sends entered or recognized text to an external service.
 
 ## Application Map
 
-Paths below are relative to `MojSlownik/` unless stated otherwise.
+Paths below are relative to `Remember/` unless stated otherwise.
 
 ### Source layout
 
-Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
+Layers stay at the top of `Remember/`; domain sub-folders sit inside them.
 
 - `Models/` SwiftData models; `Stores/` observable stores views write through; `Theme/`;
   `Backend/` Supabase adapters (the only Supabase import).
@@ -24,12 +24,12 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 - `Resources/Catalog/` the bundled word catalog (JSON, domain data, never localized).
 - `Views/RootTabView.swift` plus `Views/Today/`, `Views/Dictionary/`, `Views/Practice/`, `Views/Workspaces/`,
   `Views/Account/`; shared views in `Views/Components/`.
-- Tests stay flat in `MojSlownikTests/` and `MojSlownikUITests/` (several tests locate the repo
+- Tests stay flat in `RememberTests/` and `RememberUITests/` (several tests locate the repo
   root relative to their own file).
 
 | Area | Files and responsibilities |
 | --- | --- |
-| Startup | `MojSlownikApp.swift` creates a model container for `Word` and `WordFolder`, injects the shared folder, daily-study and achievement stores, and presents `RootTabView`. |
+| Startup | `RememberApp.swift` creates a model container for `Word` and `WordFolder`, injects the shared folder, daily-study and achievement stores, and presents `RootTabView`. |
 | Navigation | `Views/RootTabView.swift`: Today (selected on launch) and Dictionary tabs (Achievements is pushed from Today), root `AppleTranslationHost`, `AchievementTracker`, `WordSavedHaptic` (the word-saved haptic, active-workspace word count, silent on a workspace switch) and `achievementBanner()`. `Views/Dictionary/ScanFlowHost.swift` (`.scanFlow`) owns the scanner cover, the `ScanResultView` sheet, the 0.4 s hand-off, the UI-test prefill and the Home Screen quick action at the root: `QuickActionStore.takeScanRequest(isPresenting:)` takes the request over whichever tab is showing and drops it while something is presented. |
 | Data access | Protocols `VocabularyRepository`/`FolderRepository` (`Services/Data/DataRepositories.swift`) and `AchievementStateRepository`/`DailyActivityRepository` (`Services/Data/ProgressRepositories.swift`). SwiftData implementations (`Services/Data/SwiftDataRepositories.swift`, over `ScanWordStore`/`FolderStore`) and UserDefaults implementations are built in `AppResources`. Views write through `Stores/VocabularyStore.swift` and `Stores/FolderLibraryStore.swift`; `Services/Data/WordIdentityBackfill.swift` assigns `Word.uuid`. |
 | Persistence | `Models/Word.swift`: Russian/Polish pair, source language, persisted category, creation date, last card grade, adaptive knowledge tier and SRS state; alongside the `WordFolder` model for custom study packs. |
@@ -43,7 +43,7 @@ Layers stay at the top of `MojSlownik/`; domain sub-folders sit inside them.
 | Speech and styling | `Services/Speech/SpeechService.swift`, `Views/Components/PronounceButton.swift`: system speech; `Theme/Theme.swift`: dynamic colors and cards. |
 | Backend | `Backend/`: remote backend code, kept apart from `Services/`; the only place that imports `Supabase`. `SupabaseConfiguration.swift` (URL, publishable key, OAuth redirect), `SupabaseClientProvider.swift` (lazy client, no SDK logger), `SupabaseAuthBackend.swift` (native SDK OAuth), `SupabaseLogUploader.swift` (app_logs inserts), `SupabaseSyncRemote.swift` (PostgREST transport of the sync engine), `RemoteRecords.swift`/`RemoteMergePolicy.swift` (DTOs, validator, merge rule). Schema: `supabase/migrations`, tests: `supabase/tests`. |
 | Account and logs | `Stores/AuthStore.swift` over `Services/Account/Auth.swift` (`AuthBackend`; `StaticAuthBackend` for previews/UI tests); `Views/Account/AccountView.swift` from the Словарь toolbar. `Services/Logging/AppLog.swift` (typed events) and `Services/Logging/AppLogQueue.swift` (on-disk queue, uploads while signed in, flush on threshold/sign-in/sign-out/background). Stores take an `AppLogging`; static services use `AppLog.shared`. `Stores/SyncStore.swift` owns sync triggers, status and linking (see Sync). **Account deletion:** `AuthStore.deleteAccount()` calls `AuthBackend.deleteAccount()` (the `delete-account` Edge Function via supabase-swift `functions.invoke`; failures map to `AccountDeletionFailure` domain/code). Hooks set in `AppResources`: `beforeAccountDeletion` → `SyncStore.suspendForAccountDeletion()` (no cycle runs during the request), `afterAccountDeletion(deleted)` → `finishAccountDeletion` (deleted: resets `sync.v1` to `SyncState()`; failed: resumes sync). On success the store signs out locally without the final sync or log flush, drops the deleted account's queued log rows (`AppLogging.discardPending`), shows the calm notice and logs `auth.account_deleted`. Local words are never touched. |
-| Build | Root `project.yml`: XcodeGen, application, `MojSlownikTests` and `MojSlownikUITests`, iOS 17.0, Swift 5.9. Schemes: `MojSlownik` (app), `MojSlownikUnitTests` and `MojSlownikE2E` (UI tests, parallel classes). CI: `.github/workflows/ci.yml`. Swift package `supabase-swift` (product `Supabase`, exact 2.55.7; needs Xcode 16.3+). |
+| Build | Root `project.yml`: XcodeGen, application, `RememberTests` and `RememberUITests`, iOS 17.0, Swift 5.9. Schemes: `Remember` (app), `RememberUnitTests` and `RememberE2E` (UI tests, parallel classes). CI: `.github/workflows/ci.yml`. Swift package `supabase-swift` (product `Supabase`, exact 2.55.7; needs Xcode 16.3+). |
 
 ## Data Flows
 
@@ -451,7 +451,7 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
 
 ## Localization
 
-- **Catalogs:** `MojSlownik/Localizable.xcstrings` (UI copy) and `InfoPlist.xcstrings` (camera,
+- **Catalogs:** `Remember/Localizable.xcstrings` (UI copy) and `InfoPlist.xcstrings` (camera,
   microphone and speech usage descriptions). Source language `en`, translation `ru`; iOS picks the
   system language and falls back to English. Code gets strings through `Text("…")` /
   `String(localized:)`; key style is the English sentence (`language.<code>.<form>` for language
@@ -472,7 +472,7 @@ app works offline. Pieces: `Services/Sync/SyncEngine.swift` (one cycle), `Servic
   after the build). `LocalizationCatalogTests` validates both languages and format specifiers;
   `SourceHygieneTests` rejects Cyrillic in comments everywhere and in app string literals outside
   data regions.
-- **Test language:** the `MojSlownikUnitTests` scheme pins `language: en`, `region: US`. E2E
+- **Test language:** the `RememberUnitTests` scheme pins `language: en`, `region: US`. E2E
   launches in Russian by default; `E2ETestCase.launch(language:)` takes `.russian`, `.english`,
   `.german` (falls back to English) or `.germanThenRussian` and passes `-AppleLanguages` /
   `-AppleLocale`.
@@ -504,7 +504,7 @@ reads them): one vocabulary entry can belong to multiple folders, sharing its SR
 changes memberships and soft-deletes folders (`FolderLibraryStore` over `FolderRepository`)
 without deleting vocabulary or SRS.
 `Stores/FolderLibraryStore.swift` is the single app-scoped observable catalog, injected through
-SwiftUI's environment at MojSlownikApp. All selectors and dictionary folder menus
+SwiftUI's environment at RememberApp. All selectors and dictionary folder menus
 read its options; creation and deletion actions refresh the same catalog. SwiftData
 remains persistent storage. Membership/deletion operations use isolated contexts;
 creation uses the observed context. Names collapse whitespace and compare using
@@ -559,10 +559,10 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
 ## Non-obvious Constraints
 
 - Only Services/Practice/FSRSScheduler.swift imports FSRS (in tests only
-  MojSlownikTests/FSRSSchedulerTests.swift); scheduling goes through SRSEngine.
+  RememberTests/FSRSSchedulerTests.swift); scheduling goes through SRSEngine.
 - Games never touch FSRS (no SRSEngine grade, no due/interval change); they write only the
   knowledge tier and its synced quarter counter, through `DailyStudyStore.recordGameRound`.
-- Catalog data (`MojSlownik/Resources/Catalog`): run `scripts/check-catalog.sh` after changes
+- Catalog data (`Remember/Resources/Catalog`): run `scripts/check-catalog.sh` after changes
   (CI also runs its self-test `scripts/test-check-catalog.sh`).
 - E2E fixtures live in Services/UITestSupport/UITestFixtures.swift; new fixtures get unit tests.
 
@@ -652,7 +652,7 @@ motion and haptics are defined in [DESIGN.md](../DESIGN.md).
   `Services/UITestSupport/UITestFixtures.swift`) and is activated by `UITEST_FIXTURE=<name>` and/or
   `UITEST_PREFILL=<text>`. `UITEST_PREFILL` opens a scan result without the camera and
   implies fixture `empty` when no fixture is given. The app then uses an in-memory store
-  seeded from `UITestFixture`, and the `MojSlownik.UITest` defaults suite (daily study,
+  seeded from `UITestFixture`, and the `Remember.UITest` defaults suite (daily study,
   achievements) wiped on every launch. Translation and alternatives are stubbed at
   `Translator`/`TranslationAlternativesService` (no network). Fixture dates are relative
   to launch time. An unknown fixture name crashes at launch. Release builds contain none
@@ -673,7 +673,7 @@ creates one `SupabaseClient` lazily, owned by `AppResources`; `AuthStore.start()
 launch in production only (UI tests, previews and the unit-test host use `StaticAuthBackend`).
 
 Auth: `signInWithOAuth` (PKCE, ASWebAuthenticationSession, no entitlement, so it works with a
-free Personal Team). The redirect `com.kirill.personal.mojslownik://auth-callback` must be in
+free Personal Team). The redirect `com.kirilltk.remember://auth-callback` must be in
 Supabase → Authentication → URL Configuration; Apple and Google providers are configured in the
 Supabase dashboard (README). The session lives in the SDK's Keychain storage.
 
@@ -705,7 +705,7 @@ Remaining gaps:
 
 ## Privacy
 
-`MojSlownik/PrivacyInfo.xcprivacy` is the privacy manifest: no tracking; required-reason APIs
+`Remember/PrivacyInfo.xcprivacy` is the privacy manifest: no tracking; required-reason APIs
 UserDefaults (`CA92.1`) and system boot time (`35F9.1`, `GameClock` uses `systemUptime`); collected
 data: email and user id (account), other user content (synced words; text sent to web translation),
 product interaction and other diagnostics (`app_logs`), all linked, none for tracking. The App
@@ -714,23 +714,23 @@ required-reason API the manifest does not declare.
 
 ## Tests and CI
 
-`MojSlownikTests/` contains XCTest coverage for Word lowercase storage, category
+`RememberTests/` contains XCTest coverage for Word lowercase storage, category
 assignment/overrides, normalized duplicate-pair matching, SwiftData round trips,
 OCR tokenization, translation alternatives parsing/merging, language descriptors and MyMemory validation, SRS scheduling, and scan add/remove/category persistence, folder membership and scoped quiz options. The scanner reuses `Word.matches` for pair
 lookup, so its duplicate-comparison rules are tested outside SwiftUI.
-Run the isolated `MojSlownikUnitTests` scheme (see AGENTS.md); it does not include
-`MojSlownikUITests`. New or changed nontrivial logic requires committed unit tests.
+Run the isolated `RememberUnitTests` scheme (see AGENTS.md); it does not include
+`RememberUITests`. New or changed nontrivial logic requires committed unit tests.
 Network translation and physical-camera behavior are not exercised by these tests.
 
 Follow-up (not implemented): an on-device FSRS optimizer over the review log (with a log pull), a per-user retention target, interval fuzz and log retention.
 
-E2E: `MojSlownikUITests/` holds XCUITest classes (AccountFlow, AddWordFlow, CatalogFlow, EditTranslationFlow,
+E2E: `RememberUITests/` holds XCUITest classes (AccountFlow, AddWordFlow, CatalogFlow, EditTranslationFlow,
 FlashcardsFlow, FoldersFlow, LocalizationFlow, QuizFlow, ScanAccessFlow, StudyPlanFlow,
 StudyProgressFlow, SyncFlow, WorkspaceFlow) on the shared `E2ETestCase`, each launching a
 named fixture. Rule: when a user-facing flow changes, add or update E2E scenarios; reuse
 fixtures or add new ones (with unit tests in `UITestSupportTests`) and never seed data
 through UI steps. Typed E2E input must be ASCII; Cyrillic sources arrive via
-`UITEST_PREFILL`. Run with the `MojSlownikE2E` scheme (parallel classes on simulator
+`UITEST_PREFILL`. Run with the `RememberE2E` scheme (parallel classes on simulator
 clones). `UITEST_CATALOG` (`none`, the default, or `sample`: seven pl ← ru concepts decoded by the real loader) selects the catalog;
 `UITEST_UNDO_SECONDS` sets the undo window; `UITEST_GAMES=quick` freezes the game clock, keeps the pool order and shortens rounds (the `wordGames` fixture: 8 words, goal 5, ryba the one due review one counted answer from green); the `catalogStart` fixture is day 1 with goal 5. Existing classes run in Russian (the `language:` default); `LocalizationFlowTests` covers English, Russian, an unsupported language and a preferred-language list. Camera, OCR and physical-device checks stay manual.
 
@@ -741,13 +741,13 @@ CI (`.github/workflows/ci.yml`, PRs to `main`, pushes to `main`, manual dispatch
 **Runner image.** macOS jobs pin `macos-26` (not `macos-latest`). Bump the image
 deliberately in all three jobs at once and confirm a green run.
 
-**Shared build.** `E2E build` runs `build-for-testing` for `MojSlownikE2E` once and uploads
+**Shared build.** `E2E build` runs `build-for-testing` for `RememberE2E` once and uploads
 the products directory (app, UI-test runner and the `.xctestrun`). The shards `practice`
 (Flashcards, Quiz), `workspace` (Workspace, Account, ScanAccess), `study` (StudyProgress,
 StudyPlan, Catalog) and `dictionary` run them with `test-without-building` on the same Xcode version.
 Each shard boots its simulator in the background and fails if it executed 0 tests.
 
-**Catch-all.** `dictionary` runs `-only-testing:MojSlownikUITests` minus the
+**Catch-all.** `dictionary` runs `-only-testing:RememberUITests` minus the
 `-skip-testing` classes. A class moves to a named shard only by adding it to that shard's
 `-only-testing` list and to `dictionary`'s `-skip-testing` list.
 `.github/scripts/check-e2e-shards.sh` enforces this in `Change scope`. Rebalance using the
@@ -762,5 +762,5 @@ manual runs always run E2E. Toggling the label re-runs CI. The CI scripts have s
 `ci-passed` is the single aggregate check; it accepts skipped E2E jobs only when `Change scope`
 decided to skip them. `.github/rulesets/main.json` defines the `main` ruleset (PR
 required, `ci-passed` required, no bypass, no force-push or deletion); apply it with
-`gh api -X POST repos/KirillTK/MojSlownik/rulesets --input .github/rulesets/main.json`.
+`gh api -X POST repos/KirillTK/Remember/rulesets --input .github/rulesets/main.json`.
 `.github/scripts/pick-simulator.sh` prints a destination for the newest iPhone simulator.

@@ -1,10 +1,10 @@
 ---
 name: catalog-translation-review
-description: Review and fix the translation quality of the bundled word catalog (MojSlownik/Resources/Catalog) — pl/de/en terms, ru/uk/en glosses and their parallel example sentences. Mechanical lint, per-language review against a checklist, web verification of doubtful items with a cited source, fixes applied as an auditable list, then the catalog checks. Run only when the user invokes /catalog-translation-review.
+description: Review and fix the translation quality of the bundled word catalog (Remember/Resources/Catalog) — pl/de/en terms, ru/uk/en glosses and their parallel example sentences. Mechanical lint, per-language review against a checklist, web verification of doubtful items with a cited source, fixes applied as an auditable list, then the catalog checks. Run only when the user invokes /catalog-translation-review.
 disable-model-invocation: true
 ---
 
-# Catalog translation review (Mój Słownik)
+# Catalog translation review (Remember)
 
 The catalog is concept-based (see `.codex/plans/feedback-todo.md` › Decision log): one concept
 (`catalog-concepts.json`: id, level, topic, pos, rank) has a term + example per studied language
@@ -76,7 +76,7 @@ python3 -I .claude/skills/catalog-translation-review/scripts/apply_fixes.py <fix
 scripts/check-catalog.sh && python3 -I .claude/skills/catalog-translation-review/scripts/lint_catalog.py
 ```
 
-Then run the unit test `-only-testing:MojSlownikTests/CatalogLoaderTests` (AGENTS.md ›
+Then run the unit test `-only-testing:RememberTests/CatalogLoaderTests` (AGENTS.md ›
 Verification). Report to the user: counts per severity and language, a table of the applied
 high/medium fixes (old → new, why, source), the low items not applied, and open questions.
 Native-speaker review by the user stays the final gate; say so.

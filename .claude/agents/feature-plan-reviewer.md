@@ -1,6 +1,6 @@
 ---
 name: feature-plan-reviewer
-description: Read-only review of a Mój Słownik implementation plan against real source. Used by /ios-feature-flow.
+description: Read-only review of a Remember implementation plan against real source. Used by /ios-feature-flow.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
