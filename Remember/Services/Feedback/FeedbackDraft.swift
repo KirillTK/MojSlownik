@@ -19,9 +19,10 @@ enum FeedbackLimits {
     static let maxMessage = 2000
     static let maxImages = 5
     static let maxVideos = 1
-    static let maxVideoMegabytes = 5
+    /// Per file, screenshots and video alike (bucket file_size_limit, migration 20261205130000).
+    static let maxVideoMegabytes = 15
     static let maxVideoBytes = maxVideoMegabytes * 1024 * 1024
-    static let maxImageBytes = 5 * 1024 * 1024
+    static let maxImageBytes = maxVideoBytes
     static let maxImageSide = 2048
     /// Server object name of the single video slot (images use 1...maxImages).
     static let videoSlot = 6

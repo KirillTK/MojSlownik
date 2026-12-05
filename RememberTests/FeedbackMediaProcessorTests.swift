@@ -88,11 +88,11 @@ final class FeedbackMediaProcessorTests: XCTestCase {
         return url
     }
 
-    func testVideoSizeLimitIsFiveMegabytesInclusive() async throws {
+    func testVideoSizeLimitIsFifteenMegabytesInclusive() async throws {
         let over = try tempFile(bytes: FeedbackLimits.maxVideoBytes + 1, ext: "mov")
         do {
             _ = try await FeedbackMediaProcessor.prepareVideo(fileURL: over, contentType: .quickTimeMovie)
-            XCTFail("5 MB + 1 byte must be rejected")
+            XCTFail("15 MB + 1 byte must be rejected")
         } catch {
             XCTAssertEqual(error as? FeedbackMediaError, .videoTooLarge)
         }
