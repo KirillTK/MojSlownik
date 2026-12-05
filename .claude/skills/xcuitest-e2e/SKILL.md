@@ -17,7 +17,10 @@ how to write the tests. Sources it distills are listed at the end.
   create data through UI steps, never depend on another test's leftovers: every test
   launches its own app and must pass alone and in any order.
 - Typed input must be ASCII; Cyrillic text comes through `UITEST_PREFILL`.
-- Test the user-visible flow, not layout internals or element counts that users never see.
+- E2E tests are functional: they check that modules work together along a user flow (a word
+  added in one screen shows up in practice, sync, stats; a setting changes what another screen
+  does). Do not assert visual details — frame sizes, widths, positions, colors, element counts
+  users never see; those are manual UI checks (listed in the plan), not E2E assertions.
 
 ## Finding elements
 
