@@ -239,6 +239,7 @@ jobs:
               -only-testing:RememberUITests/TodayFlowTests
               -only-testing:RememberUITests/GuidedSessionFlowTests
               -only-testing:RememberUITests/StreakCalendarFlowTests
+              -only-testing:RememberUITests/SyncFlowTests
           - name: workspace
             selector: >-
               -only-testing:RememberUITests/WorkspaceFlowTests
@@ -262,6 +263,7 @@ jobs:
               -skip-testing:RememberUITests/StudyProgressFlowTests
               -skip-testing:RememberUITests/CatalogFlowTests
               -skip-testing:RememberUITests/StreakCalendarFlowTests
+              -skip-testing:RememberUITests/SyncFlowTests
               -skip-testing:RememberUITests/StudyPlanFlowTests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
