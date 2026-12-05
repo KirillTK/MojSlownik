@@ -238,6 +238,7 @@ jobs:
               -only-testing:RememberUITests/QuizFlowTests
               -only-testing:RememberUITests/TodayFlowTests
               -only-testing:RememberUITests/GuidedSessionFlowTests
+              -only-testing:RememberUITests/GamesFlowTests
               -only-testing:RememberUITests/StreakCalendarFlowTests
               -only-testing:RememberUITests/SyncFlowTests
           - name: workspace
@@ -257,6 +258,7 @@ jobs:
               -skip-testing:RememberUITests/QuizFlowTests
               -skip-testing:RememberUITests/TodayFlowTests
               -skip-testing:RememberUITests/GuidedSessionFlowTests
+              -skip-testing:RememberUITests/GamesFlowTests
               -skip-testing:RememberUITests/WorkspaceFlowTests
               -skip-testing:RememberUITests/AccountFlowTests
               -skip-testing:RememberUITests/ScanAccessFlowTests
