@@ -13,7 +13,7 @@ insert into auth.users (id, aud, role, is_anonymous) values
 do $$
 begin
     assert (select public from storage.buckets where id = 'feedback') = false, 'bucket must be private';
-    assert (select file_size_limit from storage.buckets where id = 'feedback') = 5242880, 'bucket limit is 5 MB';
+    assert (select file_size_limit from storage.buckets where id = 'feedback') = 15728640, 'bucket limit is 15 MB';
     assert (select array(select unnest(allowed_mime_types) order by 1) from storage.buckets where id = 'feedback')
         = array['image/heic', 'image/jpeg', 'image/png', 'video/mp4', 'video/quicktime'], 'bucket mime types';
 end $$;

@@ -4,7 +4,7 @@ import XCTest
 /// out of process and is a manual device check; the attach-limit scenario uses the `fullImages` fixture.
 /// Every test launches in English so visible-text assertions use the English strings.
 final class FeedbackFlowTests: E2ETestCase {
-    private let defaultHint = "Up to 5 screenshots and 1 video up to 5 MB"
+    private let defaultHint = "Up to 5 screenshots and 1 video up to 15 MB"
     private let fullHint = "Screenshots: 5 of 5. You can add 1 video"
 
     @MainActor

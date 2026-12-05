@@ -242,7 +242,7 @@ final class FeedbackStoreTests: XCTestCase {
         let store = makeStore(ScriptedFeedbackBackend())
         XCTAssertEqual(store.pickerLimit, 6)
         XCTAssertEqual(store.pickerKinds, .both)
-        XCTAssertEqual(String(localized: store.limitHint), "Up to 5 screenshots and 1 video up to 5 MB")
+        XCTAssertEqual(String(localized: store.limitHint), "Up to 5 screenshots and 1 video up to 15 MB")
         for _ in 0..<5 { store.add(.success(FeedbackFixtures.image())) }
         XCTAssertEqual(store.pickerLimit, 1)
         XCTAssertEqual(String(localized: store.limitHint), "Screenshots: 5 of 5. You can add 1 video")
