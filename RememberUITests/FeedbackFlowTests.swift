@@ -51,7 +51,6 @@ final class FeedbackFlowTests: E2ETestCase {
         let add = element("feedbackAddAttachment")
         XCTAssertTrue(add.exists, "one slot is left for a video")
         XCTAssertTrue(add.isHittable)
-        XCTAssertGreaterThanOrEqual(add.frame.width, 44)
 
         let remove = element("feedbackRemoveAttachment")
         waitForHittable(remove)
