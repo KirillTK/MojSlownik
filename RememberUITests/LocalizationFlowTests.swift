@@ -33,17 +33,6 @@ final class LocalizationFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testRussianLaunchShowsRussianCopy() {
-        launch(.multiWorkspace, language: .russian)
-        waitForDictionary()
-        XCTAssertTrue(app.tabBars.buttons["Словарь"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Сегодня"].exists)
-        openLanguagesSheet(menuTitle: "🇵🇱 Польский", manage: "Управлять языками", sheetTitle: "Языки")
-        XCTAssertTrue(exists("5 слов · 1 папка"))
-        XCTAssertTrue(exists("2 слова · 1 папка"))
-    }
-
-    @MainActor
     func testUnsupportedSystemLanguageFallsBackToEnglish() {
         launch(.basicVocabulary, language: .german)
         waitForDictionary()
@@ -53,12 +42,15 @@ final class LocalizationFlowTests: E2ETestCase {
     }
 
     @MainActor
+    /// Also covers Russian copy and its plural forms, so there is no separate Russian-launch test.
     func testFirstSupportedPreferredLanguageWins() {
         launch(.multiWorkspace, language: .germanThenRussian)
         waitForDictionary()
         XCTAssertTrue(app.tabBars.buttons["Словарь"].exists)
+        XCTAssertTrue(app.tabBars.buttons["Сегодня"].exists)
         XCTAssertTrue(app.navigationBars.buttons["🇵🇱 Польский"].exists)
         openLanguagesSheet(menuTitle: "🇵🇱 Польский", manage: "Управлять языками", sheetTitle: "Языки")
         XCTAssertTrue(exists("5 слов · 1 папка"))
+        XCTAssertTrue(exists("2 слова · 1 папка"))
     }
 }

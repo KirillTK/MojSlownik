@@ -1,9 +1,9 @@
 import XCTest
 
-/// Folder ordering, filtering and creation on the `foldersOrdered` fixture.
+/// Folder ordering, filtering and creation on the `foldersOrdered` fixture, in one launch.
 final class FoldersFlowTests: E2ETestCase {
     @MainActor
-    func testFolderOrderAndFiltering() throws {
+    func testFolderOrderFilteringAndCreation() throws {
         launch(.foldersOrdered)
         waitForDictionary()
 
@@ -26,14 +26,8 @@ final class FoldersFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["dom"].exists)
         XCTAssertFalse(app.staticTexts["woda"].exists, "Word outside the folder is visible")
         waitForLabel(element("folderPickerButton"), equals: "Папка: Урок 1")
-    }
 
-    @MainActor
-    func testCreateFolderSelectsIt() throws {
-        launch(.foldersOrdered)
-        waitForDictionary()
-
-        let picker = element("folderPickerButton")
+        // Creating a folder in the same launch: it becomes the selected folder.
         waitForHittable(picker)
         picker.tap()
         let create = element("createFolderButton")

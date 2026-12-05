@@ -43,30 +43,6 @@ final class FeedbackFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testSendFeedbackShowsThanks() {
-        launch(.empty, auth: .signedIn, language: .english)
-        openFeedback()
-        let send = element("feedbackSend")
-        waitForHittable(send)
-        XCTAssertFalse(send.isEnabled, "Send waits for text")
-
-        let idea = element("feedbackCategory_idea")
-        waitForHittable(idea)
-        idea.tap()
-        typeMessage("Hello")
-        waitForLabel(element("feedbackCounter"), equals: "5 / 2,000")  // the counter groups digits (en_US)
-        waitForEnabled(send)
-        send.tap()
-
-        XCTAssertTrue(element("feedbackThanks").waitForExistence(timeout: Self.defaultTimeout))
-        let done = element("feedbackDone")
-        waitForHittable(done)
-        done.tap()
-        XCTAssertTrue(app.navigationBars["Feedback"].waitForNonExistence(timeout: Self.defaultTimeout),
-                      "Done closes the sheet")
-    }
-
-    @MainActor
     func testFullScreenshotsShowLimitAndRemoveFreesSlot() {
         launch(.empty, auth: .signedIn, language: .english, feedback: .fullImages)
         openFeedback()
@@ -84,11 +60,20 @@ final class FeedbackFlowTests: E2ETestCase {
     }
 
     @MainActor
+    /// The whole send flow in one launch: Send waits for text, the first send fails, the retry
+    /// shows the thanks state and Done closes the sheet.
     func testFailedSendKeepsDraftAndRetrySends() {
         launch(.empty, auth: .signedIn, language: .english, feedback: .failsOnce)
         openFeedback()
-        typeMessage("Hello")
         let send = element("feedbackSend")
+        waitForHittable(send)
+        XCTAssertFalse(send.isEnabled, "Send waits for text")
+
+        let idea = element("feedbackCategory_idea")
+        waitForHittable(idea)
+        idea.tap()
+        typeMessage("Hello")
+        waitForLabel(element("feedbackCounter"), equals: "5 / 2,000")  // the counter groups digits (en_US)
         waitForEnabled(send)
         send.tap()
 
@@ -97,5 +82,10 @@ final class FeedbackFlowTests: E2ETestCase {
         waitForLabel(send, equals: "Retry")
         send.tap()
         XCTAssertTrue(element("feedbackThanks").waitForExistence(timeout: Self.defaultTimeout))
+        let done = element("feedbackDone")
+        waitForHittable(done)
+        done.tap()
+        XCTAssertTrue(app.navigationBars["Feedback"].waitForNonExistence(timeout: Self.defaultTimeout),
+                      "Done closes the sheet")
     }
 }

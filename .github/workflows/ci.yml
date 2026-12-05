@@ -219,9 +219,12 @@ jobs:
   # listed in another shard, so new test classes are never left unrun. To move a class into a
   # named shard, add it to that shard's -only-testing list AND to dictionary's -skip-testing
   # list; .github/scripts/check-e2e-shards.sh (Change scope) enforces this.
-  # Balanced by class run time (CI run 46194632806, Nov 2026; rebalance from the shard logs):
-  # workspace = Workspace + Account + ScanAccess; study = StudyProgress + StudyPlan;
-  # dictionary = Sync + Localization + AddWord + EditTranslation + Folders; practice = Flashcards + Quiz + Today + GuidedSession (~12 taps, above the 30 s budget by design).
+  # Balanced by test count: on CI every test costs ~1 min (app launch + ~4-5 s per tap) and a
+  # shard spends ~7 min on boot, download, warm-up and xcodebuild start before the first test,
+  # so a shard holds at most ~18 tests to stay well under its 30-minute timeout (Dec 2026).
+  # practice = Flashcards + Quiz + Today + GuidedSession + StreakCalendar (15);
+  # workspace = Workspace + Account (19); study = StudyProgress + StudyPlan + Games (15);
+  # catalog = Catalog + Sync (17); dictionary = everything else (13).
   e2e:
     name: E2E (${{ matrix.shard.name }})
     needs: [changes, e2e-build]
@@ -238,19 +241,20 @@ jobs:
               -only-testing:RememberUITests/QuizFlowTests
               -only-testing:RememberUITests/TodayFlowTests
               -only-testing:RememberUITests/GuidedSessionFlowTests
-              -only-testing:RememberUITests/GamesFlowTests
               -only-testing:RememberUITests/StreakCalendarFlowTests
-              -only-testing:RememberUITests/SyncFlowTests
           - name: workspace
             selector: >-
               -only-testing:RememberUITests/WorkspaceFlowTests
               -only-testing:RememberUITests/AccountFlowTests
-              -only-testing:RememberUITests/ScanAccessFlowTests
           - name: study
             selector: >-
               -only-testing:RememberUITests/StudyProgressFlowTests
               -only-testing:RememberUITests/StudyPlanFlowTests
+              -only-testing:RememberUITests/GamesFlowTests
+          - name: catalog
+            selector: >-
               -only-testing:RememberUITests/CatalogFlowTests
+              -only-testing:RememberUITests/SyncFlowTests
           - name: dictionary
             selector: >-
               -only-testing:RememberUITests
@@ -261,7 +265,6 @@ jobs:
               -skip-testing:RememberUITests/GamesFlowTests
               -skip-testing:RememberUITests/WorkspaceFlowTests
               -skip-testing:RememberUITests/AccountFlowTests
-              -skip-testing:RememberUITests/ScanAccessFlowTests
               -skip-testing:RememberUITests/StudyProgressFlowTests
               -skip-testing:RememberUITests/CatalogFlowTests
               -skip-testing:RememberUITests/StreakCalendarFlowTests
