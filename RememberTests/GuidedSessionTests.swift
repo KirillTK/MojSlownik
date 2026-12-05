@@ -88,16 +88,16 @@ final class GuidedSessionTests: XCTestCase {
         XCTAssertEqual(GuidedSession.stagesAfterCards(wordCount: 0, quizAvailable: true), [.done])
         XCTAssertEqual(GuidedSession.stagesAfterCards(wordCount: 0, quizAvailable: false), [.done])
         XCTAssertEqual(GuidedSession.stagesAfterCards(wordCount: 3, quizAvailable: true),
-                       [.quiz, .typing, .listening, .done])
+                       [.quiz, .listening, .typing, .done])
         XCTAssertEqual(GuidedSession.stagesAfterCards(wordCount: 3, quizAvailable: false),
-                       [.typing, .listening, .done])
+                       [.listening, .typing, .done])
     }
 
     func testHeaderStepsAreFourOrThree() {
-        XCTAssertEqual(GuidedSession.steps(quizAvailable: true), [.cards, .quiz, .typing, .listening])
-        XCTAssertEqual(GuidedSession.steps(quizAvailable: false), [.cards, .typing, .listening])
+        XCTAssertEqual(GuidedSession.steps(quizAvailable: true), [.cards, .quiz, .listening, .typing])
+        XCTAssertEqual(GuidedSession.steps(quizAvailable: false), [.cards, .listening, .typing])
         let steps = GuidedSession.steps(quizAvailable: true)
         XCTAssertEqual(steps.firstIndex(of: .quiz).map { $0 + 1 }, 2, "Викторина is step 2 of 4")
-        XCTAssertEqual(GuidedSession.steps(quizAvailable: false).firstIndex(of: .typing).map { $0 + 1 }, 2)
+        XCTAssertEqual(GuidedSession.steps(quizAvailable: false).firstIndex(of: .listening).map { $0 + 1 }, 2)
     }
 }

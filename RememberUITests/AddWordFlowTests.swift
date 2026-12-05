@@ -24,7 +24,8 @@ final class AddWordFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testAddPolishWordManually() throws {
+    /// Also picks an alternative translation chip before saving (one launch for both checks).
+    func testAddPolishWordManuallyWithAlternativeTranslation() throws {
         launch(.empty)
         waitForDictionary()
 
@@ -39,12 +40,17 @@ final class AddWordFlowTests: E2ETestCase {
         source.typeText("dom")
         waitForValue(element("translationField"), equals: "дом")
 
+        let option = element("translationOption-жилище")
+        waitForHittable(option)
+        option.tap()
+        waitForValue(element("translationField"), equals: "жилище")
+
         let save = element("saveWordButton")
         waitForEnabled(save)
         save.tap()
         dismissAchievementBannerIfPresent()
 
         XCTAssertTrue(app.staticTexts["dom"].waitForExistence(timeout: 10), "Word missing in list")
-        XCTAssertTrue(app.staticTexts["дом"].waitForExistence(timeout: 10), "Translation missing in list")
+        XCTAssertTrue(app.staticTexts["жилище"].waitForExistence(timeout: 10), "Chosen translation missing in list")
     }
 }

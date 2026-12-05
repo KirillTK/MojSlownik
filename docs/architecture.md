@@ -140,8 +140,8 @@ position and score remain session state.
 `FlashcardSession.today`: one workout of at most ten words (`DailyPlan.sessionSize`, `batchCounts`: reviews first, then free slots 50/50 own/catalog; the plan batch, or once the scope's plan part is empty the "Learn more" batch of further new words) under a persistent step header (`StepCapsules`
 + «Шаг N из M · stage»). Stages (`Services/Practice/GuidedSession.swift`, pure): flashcards (`FlashcardsView`
 with `onStart`/`onFinish`; it hands over only when no card is left and no undo banner is up), then
-Викторина (`QuizView`, only when the pool of scope words plus graded words is at least 4), Написание and
-На слух (both `ListeningPracticeView`), then a summary. There is no screen between stages; Back leaves
+Викторина (`QuizView`, only when the pool of scope words plus graded words is at least 4), На слух and
+Написание (both `ListeningPracticeView`), then a summary. There is no screen between stages; Back leaves
 at any point. The reinforcement words are the distinct words graded in the cards (new first, then the
 worst grade, at most 10). They run through `PracticeRun` (`wordIDs`, `format`, `finish`). Написание is the
 forced `ListeningFormat.typing` (the translation task); На слух is `.audio` (four choices at tiers 0–1,
@@ -767,15 +767,15 @@ deliberately in all three jobs at once and confirm a green run.
 
 **Shared build.** `E2E build` runs `build-for-testing` for `RememberE2E` once and uploads
 the products directory (app, UI-test runner and the `.xctestrun`). The shards `practice`
-(Flashcards, Quiz), `workspace` (Workspace, Account, ScanAccess), `study` (StudyProgress,
-StudyPlan, Catalog) and `dictionary` run them with `test-without-building` on the same Xcode version.
+(Flashcards, Quiz, Today, GuidedSession, StreakCalendar), `workspace` (Workspace, Account),
+`study` (StudyProgress, StudyPlan, Games), `catalog` (Catalog, Sync) and `dictionary` run them with `test-without-building` on the same Xcode version.
 Each shard boots its simulator in the background and fails if it executed 0 tests.
 
 **Catch-all.** `dictionary` runs `-only-testing:RememberUITests` minus the
 `-skip-testing` classes. A class moves to a named shard only by adding it to that shard's
 `-only-testing` list and to `dictionary`'s `-skip-testing` list.
-`.github/scripts/check-e2e-shards.sh` enforces this in `Change scope`. Rebalance using the
-per-class times in the shard logs.
+`.github/scripts/check-e2e-shards.sh` enforces this in `Change scope`. Rebalance by test count: on CI a test costs ~1 min and a
+shard has ~7 min of fixed setup, so keep each shard under ~18 tests.
 
 **Skipping E2E.** On PRs, E2E is skipped when the PR currently has the `skip-e2e` label
 (read from the API) or when every changed path is documentation (`*.md` at any depth,

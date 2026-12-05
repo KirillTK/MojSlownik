@@ -3567,18 +3567,18 @@
         }
       }
     },
-    "Flashcards, then a quiz, spelling and listening with the same words" : {
+    "Flashcards, then a quiz, listening and spelling with the same words" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flashcards, then a quiz, spelling and listening with the same words"
+            "value" : "Flashcards, then a quiz, listening and spelling with the same words"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Карточки, потом викторина, написание и «На слух» с теми же словами"
+            "value" : "Карточки, потом викторина, «На слух» и написание с теми же словами"
           }
         }
       },

@@ -289,22 +289,25 @@ struct FeedbackView: View {
     }
 
     private var addTile: some View {
-        PhotosPicker(selection: $selection, maxSelectionCount: feedback.pickerLimit,
-                     selectionBehavior: .ordered, matching: feedback.pickerFilter, photoLibrary: .shared()) {
-            VStack(spacing: AppSpacing.xxs) {
-                Image(systemName: "plus").font(.title3.weight(.semibold))
-                Text("Add").font(.footnote.weight(.semibold))
-            }
-            .foregroundStyle(Color.appAccentText)
-            .frame(maxWidth: .infinity)
+        // The cell sets the tile size; the picker sizes itself to its label, so it fills the tile as an overlay.
+        Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                     .strokeBorder(Color.appBorder, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
             }
-            .contentShape(Rectangle())
-        }
-        .accessibilityIdentifier("feedbackAddAttachment")
+            .overlay {
+                PhotosPicker(selection: $selection, maxSelectionCount: feedback.pickerLimit,
+                             selectionBehavior: .ordered, matching: feedback.pickerFilter, photoLibrary: .shared()) {
+                    Image(systemName: "plus").font(.title3.weight(.semibold))
+                        .foregroundStyle(Color.appAccentText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add")
+                .accessibilityIdentifier("feedbackAddAttachment")
+            }
     }
 
     private static func durationText(_ duration: TimeInterval?) -> String {

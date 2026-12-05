@@ -49,7 +49,7 @@ enum UITestFixture: String, CaseIterable, Sendable {
     /// pl ← ru with a daily load of 5: three words, one plan review (jabłko, due before the pin) that
     /// `seedActivity` grades, and one review (kot) that fell due after the pin (the day's first minute),
     /// so the plan is done (1 of 1) with an off-plan due review left. The quiz pool is 3, so a guided
-    /// session is cards, spelling and listening only.
+    /// session is cards, listening and spelling only.
     case offPlanDue
     /// pl ← ru with a daily goal of 5 and 8 words (kot, dom, woda, chleb, książka, mleko, ser, ryba): seven
     /// are learned and not due (+30 d, derived tier 2); ryba, the oldest, is the one due review with

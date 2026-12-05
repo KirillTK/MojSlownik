@@ -1,6 +1,6 @@
 import XCTest
 
-/// Editing and choosing translations before saving.
+/// Editing a translation before saving (choosing an alternative is in AddWordFlowTests).
 final class EditTranslationFlowTests: E2ETestCase {
     @MainActor
     func testManualTranslationEditIsSaved() throws {
@@ -35,31 +35,4 @@ final class EditTranslationFlowTests: E2ETestCase {
         XCTAssertTrue(app.staticTexts["piesek"].waitForExistence(timeout: 10), "Edited translation missing in list")
     }
 
-    @MainActor
-    func testAlternativeChipReplacesTranslation() throws {
-        launch(.empty)
-        waitForDictionary()
-
-        let add = element("addWordButton")
-        waitForHittable(add)
-        add.tap()
-
-        let source = element("sourceField")
-        XCTAssertTrue(source.waitForExistence(timeout: 10))
-        source.tap()
-        source.typeText("dom")
-        waitForValue(element("translationField"), equals: "дом")
-
-        let option = element("translationOption-жилище")
-        waitForHittable(option)
-        option.tap()
-        waitForValue(element("translationField"), equals: "жилище")
-
-        let save = element("saveWordButton")
-        waitForEnabled(save)
-        save.tap()
-        dismissAchievementBannerIfPresent()
-
-        XCTAssertTrue(app.staticTexts["жилище"].waitForExistence(timeout: 10), "Chosen translation missing in list")
-    }
 }

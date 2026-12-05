@@ -33,6 +33,13 @@ final class TodayFlowTests: E2ETestCase {
     }
 
     @MainActor
+    func testTodayCardShowsStreak() {
+        launch(.streakHistory)
+        waitForToday()
+        waitForLabel(element("todayStreak"), equals: "Серия: 1 дн.")
+    }
+
+    @MainActor
     func testDailyPlanSplitShowsReviewsAndNewWords() throws {
         launch(.dailyPlan)
         waitForToday()

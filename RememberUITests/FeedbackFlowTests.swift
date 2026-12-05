@@ -43,8 +43,26 @@ final class FeedbackFlowTests: E2ETestCase {
     }
 
     @MainActor
-    func testSendFeedbackShowsThanks() {
-        launch(.empty, auth: .signedIn, language: .english)
+    func testFullScreenshotsShowLimitAndRemoveFreesSlot() {
+        launch(.empty, auth: .signedIn, language: .english, feedback: .fullImages)
+        openFeedback()
+        let hint = element("feedbackLimitHint")
+        waitForLabel(hint, equals: fullHint)
+        let add = element("feedbackAddAttachment")
+        XCTAssertTrue(add.exists, "one slot is left for a video")
+        XCTAssertTrue(add.isHittable)
+
+        let remove = element("feedbackRemoveAttachment")
+        waitForHittable(remove)
+        remove.tap()
+        waitForLabel(element("feedbackLimitHint"), equals: defaultHint)
+    }
+
+    @MainActor
+    /// The whole send flow in one launch: Send waits for text, the first send fails, the retry
+    /// shows the thanks state and Done closes the sheet.
+    func testFailedSendKeepsDraftAndRetrySends() {
+        launch(.empty, auth: .signedIn, language: .english, feedback: .failsOnce)
         openFeedback()
         let send = element("feedbackSend")
         waitForHittable(send)
@@ -58,41 +76,15 @@ final class FeedbackFlowTests: E2ETestCase {
         waitForEnabled(send)
         send.tap()
 
+        XCTAssertTrue(element("feedbackFailure").waitForExistence(timeout: Self.defaultTimeout))
+        waitForValue(element("feedbackMessage"), equals: "Hello")
+        waitForLabel(send, equals: "Retry")
+        send.tap()
         XCTAssertTrue(element("feedbackThanks").waitForExistence(timeout: Self.defaultTimeout))
         let done = element("feedbackDone")
         waitForHittable(done)
         done.tap()
         XCTAssertTrue(app.navigationBars["Feedback"].waitForNonExistence(timeout: Self.defaultTimeout),
                       "Done closes the sheet")
-    }
-
-    @MainActor
-    func testFullScreenshotsShowLimitAndRemoveFreesSlot() {
-        launch(.empty, auth: .signedIn, language: .english, feedback: .fullImages)
-        openFeedback()
-        let hint = element("feedbackLimitHint")
-        waitForLabel(hint, equals: fullHint)
-        XCTAssertTrue(element("feedbackAddAttachment").exists, "one slot is left for a video")
-
-        let remove = element("feedbackRemoveAttachment")
-        waitForHittable(remove)
-        remove.tap()
-        waitForLabel(element("feedbackLimitHint"), equals: defaultHint)
-    }
-
-    @MainActor
-    func testFailedSendKeepsDraftAndRetrySends() {
-        launch(.empty, auth: .signedIn, language: .english, feedback: .failsOnce)
-        openFeedback()
-        typeMessage("Hello")
-        let send = element("feedbackSend")
-        waitForEnabled(send)
-        send.tap()
-
-        XCTAssertTrue(element("feedbackFailure").waitForExistence(timeout: Self.defaultTimeout))
-        waitForValue(element("feedbackMessage"), equals: "Hello")
-        waitForLabel(send, equals: "Retry")
-        send.tap()
-        XCTAssertTrue(element("feedbackThanks").waitForExistence(timeout: Self.defaultTimeout))
     }
 }

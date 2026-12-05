@@ -68,7 +68,7 @@ struct TodayView: View {
                                              sets: sets, openSet: { path.append(CatalogRoute.set($0)) })
                             }
                             todayHero(progress: status.progress, split: status.split, action: action,
-                                      canPractice: batch != .none || !words.isEmpty)
+                                      canPractice: batch != .none || !words.isEmpty, now: now)
                             if selectedFolderID == nil, !sets.isEmpty { setsSection(sets) }
                             TodayActionRow(icon: "text.viewfinder", title: "Point the camera at text",
                                            subtitle: "Sign, menu, book page — words straight into the dictionary",
@@ -162,7 +162,8 @@ struct TodayView: View {
     }
 
     private func todayHero(progress: DailyStudyStore.Summary, split: DailyStudyStore.PlanSplit,
-                           action: DailyPlan.HeroAction, canPractice: Bool) -> some View {
+                           action: DailyPlan.HeroAction, canPractice: Bool, now: Date) -> some View {
+        let streak = achievements.currentStreak(now: now)
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.s))
@@ -172,6 +173,18 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     sectionHeader("Plan for today", color: secondary)
                     heroLine(progress: progress)
+                    if streak > 0 {
+                        Label {
+                            Text("Streak: \(streak) days")
+                        } icon: {
+                            Image(systemName: "flame.fill").accessibilityHidden(true)
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(secondary)
+                        .monospacedDigit()
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("todayStreak")
+                    }
                 }
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 statusView(progress: progress, secondary: secondary)
@@ -305,7 +318,7 @@ struct TodayView: View {
 
     private func hint(for action: DailyPlan.HeroAction) -> LocalizedStringKey {
         switch action {
-        case .start, .continue: "Flashcards, then a quiz, spelling and listening with the same words"
+        case .start, .continue: "Flashcards, then a quiz, listening and spelling with the same words"
         case .learnMore: "Learn more new words"
         case .freePractice: "Practice up to ten random words"
         }
