@@ -1,0 +1,51 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Stack Icons</title>
+<style>
+:root{--bg:#FAF8F2;--card:#fff;--ink:#1C1B17;--sub:#6B675C;--edge:#E7E2D5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26}}
+:root[data-theme="dark"]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px}p,li{color:var(--sub)}ul{margin:0 0 16px;padding-left:20px;max-width:760px}
+button{font:inherit;padding:8px 14px;border-radius:12px;border:1px solid var(--edge);background:var(--card);color:var(--ink);margin:0 8px 20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:1200px}
+.c{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ic{border-radius:22.4%;overflow:hidden;position:relative;box-shadow:0 2px 8px #0003}
+.ic svg{display:block;width:100%;height:100%}
+.glass .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,#fff8 0%,#fff0 38%,#0000 70%,#0002 100%);box-shadow:inset 0 1px 1px #fffa,inset 0 -1px 2px #0003}
+.big{width:120px;height:120px}.sm{width:60px;height:60px}.xs{width:29px;height:29px}
+.lab{font-size:11px;color:var(--sub);text-align:center}
+b{display:block;margin-top:12px}span{color:var(--sub);font-size:13px}
+</style></head><body>
+<h1>Стопка карт — 10 вариаций</h1>
+<p>Что учтено из гайдлайнов Apple (HIG App icons, Icon Composer, WWDC25/26):</p>
+<ul>
+<li>Фон + 1–3 переднеплановых слоя, плоские фигуры без теней и бликов: глубину и стекло добавит Icon Composer.</li>
+<li>Мало пересекающихся фигур: Liquid Glass-преломление шумит при сложности (главная ошибка по WWDC26).</li>
+<li>Квадратные слои без скругления, система маскирует сама; силуэт читается даже на 29 pt.</li>
+<li>Без текста и мелких деталей; есть варианты Default, Dark и Tinted (моно).</li>
+</ul>
+<button onclick="let r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная страница</button>
+<button onclick="document.body.classList.toggle('glass')">Имитация стекла вкл/выкл</button>
+<div class="grid" id="g"></div>
+<script>
+const Y='#FFD43B',I='#1C1B17',P='#FAF8F2',O='#8A6A00',S='#FFF3BF',G='#25704C',C='#C77700',H='#B8860B';
+// each: name, desc, fn(mode) -> svg body; mode: d default, k dark, t tinted
+const card=(x,y,w,h,r,fill,rot,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" transform="rotate(${rot} ${x+w/2} ${y+h/2})" ${extra}/>`;
+const pal=m=>m==='d'?{bg:P,a:S,b:C,c:Y,ink:I}:m==='k'?{bg:'#141310',a:'#3A3318',b:'#FFA94D',c:Y,ink:I}:{bg:'#111',a:'#555',b:'#999',c:'#eee',ink:'#111'};
+const V=[
+['A. Оригинал, чище','Исходная стопка без обводки: 3 плоских слоя, только цвет и поворот.',m=>{const p=pal(m);return `<rect width="100" height="100" fill="${p.bg}"/>${card(25,30,48,40,8,p.a,-14)}${card(26,30,48,40,8,p.b,-4)}${card(27,30,48,40,8,p.c,8)}`}],
+['B. Жёлтый фон','Фон — фирменный жёлтый, карты чернильные и бумажные.',m=>{const t=m==='t';const bg=m==='k'?'#141310':t?'#111':Y;return `<rect width="100" height="100" fill="${bg}"/>${card(29,24,40,52,8,t?'#555':O,-12)}${card(31,24,40,52,8,t?'#eee':(m==='k'?Y:I),6)}`}],
+['C. Чернильный фон','Тёмный фон, жёлтая верхняя карта светится — сильнее в Dark режиме.',m=>{const p=pal(m);const bg=m==='t'?'#111':I;return `<rect width="100" height="100" fill="${bg}"/>${card(25,31,48,38,8,m==='t'?'#444':'#46423A',-14)}${card(26,31,48,38,8,m==='t'?'#888':H,-4)}${card(27,31,48,38,8,p.c,8)}`}],
+['D. Вертикальные карты','Портретная ориентация, как карточки-слова в руке.',m=>{const p=pal(m);return `<rect width="100" height="100" fill="${p.bg}"/>${card(32,22,34,52,7,p.a,-16)}${card(33,22,34,52,7,p.b,-5)}${card(34,24,34,52,7,p.c,9)}`}],
+['E. Веер из центра','Карты расходятся веером от нижней точки.',m=>{const p=pal(m);const c=(rot,f)=>`<rect x="36" y="20" width="28" height="48" rx="6" fill="${f}" transform="rotate(${rot} 50 78)"/>`;return `<rect width="100" height="100" fill="${p.bg}"/>${c(-22,p.a)}${c(0,p.b)}${c(22,p.c)}`}],
+['F. Ровная стопка','Карты сдвинуты по диагонали без поворота — спокойно и геометрично.',m=>{const p=pal(m);return `<rect width="100" height="100" fill="${p.bg}"/>${card(20,20,44,36,8,p.a,0)}${card(28,30,44,36,8,p.b,0)}${card(36,40,44,36,8,p.c,0)}`}],
+['G. Карта + метка','Верхняя карта с жёлтой галочкой-кругом — «выучено».',m=>{const p=pal(m);const k=m==='t'?'#eee':Y;return `<rect width="100" height="100" fill="${m==='t'?'#111':I}"/>${card(22,32,46,38,8,m==='t'?'#555':'#46423A',-10)}${card(26,30,46,38,8,m==='t'?'#999':P,4)}<circle cx="70" cy="66" r="14" fill="${k}"/><path d="M63 66l5 5 9-9" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}],
+['H. Две карты','Минимум: две карты, максимум читаемости на 29 pt.',m=>{const p=pal(m);return `<rect width="100" height="100" fill="${p.bg}"/>${card(24,30,48,40,9,m==='t'?'#777':I,-10)}${card(28,30,48,40,9,p.c,6)}`}],
+['I. Карта-переворот','Задняя карта стороной «вопрос», передняя — «ответ» (полоска текста).',m=>{const p=pal(m);const line=m==='t'?'#111':I;return `<rect width="100" height="100" fill="${p.bg}"/>${card(24,28,46,40,8,p.b,-10)}${card(30,32,46,40,8,p.c,5)}<rect x="40" y="48" width="24" height="5" rx="2.5" fill="${line}" transform="rotate(5 53 52)"/><rect x="40" y="57" width="15" height="5" rx="2.5" fill="${line}" opacity=".45" transform="rotate(5 53 52)"/>`}],
+['J. Тон-в-тон','Все карты оттенки жёлтого на тёплом — мягкий, «бумажный».',m=>{const t=m==='t',k=m==='k';const bg=t?'#111':k?'#141310':S;return `<rect width="100" height="100" fill="${bg}"/>${card(25,30,48,40,8,t?'#555':k?'#3A3318':'#FFE58A',-14)}${card(26,30,48,40,8,t?'#999':H,-4)}${card(27,30,48,40,8,t?'#eee':Y,8)}`}]
+];
+const g=document.getElementById('g');
+const ic=(cls,body)=>`<div class="ic ${cls}"><svg viewBox="0 0 100 100">${body}</svg></div>`;
+for(const [t,d,f] of V){g.insertAdjacentHTML('beforeend',`<div class="c"><div class="row">${ic('big',f('d'))}<div>${ic('sm',f('k'))}<div class="lab">Dark</div></div><div>${ic('sm',f('t'))}<div class="lab">Tinted</div></div><div>${ic('xs',f('d'))}<div class="lab">29pt</div></div></div><b>${t}</b><span>${d}</span></div>`)}
+</script></body></html>

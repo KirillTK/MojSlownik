@@ -31,7 +31,8 @@ Goal: a small closed beta (TestFlight), then App Store. Items are separate tasks
          Pages enabled 2026-12-04 from `main` /docs: https://kirilltk.github.io/Remember/, `privacy.html`, `support.html`);
          - [ ] **support email**: create the mailbox and replace the `CONTACT_EMAIL` placeholder in `docs/support.html`,
            `docs/privacy.html`, `docs/ru/support.html`, `docs/ru/privacy.html` (before the URLs go to App Store Connect);
-         app icon (design via `/mobile-ios-design`);
+         [x] app icon: variant B "yellow background" approved 2026-12-05 ([app-icon/stack-variants.html](app-icon/stack-variants.html)),
+           light/dark/tinted in `AppIcon.appiconset`, branch `feature/app-icon`;
          decision on the unofficial Google Translate endpoint (guideline 5.2.2 risk)
        - **release blocker: Sign in with Apple token revocation on deletion** (needs the Apple `.p8` key, REST
        `/auth/revoke`; App Review may reject account deletion for Apple accounts without it), `PrivacyInfo.xcprivacy`

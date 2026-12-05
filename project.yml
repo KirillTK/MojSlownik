@@ -56,8 +56,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kirilltk.remember
         TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
-        # Assets.xcassets holds images only (no app icon yet).
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   RememberTests:
     type: bundle.unit-test
     platform: iOS
