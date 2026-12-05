@@ -1,6 +1,6 @@
 import XCTest
 
-/// The guided Today session: flashcards, then a quiz, spelling and listening with the same words.
+/// The guided Today session: flashcards, then a quiz, listening and spelling with the same words.
 final class GuidedSessionFlowTests: E2ETestCase {
     @MainActor
     private func startFromToday() {
@@ -36,10 +36,10 @@ final class GuidedSessionFlowTests: E2ETestCase {
 
     /// One workout through all four stages and the summary (about 12 taps; typing is covered here
     /// rather than in a separate test to stay inside the step budget, hence the runtime above 30 s).
-    /// The correct spelling answer moves on by itself after its feedback, the wrong dictation waits
-    /// for Next, so neither step races a timer.
+    /// The wrong dictation waits for Next, the correct spelling answer moves on by itself after its
+    /// feedback, so neither step races a timer.
     @MainActor
-    func testCardsThenQuizSpellingAndListeningKeepTodayDone() {
+    func testCardsThenQuizListeningAndSpellingKeepTodayDone() {
         launch(.guidedSession)
         waitForToday()
         waitForHittable(todayTab)
@@ -56,22 +56,22 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForHittable(option)
         option.tap()
 
-        waitForStep("Шаг 3 из 4 · Написание")
-        type("kot")
+        waitForStep("Шаг 3 из 4 · На слух")
+        type("x")
         let check = element("listeningCheckButton")
         waitForEnabled(check)
         check.tap()
-
-        waitForStep("Шаг 4 из 4 · На слух")
-        type("x")
-        let checkAgain = element("listeningCheckButton")
-        waitForEnabled(checkAgain)
-        checkAgain.tap()
         waitFor(element("listeningFeedback"), "label BEGINSWITH 'Правильный ответ: kot — кот'",
                 "The wrong answer shows the word with its translation")
         let next = element("listeningNextButton")
         waitForHittable(next)
         next.tap()
+
+        waitForStep("Шаг 4 из 4 · Написание")
+        type("kot")
+        let checkAgain = element("listeningCheckButton")
+        waitForEnabled(checkAgain)
+        checkAgain.tap()
 
         XCTAssertTrue(element("guidedDone").waitForExistence(timeout: Self.defaultTimeout), "The summary is missing")
         // The day card: the plan 0 -> 1 of 1 completed in this session.
@@ -109,7 +109,7 @@ final class GuidedSessionFlowTests: E2ETestCase {
 
     /// The plan is done and a due review is left beyond it: the hero says "Continue" (the Russian label is asserted below), and the done
     /// card reports the words as beyond the plan while the bar stays full. The quiz pool is 3, so the
-    /// session is cards, spelling and listening (the quiz step is skipped).
+    /// session is cards, listening and spelling (the quiz step is skipped).
     @MainActor
     func testSessionAfterThePlanReportsWordsBeyondThePlan() {
         launch(.offPlanDue)
@@ -120,20 +120,20 @@ final class GuidedSessionFlowTests: E2ETestCase {
         waitForStep("Шаг 1 из 3 · Карточки")
         gradeCurrentCardGood()
 
-        waitForStep("Шаг 2 из 3 · Написание")
-        type("kot")
+        waitForStep("Шаг 2 из 3 · На слух")
+        type("x")
         let check = element("listeningCheckButton")
         waitForEnabled(check)
         check.tap()
-
-        waitForStep("Шаг 3 из 3 · На слух")
-        type("x")
-        let checkAgain = element("listeningCheckButton")
-        waitForEnabled(checkAgain)
-        checkAgain.tap()
         let next = element("listeningNextButton")
         waitForHittable(next)
         next.tap()
+
+        waitForStep("Шаг 3 из 3 · Написание")
+        type("kot")
+        let checkAgain = element("listeningCheckButton")
+        waitForEnabled(checkAgain)
+        checkAgain.tap()
 
         XCTAssertTrue(element("guidedDone").waitForExistence(timeout: Self.defaultTimeout), "The summary is missing")
         waitForValue(element("guidedDayProgress"), equals: "1 из 1. Осталось: 0")

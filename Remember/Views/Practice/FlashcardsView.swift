@@ -211,19 +211,21 @@ struct FlashcardsView: View {
 
                         if isFlipped {
                             gradeButtons(word: word)
+                                .transition(.opacity)
                         } else {
                             Text("Recall the translation, then reveal the answer.")
                                 .font(.subheadline)
                                 .foregroundStyle(Color.subtleText)
                                 .multilineTextAlignment(.center)
+                                .transition(.opacity)
                         }
                     }
                 }
                 .id(step)
                 .transition(reduceMotion
-                            ? .opacity
+                            ? .asymmetric(insertion: .opacity, removal: .identity)
                             : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                          removal: .opacity))
+                                          removal: .identity))
             }
             .padding(AppSpacing.l)
         }
@@ -426,10 +428,12 @@ struct FlashcardsView: View {
         }
         reviewedCount += 1
         gradedCount += 1
-        // Change the word without a flip that could obscure the next prompt.
-        isFlipped = false
-        nextCard { queue.advance() }
-        frontSide = Bool.random() ? .translation : .term
+        // Reset the flip and side in the same transaction as the advance so the outgoing card never shows them.
+        nextCard {
+            isFlipped = false
+            queue.advance()
+            frontSide = Bool.random() ? .translation : .term
+        }
     }
 
     private var completedView: some View {

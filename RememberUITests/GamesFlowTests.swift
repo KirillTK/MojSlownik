@@ -79,9 +79,15 @@ final class GamesFlowTests: E2ETestCase {
         waitForLabel(term, equals: "ryba")
         term.tap()
         element("pairsTranslation-0").tap()
-        waitForLabel(term, equals: "woda")
-        term.tap()
-        element("pairsTranslation-0").tap()
+        // The new pair lands at random slots, so find both tiles by label.
+        let woda = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH 'pairsTerm-' AND label == 'woda'")).firstMatch
+        waitForHittable(woda)
+        woda.tap()
+        let water = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH 'pairsTranslation-' AND label == 'вода'")).firstMatch
+        waitForHittable(water)
+        water.tap()
 
         waitForResult()
         waitForValue(element("gameResultScore"), equals: "200")

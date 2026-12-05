@@ -106,18 +106,58 @@ final class TimedPairsRoundTests: XCTestCase {
         XCTAssertEqual(round.missedIDs, [word.id], "the same word is recorded once")
     }
 
-    func testReplacementFillsTheSameSlotsWithAnOffBoardWord() {
+    func testReplacementIsAnOffBoardWord() {
         var round = started(S.pool(8))
-        let matched = round.terms[2].word
-        let others = round.terms.enumerated().filter { $0.offset != 2 }.map(\.element.wordID)
+        let before = Set(round.terms.map(\.wordID))
         match(&round, termSlot: 2, at: 0)
-        let replacement = round.terms[2]
-        XCTAssertNotEqual(replacement.wordID, matched.id)
-        XCTAssertFalse(others.contains(replacement.wordID))
-        XCTAssertEqual(replacement.text, "t5")
-        XCTAssertEqual(round.translations[2].wordID, replacement.wordID)
-        XCTAssertEqual(round.terms.count, 5)
+        let added = Set(round.terms.map(\.wordID)).subtracting(before)
+        XCTAssertEqual(added.count, 1)
+        XCTAssertEqual(round.terms.first { added.contains($0.wordID) }?.text, "t5")
+        XCTAssertEqual(Set(round.translations.map(\.wordID)), Set(round.terms.map(\.wordID)))
         assertUniqueBoard(round)
+    }
+
+    func testNewPairNeverSharesARow() {
+        for order in [GameOrder.stable, .shuffled(seed: 5)] {
+            var round = started(S.pool(12), seconds: nil, order: order)
+            for index in 0..<30 {
+                let before = Set(round.terms.map(\.wordID))
+                match(&round, termSlot: index % 5, at: 0)
+                guard let row = round.terms.firstIndex(where: { !before.contains($0.wordID) }) else { continue }
+                let id = round.terms[row].wordID
+                XCTAssertNotEqual(round.translations.firstIndex { $0.wordID == id }, row, "match \(index)")
+                assertUniqueBoard(round)
+            }
+        }
+    }
+
+    func testNewPairDoesNotAlwaysLandInTheFreedSlots() {
+        // Feedback: tapping the same two slots after every match scored without reading.
+        var round = started(S.pool(12), seconds: nil, order: .shuffled(seed: 3))
+        var sameSlots = 0
+        for _ in 0..<20 {
+            let id = round.terms[0].wordID
+            let translationSlot = round.translations.firstIndex { $0.wordID == id }!
+            let before = Set(round.terms.map(\.wordID))
+            match(&round, termSlot: 0, at: 0)
+            let newID = round.terms.first { !before.contains($0.wordID) }?.wordID
+            if round.terms[0].wordID == newID, round.translations[translationSlot].wordID == newID { sameSlots += 1 }
+        }
+        XCTAssertLessThan(sameSlots, 5)
+    }
+
+    func testRefillPlacementIsDeterministic() {
+        for order in [GameOrder.stable, .shuffled(seed: 9)] {
+            let pool = S.pool(12)
+            var a = started(pool, seconds: nil, order: order)
+            var b = started(pool, seconds: nil, order: order)
+            for _ in 0..<15 {
+                match(&a, termSlot: 0, at: 0)
+                match(&b, termSlot: 0, at: 0)
+            }
+            XCTAssertEqual(a.terms, b.terms)
+            XCTAssertEqual(a.translations, b.translations)
+        }
     }
 
     func testASixWordPoolCyclesWithoutBoardDuplicates() {
@@ -190,12 +230,15 @@ final class TimedPairsRoundTests: XCTestCase {
         let pool = GamePool.make(targets: targets, filler: filler)
         var round = started(pool, seconds: nil)
         match(&round, termSlot: 0, at: 0)
-        XCTAssertTrue(round.terms[0].text.hasPrefix("f"), "targets are used up, so the refill is filler")
+        let fillerSlot = round.terms.firstIndex { $0.text.hasPrefix("f") }
+        XCTAssertNotNil(fillerSlot, "targets are used up, so the refill is filler")
+        guard let slot = fillerSlot else { return }
         // Mismatch on the filler tile: the filler word is not reported.
-        round.select(.term, slot: 0, at: 0)
-        round.select(.translation, slot: 1, at: 0)
+        let wrong = round.translations.firstIndex { $0.wordID != round.terms[slot].wordID }!
+        round.select(.term, slot: slot, at: 0)
+        round.select(.translation, slot: wrong, at: 0)
         XCTAssertTrue(round.missedIDs.isEmpty)
-        match(&round, termSlot: 0, at: 0)
+        match(&round, termSlot: slot, at: 0)
         XCTAssertEqual(round.correctIDs.count, 1)
         XCTAssertTrue(round.correctIDs.allSatisfy(pool.isTarget))
     }

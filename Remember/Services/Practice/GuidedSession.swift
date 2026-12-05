@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The guided Today session: flashcards, then a quiz, spelling and listening with the same words.
+/// The guided Today session: flashcards, then a quiz, listening and spelling with the same words.
 /// Pure rules; the view owns the state. IDs are compared with Array methods, never hashed
 /// (see the PersistentIdentifier note in docs/architecture.md).
 enum GuidedSession {
@@ -67,15 +67,15 @@ enum GuidedSession {
         sessionStarted && !hasCurrentCard && !isUndoBannerVisible && !didFinish
     }
 
-    /// No words: straight to done. Otherwise quiz (if available), spelling, listening, done.
+    /// No words: straight to done. Otherwise quiz (if available), listening, spelling, done.
     static func stagesAfterCards(wordCount: Int, quizAvailable: Bool) -> [Stage] {
         guard wordCount > 0 else { return [.done] }
-        return (quizAvailable ? [.quiz] : []) + [.typing, .listening, .done]
+        return (quizAvailable ? [.quiz] : []) + [.listening, .typing, .done]
     }
 
     /// The header steps; the step number is the index plus one.
     static func steps(quizAvailable: Bool) -> [Stage] {
-        [.cards] + (quizAvailable ? [.quiz] : []) + [.typing, .listening]
+        [.cards] + (quizAvailable ? [.quiz] : []) + [.listening, .typing]
     }
 }
 

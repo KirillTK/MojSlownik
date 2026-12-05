@@ -291,10 +291,9 @@ struct FeedbackView: View {
     private var addTile: some View {
         PhotosPicker(selection: $selection, maxSelectionCount: feedback.pickerLimit,
                      selectionBehavior: .ordered, matching: feedback.pickerFilter, photoLibrary: .shared()) {
-            VStack(spacing: AppSpacing.xxs) {
-                Image(systemName: "plus").font(.title3.weight(.semibold))
-                Text("Add").font(.footnote.weight(.semibold))
-            }
+            // The picker sizes the tile to its label: the hidden large plus keeps the approved tile size.
+            Image(systemName: "plus").font(.largeTitle.weight(.medium)).hidden()
+                .overlay { Image(systemName: "plus").font(.title3.weight(.semibold)) }
             .foregroundStyle(Color.appAccentText)
             .frame(maxWidth: .infinity)
             .aspectRatio(1, contentMode: .fit)
@@ -302,8 +301,11 @@ struct FeedbackView: View {
                 RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
                     .strokeBorder(Color.appBorder, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
             }
-            .contentShape(Rectangle())
+            .contentShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
         }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityLabel("Add")
         .accessibilityIdentifier("feedbackAddAttachment")
     }
 

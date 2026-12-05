@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The guided Today session: flashcards, then a quiz, spelling and listening with the words just
+/// The guided Today session: flashcards, then a quiz, listening and spelling with the words just
 /// graded, as one workout under a persistent step header. Reinforcement answers never change a
 /// word or today's plan (`PracticeRun`); stage rules live in `GuidedSession`.
 struct TodaySessionView: View {
@@ -254,11 +254,11 @@ struct TodaySessionView: View {
         if let quizScore, quizScore.total > 0 {
             scoreCapsule(Text("Quiz: \(quizScore.correct) of \(quizScore.total)"), icon: "checklist")
         }
-        if let typingScore, typingScore.total > 0 {
-            scoreCapsule(Text("Spelling: \(typingScore.correct) of \(typingScore.total)"), icon: "pencil")
-        }
         if let listeningScore, listeningScore.total > 0 {
             scoreCapsule(Text("Listening: \(listeningScore.correct) of \(listeningScore.total)"), icon: "ear")
+        }
+        if let typingScore, typingScore.total > 0 {
+            scoreCapsule(Text("Spelling: \(typingScore.correct) of \(typingScore.total)"), icon: "pencil")
         }
     }
 

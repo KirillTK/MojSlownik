@@ -140,8 +140,8 @@ position and score remain session state.
 `FlashcardSession.today`: one workout of at most ten words (`DailyPlan.sessionSize`, `batchCounts`: reviews first, then free slots 50/50 own/catalog; the plan batch, or once the scope's plan part is empty the "Learn more" batch of further new words) under a persistent step header (`StepCapsules`
 + «Шаг N из M · stage»). Stages (`Services/Practice/GuidedSession.swift`, pure): flashcards (`FlashcardsView`
 with `onStart`/`onFinish`; it hands over only when no card is left and no undo banner is up), then
-Викторина (`QuizView`, only when the pool of scope words plus graded words is at least 4), Написание and
-На слух (both `ListeningPracticeView`), then a summary. There is no screen between stages; Back leaves
+Викторина (`QuizView`, only when the pool of scope words plus graded words is at least 4), На слух and
+Написание (both `ListeningPracticeView`), then a summary. There is no screen between stages; Back leaves
 at any point. The reinforcement words are the distinct words graded in the cards (new first, then the
 worst grade, at most 10). They run through `PracticeRun` (`wordIDs`, `format`, `finish`). Написание is the
 forced `ListeningFormat.typing` (the translation task); На слух is `.audio` (four choices at tiers 0–1,
