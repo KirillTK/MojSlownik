@@ -783,6 +783,11 @@ per-class times in the shard logs.
 manual runs always run E2E. Toggling the label re-runs CI. The CI scripts have self-tests
 (`.github/scripts/test-*.sh`) that run in `Change scope`.
 
+**Choosing shards.** On PRs, `e2e:<shard>` labels (one per shard name in the `e2e` matrix,
+e.g. `e2e:dictionary`) run only those shards; the others finish at their first step as
+success. No e2e label, push and manual runs run every shard. An unknown `e2e:*` label fails
+`Change scope`. Labels are read live, so a re-run sees the current set.
+
 `ci-passed` is the single aggregate check; it accepts skipped E2E jobs only when `Change scope`
 decided to skip them. `.github/rulesets/main.json` defines the `main` ruleset (PR
 required, `ci-passed` required, no bypass, no force-push or deletion); apply it with
