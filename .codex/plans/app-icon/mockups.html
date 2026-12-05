@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remember Icons</title>
+<style>
+:root{--bg:#FAF8F2;--card:#fff;--ink:#1C1B17;--sub:#6B675C;--edge:#E7E2D5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26}}
+:root[data-theme="dark"]{--bg:#141310;--card:#1F1E1A;--ink:#F4F1E8;--sub:#A8A293;--edge:#2E2C26}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px}p{color:var(--sub);margin:0 0 20px}
+button{font:inherit;padding:8px 14px;border-radius:12px;border:1px solid var(--edge);background:var(--card);color:var(--ink);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1100px}
+.c{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.row{display:flex;gap:12px;align-items:flex-end}
+svg.big{width:120px;height:120px;border-radius:27px;box-shadow:0 2px 8px #0002}
+svg.sm{width:60px;height:60px;border-radius:13.5px}
+b{display:block;margin-top:12px}span{color:var(--sub);font-size:13px}
+</style></head><body>
+<h1>Иконка Remember — 10 вариантов</h1>
+<p>Палитра DESIGN.md: жёлтый #FFD43B, чернила #1C1B17, бумага #FAF8F2, охра #8A6A00, мягкий #FFF3BF, зелёный #25704C.</p>
+<button onclick="let r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Светлая / тёмная</button>
+<div class="grid" id="g"></div>
+<template id="defs"></template>
+<script>
+const Y='#FFD43B',I='#1C1B17',P='#FAF8F2',O='#8A6A00',S='#FFF3BF',G='#25704C',C='#C77700';
+const F="font-family:-apple-system,'SF Pro Rounded',system-ui,sans-serif;font-weight:800";
+const icons=[
+['1. Буква R','Жирная R чернилами на жёлтом — самый узнаваемый и простой.',
+`<rect width="100" height="100" fill="${Y}"/><text x="50" y="72" text-anchor="middle" font-size="64" style="${F}" fill="${I}">R</text>`],
+['2. Ł на жёлтом','Польская Ł — отсылка к языку, уникальный силуэт.',
+`<rect width="100" height="100" fill="${Y}"/><text x="50" y="73" text-anchor="middle" font-size="62" style="${F}" fill="${I}">Ł</text>`],
+['3. Карточка','Флеш-карта с загнутым углом на чернильном фоне.',
+`<rect width="100" height="100" fill="${I}"/><rect x="22" y="26" width="56" height="48" rx="8" fill="${Y}"/><path d="M62 26h8a8 8 0 0 1 8 8v8z" fill="${O}"/><rect x="32" y="44" width="30" height="5" rx="2.5" fill="${I}"/><rect x="32" y="54" width="20" height="5" rx="2.5" fill="${I}" opacity=".5"/>`],
+['4. Кольцо знаний','Кольцо прогресса как в приложении, внутри галочка.',
+`<rect width="100" height="100" fill="${Y}"/><circle cx="50" cy="50" r="28" fill="none" stroke="${I}" stroke-opacity=".18" stroke-width="9"/><circle cx="50" cy="50" r="28" fill="none" stroke="${I}" stroke-width="9" stroke-linecap="round" stroke-dasharray="132 176" transform="rotate(-90 50 50)"/><path d="M39 51l8 8 15-16" fill="none" stroke="${I}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`],
+['5. Стопка карт','Три карточки веером — повторение слов.',
+`<rect width="100" height="100" fill="${P}"/><rect x="24" y="30" width="46" height="40" rx="7" fill="${S}" transform="rotate(-12 47 50)"/><rect x="27" y="30" width="46" height="40" rx="7" fill="${C}" transform="rotate(-4 50 50)"/><rect x="30" y="30" width="46" height="40" rx="7" fill="${Y}" stroke="${I}" stroke-width="3" transform="rotate(6 53 50)"/>`],
+['6. Узелок-закладка','Закладка (книжная ленточка) — «запомнить».',
+`<rect width="100" height="100" fill="${I}"/><path d="M34 18h32v62l-16-12-16 12z" fill="${Y}"/><circle cx="50" cy="38" r="6" fill="${I}"/>`],
+['7. Пузырь «Aa»','Речевой пузырь со словом — язык и общение.',
+`<rect width="100" height="100" fill="${Y}"/><path d="M22 30a10 10 0 0 1 10-10h36a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H44l-14 12v-12h2a10 10 0 0 1-10-10z" fill="${I}"/><text x="50" y="53" text-anchor="middle" font-size="26" style="${F}" fill="${Y}">Aa</text>`],
+['8. Мозг-лампа','Лампочка — момент «вспомнил!».',
+`<rect width="100" height="100" fill="${I}"/><circle cx="50" cy="42" r="22" fill="${Y}"/><rect x="40" y="62" width="20" height="8" rx="2" fill="${Y}"/><rect x="42" y="73" width="16" height="6" rx="3" fill="${O}"/><path d="M44 44l6 6 6-6" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`],
+['9. Монограмма re','Строчное «re» на бумаге, жёлтая точка-акцент.',
+`<rect width="100" height="100" fill="${P}"/><text x="46" y="66" text-anchor="middle" font-size="48" style="${F}" fill="${I}">re</text><circle cx="78" cy="62" r="7" fill="${Y}" stroke="${I}" stroke-width="2"/>`],
+['10. Повтор-стрелка','Круговая стрелка (интервальное повторение) вокруг R.',
+`<rect width="100" height="100" fill="${Y}"/><path d="M74 50a24 24 0 1 1-7-17" fill="none" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M70 20v14H56" fill="none" stroke="${I}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-size="32" style="${F}" fill="${I}">R</text>`]
+];
+const g=document.getElementById('g');
+for(const [t,d,s] of icons){g.insertAdjacentHTML('beforeend',`<div class="c"><div class="row"><svg class="big" viewBox="0 0 100 100">${s}</svg><svg class="sm" viewBox="0 0 100 100">${s}</svg></div><b>${t}</b><span>${d}</span></div>`)}
+</script></body></html>
