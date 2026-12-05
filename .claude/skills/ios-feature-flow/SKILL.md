@@ -18,6 +18,11 @@ every conversation with the user. Subagents cannot ask the user anything.
 
 Input: $ARGUMENTS
 
+Before step 0, load the `ponytail:ponytail` skill (Skill tool) and keep its
+rules for the whole run; tell the planner, implementer and reviewers in their
+prompts to prefer the smallest solution that works. AGENTS.md invariants and
+verification rules still win over it.
+
 ## 0. Parse input
 
 - `--lite` → lite mode (table below). Without it, if the task is clearly a
