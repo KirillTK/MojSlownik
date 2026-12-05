@@ -64,5 +64,7 @@ Load the matching skill; skill rules never override the invariants.
 
 - No commit/push without authorization; never discard user changes.
 - `main` is protected: merge only via PR with a green `ci-passed` check. Plans: .codex/plans/.
+- Opening a PR: add one `e2e:<shard>` label per E2E shard (ci.yml matrix `e2e`) whose classes
+  cover the changed flows; shared code (Stores/, Services/, E2ETestCase, catalogs) gets no label (all shards).
 - AGENTS.md and DESIGN.md hold only global rules; do not edit them for feature work. Feature
   details go to docs/architecture.md, procedures to skills, history and screen specs to plans.

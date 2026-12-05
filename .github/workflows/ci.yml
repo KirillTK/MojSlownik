@@ -26,6 +26,8 @@ jobs:
   # skip-e2e label (read live from the API, so re-runs see the current labels) or when every
   # changed path is documentation (.github/scripts/e2e-needed.sh). Push and manual runs always
   # run E2E. Any failure here leaves run_e2e empty, which fails ci-passed.
+  # e2e:<shard> labels (e.g. e2e:dictionary) limit a PR run to those shards; without them,
+  # or on push/manual runs, every shard runs. An unknown e2e:* label fails this job.
   changes:
     name: Change scope
     runs-on: ubuntu-latest
@@ -35,6 +37,7 @@ jobs:
       pull-requests: read
     outputs:
       run_e2e: ${{ steps.scope.outputs.run_e2e }}
+      e2e_shards: ${{ steps.scope.outputs.e2e_shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          SHARDS=all
           if [ "$EVENT" != "pull_request" ]; then
             RUN=true; WHY="$EVENT always runs E2E"
           else
@@ -77,8 +81,16 @@ jobs:
               RUN=$(.github/scripts/e2e-needed.sh < "$RUNNER_TEMP/changed.txt")
               if [ "$RUN" = "false" ]; then WHY="docs-only change"; else WHY="code change"; fi
             fi
+            # e2e:<shard> labels pick shards; names come from the e2e matrix in this workflow.
+            KNOWN=$(sed -n '/^  e2e:$/,/^    steps:$/p' .github/workflows/ci.yml | sed -n 's/^          - name: //p')
+            PICKED=$({ grep '^e2e:' "$RUNNER_TEMP/labels.txt" || true; } | sed 's/^e2e://')
+            for s in $PICKED; do
+              echo "$KNOWN" | grep -qx "$s" || { echo "::error::Unknown label e2e:$s (shards: $(echo $KNOWN))"; exit 1; }
+            done
+            if [ -n "$PICKED" ]; then SHARDS=" $(echo $PICKED) "; WHY="$WHY, shards from labels:$SHARDS"; fi
           fi
           echo "run_e2e=$RUN" >> "$GITHUB_OUTPUT"
+          echo "e2e_shards=$SHARDS" >> "$GITHUB_OUTPUT"
           if [ "$RUN" = "true" ]; then echo "::notice::E2E runs: $WHY"; else echo "::notice::E2E skipped: $WHY"; fi
 
   build-and-test:
@@ -271,14 +283,30 @@ jobs:
               -skip-testing:RememberUITests/SyncFlowTests
               -skip-testing:RememberUITests/StudyPlanFlowTests
     steps:
+      # Shards not named by the PR's e2e:<shard> labels finish here as success.
+      - name: Check shard selection
+        id: pick
+        env:
+          SHARDS: ${{ needs.changes.outputs.e2e_shards }}
+        run: |
+          if [ "$SHARDS" = "all" ] || [[ "$SHARDS" == *" ${{ matrix.shard.name }} "* ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Shard ${{ matrix.shard.name }} skipped: not in e2e labels ($SHARDS)"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pick.outputs.run == 'true'
 
       - name: Select the Xcode that built the products
+        if: steps.pick.outputs.run == 'true'
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: ${{ needs.e2e-build.outputs.xcode }}
 
       - name: Pick iPhone simulator
+        if: steps.pick.outputs.run == 'true'
         id: sim
         run: |
           DEST=$(.github/scripts/pick-simulator.sh)
@@ -290,6 +318,7 @@ jobs:
       # the job. The status file is written atomically (tmp + mv) so the waiter never reads
       # a partial value.
       - name: Start simulator boot
+        if: steps.pick.outputs.run == 'true'
         env:
           UDID: ${{ steps.sim.outputs.udid }}
         run: |
@@ -303,17 +332,21 @@ jobs:
           ' "$UDID" "$RUNNER_TEMP" > "$RUNNER_TEMP/simboot.log" 2>&1 &
 
       - name: Install xcbeautify
+        if: steps.pick.outputs.run == 'true'
         run: brew install xcbeautify
 
       - name: Mark download start
+        if: steps.pick.outputs.run == 'true'
         run: echo "download start $(date -u +%T)"
 
       - name: Download E2E products
+        if: steps.pick.outputs.run == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-products
 
       - name: Unpack E2E products
+        if: steps.pick.outputs.run == 'true'
         id: products
         run: |
           set -euo pipefail
@@ -326,6 +359,7 @@ jobs:
           echo "unpack end $(date -u +%T)"
 
       - name: Wait for simulator
+        if: steps.pick.outputs.run == 'true'
         run: |
           echo "wait start $(date -u +%T)"
           for _ in $(seq 1 300); do [ -f "$RUNNER_TEMP/simboot.status" ] && break; sleep 1; done
@@ -338,6 +372,7 @@ jobs:
       # a 20 s wait (FlashcardsFlowTests on the first PR run). Launch the app once in UI-test
       # mode (in-memory fixture, no on-disk store) so the first test gets a warm simulator.
       - name: Warm up the app
+        if: steps.pick.outputs.run == 'true'
         env:
           UDID: ${{ steps.sim.outputs.udid }}
           SIMCTL_CHILD_UITEST_FIXTURE: empty
@@ -353,6 +388,7 @@ jobs:
           echo "warm-up end $(date -u +%T)"
 
       - name: Run E2E shard
+        if: steps.pick.outputs.run == 'true'
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -366,6 +402,7 @@ jobs:
 
       # A selector that matches nothing passes xcodebuild with 0 tests; treat that as a failure.
       - name: Require executed tests
+        if: steps.pick.outputs.run == 'true'
         run: |
           set -euo pipefail
           N=$(xcrun xcresulttool get test-results summary \
